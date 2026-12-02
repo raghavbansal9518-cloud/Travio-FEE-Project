@@ -4,7 +4,7 @@ import { getCurrentUser } from '../services/userProfileService';
 
 /**
  * ProtectedRoute component - validates user authentication before allowing access
- * to private routes (Bookings, Journal, Profile, Settings, Admin).
+ * to private routes (Bookings, Journal, Profile, Settings).
  * Defaults to Aarav Sharma so browsing user features does not force login page.
  */
 export default function ProtectedRoute({ children, requiredRole }) {

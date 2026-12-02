@@ -4,7 +4,6 @@ import { useState, useEffect, useRef } from 'react';
 // Importing our widget components
 import TravelCalendar from '../components/TravelCalendar';
 import WeatherCard from '../components/WeatherCard';
-import PackingAssistant from '../components/PackingAssistant';
 import DestinationsCarousel from '../components/DestinationsCarousel';
 import Header from '../components/Header';
 import { useTravel } from '../context/TravelContext';
@@ -245,11 +244,10 @@ const Dashboard = () => {
           </article>
         </div>
 
-        {/* BOTTOM ROW: Calendar, Weather, Packing (Symmetrical 3 Columns) */}
+        {/* BOTTOM ROW: Calendar & Weather (Symmetrical 2 Columns) */}
         <div className="dashboard-widgets">
           <TravelCalendar />
           <WeatherCard />
-          <PackingAssistant />
         </div>
       </section>
 

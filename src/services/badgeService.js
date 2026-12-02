@@ -4,7 +4,7 @@ import { getJournalOwner, loadJournalData } from './journalService';
 const BADGE_STATE_PREFIX = 'travio_badge_achievements:';
 const BADGE_RESET_PREFIX = 'travio_badge_progress_reset:';
 const BADGE_RESET_VERSION = '1';
-const REVERSIBLE_BADGE_IDS = new Set(['wishlist-dreamer', 'master-packer']);
+const REVERSIBLE_BADGE_IDS = new Set(['wishlist-dreamer']);
 
 export const BADGE_DEFINITIONS = [
   { id: 'mountain-explorer', name: 'Mountain Explorer', category: 'Destinations', filter: 'destinations', description: 'Find your way to five remarkable mountain destinations.', requirement: 'Visit 5 mountain destinations', target: 5, metric: 'mountains', accent: '#48bfff', image: '/images/swiss_alps_bg.png', related: ['mountains'] },
@@ -23,8 +23,7 @@ export const BADGE_DEFINITIONS = [
   { id: 'island-hopper', name: 'Island Hopper', category: 'Destinations', filter: 'destinations', description: 'Make three different islands part of your story.', requirement: 'Visit 3 different islands', target: 3, metric: 'islands', accent: '#45e8d6', image: '/images/maldives.jpg', related: ['beaches'] },
   { id: 'volcano-conqueror', name: 'Volcano Conqueror', category: 'Special', filter: 'special', description: 'Stand in awe of the power and beauty of a volcano.', requirement: 'Record a visit to an active volcano', target: 1, metric: 'volcano', accent: '#ff7455', image: '/images/bali_bg.png', related: ['adventure'] },
   { id: 'storyteller', name: 'Storyteller', category: 'Milestones', filter: 'milestones', description: 'Share your personal adventures and memories with the world.', requirement: 'Publish 3 travel stories in your journal', target: 3, metric: 'stories', accent: '#c084fc', image: '/images/hero-bg.jpg', related: ['cities', 'adventure'] },
-  { id: 'wishlist-dreamer', name: 'Wishlist Wanderer', category: 'Exploration', filter: 'exploration', description: 'Curate your wanderlust bucket list of dream places.', requirement: 'Save 3 destinations to your wishlist', target: 3, metric: 'wishlist', accent: '#f43f5e', image: '/images/featured-destination.jpg', related: ['beaches', 'mountains'] },
-  { id: 'master-packer', name: 'Packing Pro', category: 'Activities', filter: 'activities', description: 'Stay prepared for every journey with your gear checked off.', requirement: 'Check off 3 packed items in Packing Assistant', target: 3, metric: 'packing', accent: '#38bdf8', image: '/images/adventure.jpg', related: ['adventure'] }
+  { id: 'wishlist-dreamer', name: 'Wishlist Wanderer', category: 'Exploration', filter: 'exploration', description: 'Curate your wanderlust bucket list of dream places.', requirement: 'Save 3 destinations to your wishlist', target: 3, metric: 'wishlist', accent: '#f43f5e', image: '/images/featured-destination.jpg', related: ['beaches', 'mountains'] }
 ];
 
 const DESTINATION_TYPES = {
@@ -300,34 +299,6 @@ export function calculateBadgeProgress(wishlist, bookings) {
     source: 'Wishlist'
   }));
 
-  let packedItemsCount = 0;
-  try {
-    const packingSaved = localStorage.getItem('travio_packing_items');
-    if (packingSaved) {
-      const parsed = JSON.parse(packingSaved);
-      if (Array.isArray(parsed)) {
-        const selectedOptions = parsed.filter((item) => item?.checked);
-        const seenPackingOptions = new Set();
-        packedItemsCount = selectedOptions.filter((item) => {
-          const idKey = String(item.id || '').trim().toLowerCase();
-          const textKey = String(item.text || '').trim().toLowerCase();
-          const keys = [idKey && `id:${idKey}`, textKey && `text:${textKey}`].filter(Boolean);
-          if (!keys.length) return false;
-          const isDuplicate = keys.some((key) => seenPackingOptions.has(key));
-          keys.forEach((key) => seenPackingOptions.add(key));
-          return !isDuplicate;
-        }).length;
-      }
-    }
-  } catch (error) {
-    console.error('Could not load packing progress for badges:', error);
-  }
-  const packingRecords = Array.from({ length: packedItemsCount }, (_, i) => ({
-    id: `packed-item-${i}`,
-    name: `Packed item #${i + 1}`,
-    source: 'Packing Assistant'
-  }));
-
   const destinationMetrics = Object.fromEntries(
     DESTINATION_CATEGORY_NAMES.map((category) => [category, []])
   );
@@ -346,8 +317,7 @@ export function calculateBadgeProgress(wishlist, bookings) {
     food: foodVisits,
     winter: winterVisits,
     stories: storyRecords,
-    wishlist: wishlistRecords,
-    packing: packingRecords
+    wishlist: wishlistRecords
   };
 
   return BADGE_DEFINITIONS.map((badge) => {

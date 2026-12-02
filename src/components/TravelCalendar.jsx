@@ -33,7 +33,6 @@ const TravelCalendar = () => {
   const events = {
     10: { icon: 'flight_takeoff', name: 'Trip to Bali' },
     12: { icon: 'hotel', name: 'Check-in' },
-    15: { icon: 'backpack', name: 'Packing' },
     24: { icon: 'flight_land', name: 'Return Flight' }
   };
 

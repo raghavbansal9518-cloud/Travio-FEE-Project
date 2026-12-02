@@ -69,7 +69,6 @@ const Sidebar = ({ isHome }) => {
           </li>
           <li><NavLink to="/geoweather"><span className="material-symbols-rounded">travel_explore</span><span className="nav-text">{t('nav.geoWeather', 'GeoWeather')}</span></NavLink></li>
           <li><NavLink to="/food-guide"><span className="material-symbols-rounded">restaurant</span><span className="nav-text">{t('nav.foodGuide', 'Food Guide')}</span></NavLink></li>
-          <li><NavLink to="/packing"><span className="material-symbols-rounded">backpack</span><span className="nav-text">{t('nav.packing', 'Packing')}</span></NavLink></li>
           
           {/* User Specific Pages */}
 
@@ -92,7 +91,6 @@ const Sidebar = ({ isHome }) => {
             </NavLink>
           </li>
           <li><NavLink to="/settings"><span className="material-symbols-rounded">settings</span><span className="nav-text">{t('nav.settings', 'Settings')}</span></NavLink></li>
-          <li><NavLink to="/admin"><span className="material-symbols-rounded">admin_panel_settings</span><span className="nav-text">{t('nav.admin', 'Admin')}</span></NavLink></li>
 
           {/* Direct Logout / Auth Navigation */}
           <li>

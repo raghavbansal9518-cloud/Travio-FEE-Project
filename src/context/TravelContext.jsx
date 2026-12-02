@@ -581,7 +581,7 @@ export const TravelProvider = ({ children }) => {
     checkBadgeUnlocks(wishlist, bookings);
   }, [wishlist, bookings, checkBadgeUnlocks]);
 
-  // Listen to cross-feature storage or custom update events (e.g. from Journal or Packing Assistant)
+  // Listen to cross-feature storage or custom update events (e.g. from Journal)
   useEffect(() => {
     // Recompute shared achievements when wishlist, booking, or journal data changes.
     const handleDataChanged = () => {

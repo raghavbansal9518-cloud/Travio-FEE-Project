@@ -13,7 +13,6 @@ import Booking from './Booking';
 import TransportPage from './pages/TransportPage';
 import FoodGuide from './pages/FoodGuide';
 import Activities from './pages/Activities';
-import PackingPage from './pages/PackingPage';
 import WishlistPage from './pages/WishlistPage';
 import JournalPage from './pages/JournalPage';
 import JournalStoryPage from './pages/JournalStoryPage';
@@ -21,7 +20,6 @@ import BadgesPage from './pages/BadgesPage';
 import ReviewsPage from './pages/ReviewsPage';
 import SettingsPage from './pages/SettingsPage';
 import ProfilePage from './pages/ProfilePage';
-import AdminPage from './pages/AdminPage';
 import NotFoundPage from './pages/NotFoundPage';
 
 // Components
@@ -107,7 +105,6 @@ function AppRoutes() {
         <Route path="/geoweather" element={<GeoWeather />} />
         <Route path="/food-guide" element={<FoodGuide />} />
         <Route path="/activities" element={<Activities />} />
-        <Route path="/packing" element={<PackingPage />} />
         <Route path="/wishlist" element={<WishlistPage />} />
         <Route path="/badges" element={<BadgesPage />} />
         <Route path="/badges/:badgeId" element={<BadgesPage />} />
@@ -125,9 +122,6 @@ function AppRoutes() {
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="/membership" element={<SettingsPage defaultTab="membership" />} />
         </Route>
-
-        {/* Admin Management Console */}
-        <Route path="/admin" element={<AdminPage />} />
       </Route>
 
       {/* Dedicated 404 Page for Any Unknown Route */}

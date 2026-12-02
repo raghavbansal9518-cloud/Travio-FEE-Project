@@ -131,13 +131,6 @@ const artwork = {
     <path d="M60 84s-24-15-24-28a12 12 0 0 1 21-8l3 3 3-3a12 12 0 0 1 21 8c0 13-24 28-24 28Z" fill="#f43f5e" stroke="#fda4af" strokeWidth="3" />
     <circle cx="48" cy="50" r="3" fill="#ffe4e6" opacity=".8" />
     <path d="m30 36 2 4 4 1-3 3 1 4-4-2-4 2 1-4-3-3 4-1Zm58 6 1.5 3 3 1-2.5 2.5 1 3-3-1.5-3 1.5 1-3-2.5-2.5 3-1Z" fill="#ffd54f" />
-  </g>,
-  'master-packer': <g>
-    <rect x="34" y="42" width="52" height="48" rx="8" fill="#0284c7" stroke="#7dd3fc" strokeWidth="3" />
-    <path d="M48 42V35a6 6 0 0 1 12 0v7M60 35v7" stroke="#e0f2fe" strokeWidth="3" fill="none" strokeLinecap="round" />
-    <path d="M34 58h52M45 42v48M75 42v48" stroke="#38bdf8" strokeWidth="2.5" />
-    <circle cx="60" cy="58" r="4" fill="#fbbf24" stroke="#fff" strokeWidth="1.5" />
-    <path d="M52 74l6 6 12-12" fill="none" stroke="#4ade80" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
   </g>
 };
 

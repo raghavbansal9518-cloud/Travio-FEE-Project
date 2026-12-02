@@ -431,11 +431,6 @@ function LoginForm({ onSwitch, onForgotPassword, onSuccess }) {
     setErrors({});
   };
 
-  const handleDemoAdmin = () => {
-    setFields({ email: 'admin@travio.com', password: 'admin123' });
-    setErrors({});
-  };
-
   const validate = () => {
     const errs = {};
     if (!fields.email.includes('@')) errs.email = 'Enter a valid email address';

@@ -922,7 +922,7 @@ a:hover {
 /* Dashboard Widgets layout */
 .dashboard-widgets {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(2, 1fr);
     gap: 1.5rem;
     width: 100%;
 }
@@ -1075,14 +1075,14 @@ a:hover {
     margin-top: 2px;
 }
 
-/* Weather & Packing Cards */
-.weather-card, .packing-card {
+/* Weather Card */
+.weather-card {
     background-color: var(--card-bg);
     border-radius: var(--border-radius);
     padding: 1.5rem;
     box-shadow: var(--shadow-sm);
 }
-.home-theme .weather-card, .home-theme .packing-card {
+.home-theme .weather-card {
     backdrop-filter: blur(15px);
     border: 1px solid var(--border-color);
 }
