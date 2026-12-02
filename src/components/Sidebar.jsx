@@ -1,14 +1,12 @@
-import { NavLink, useNavigate } from 'react-router-dom';
+import { NavLink } from 'react-router-dom';
 import { useState } from 'react';
 import { useLanguage } from '../context/LanguageContext';
-import { logoutCurrentUser } from '../services/userProfileService';
 
 // We pass isHome prop here in case we need to conditionally style based on the page
 const Sidebar = ({ isHome }) => {
   // State to handle sidebar expansion on mobile devices
   const [isMobileExpanded, setIsMobileExpanded] = useState(false);
   const { t } = useLanguage();
-  const navigate = useNavigate();
 
   const handleBrandClick = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -17,12 +15,6 @@ const Sidebar = ({ isHome }) => {
   // Toggle the sidebar when clicked on mobile
   const toggleMobileSidebar = () => {
     setIsMobileExpanded(!isMobileExpanded);
-  };
-
-  const handleLogout = (e) => {
-    e.preventDefault();
-    logoutCurrentUser();
-    navigate('/auth');
   };
 
   return (
@@ -85,19 +77,6 @@ const Sidebar = ({ isHome }) => {
             </NavLink>
           </li>
           <li><NavLink to="/settings"><span className="material-symbols-rounded">settings</span><span className="nav-text">{t('nav.settings', 'Settings')}</span></NavLink></li>
-
-          {/* Direct Logout / Auth Navigation */}
-          <li>
-            <a 
-              href="/auth" 
-              onClick={handleLogout} 
-              style={{ color: '#f43f5e' }}
-              title="Logout to Login Screen"
-            >
-              <span className="material-symbols-rounded" style={{ color: '#f43f5e' }}>logout</span>
-              <span className="nav-text">{t('header.logout', 'Logout')}</span>
-            </a>
-          </li>
         </ul>
 
         {/* --- Bottom Actions --- */}
