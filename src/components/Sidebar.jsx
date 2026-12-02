@@ -84,12 +84,6 @@ const Sidebar = ({ isHome }) => {
               <span className="nav-text">{t('nav.badges', 'Badges')}</span>
             </NavLink>
           </li>
-          <li>
-            <NavLink to="/profile">
-              <span className="material-symbols-rounded">person</span>
-              <span className="nav-text">{t('nav.profile', 'Profile')}</span>
-            </NavLink>
-          </li>
           <li><NavLink to="/settings"><span className="material-symbols-rounded">settings</span><span className="nav-text">{t('nav.settings', 'Settings')}</span></NavLink></li>
 
           {/* Direct Logout / Auth Navigation */}
