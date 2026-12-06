@@ -42,8 +42,9 @@
   pointer-events: none;
 }
 
-.airplane-icon {
-  font-size: 12rem; /* Smaller plane */
+.airplane-wrapper .airplane-icon {
+  font-size: 12rem; /* Original baseline hero airplane proportion */
+  line-height: 1;
   color: #FFFFFF;
   transform: rotate(45deg); /* Angle the plane upward */
   filter: drop-shadow(0 20px 30px rgba(0,0,0,0.5));
@@ -178,7 +179,7 @@
   box-shadow: 0 10px 25px rgba(106, 76, 255, 0.4);
 }
 
-.logo-icon-large {
+.landing-logo .logo-icon-large {
   font-size: 40px;
   color: white;
 }
