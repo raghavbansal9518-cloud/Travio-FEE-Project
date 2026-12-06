@@ -3,24 +3,24 @@ import { useLanguage } from '../context/LanguageContext';
 
 // List of popular travel destinations for auto-rotation
 const CITIES = [
+  { name: 'New Delhi', lat: 28.6139, lon: 77.2090, bestTime: 'Oct – Mar' },
   { name: 'Bali, Indonesia', lat: -8.4095, lon: 115.1889, bestTime: 'Apr – Oct' },
   { name: 'Tokyo, Japan', lat: 35.6762, lon: 139.6503, bestTime: 'Mar – May' },
   { name: 'Dubai, UAE', lat: 25.2048, lon: 55.2708, bestTime: 'Nov – Mar' },
   { name: 'Paris, France', lat: 48.8566, lon: 2.3522, bestTime: 'Jun – Aug' },
   { name: 'Switzerland', lat: 46.8182, lon: 8.2275, bestTime: 'Jun – Sep' },
-  { name: 'Maldives', lat: 4.1755, lon: 73.5093, bestTime: 'Nov – Apr' },
-  { name: 'Iceland', lat: 64.1466, lon: -21.9426, bestTime: 'Jun – Aug' }
+  { name: 'Maldives', lat: 4.1755, lon: 73.5093, bestTime: 'Nov – Apr' }
 ];
 
 // Fallback baseline weather so widget is 100% resilient and never crashes on network/rate-limit issues
 const DEFAULT_WEATHER = {
-  0: { temp: 28, humidity: 65, maxTemp: 31, minTemp: 23, isDay: 1, code: 0 },
-  1: { temp: 19, humidity: 55, maxTemp: 22, minTemp: 14, isDay: 1, code: 1 },
-  2: { temp: 32, humidity: 45, maxTemp: 35, minTemp: 26, isDay: 1, code: 0 },
-  3: { temp: 16, humidity: 70, maxTemp: 19, minTemp: 11, isDay: 1, code: 2 },
-  4: { temp: 12, humidity: 60, maxTemp: 15, minTemp: 7, isDay: 1, code: 3 },
-  5: { temp: 29, humidity: 75, maxTemp: 31, minTemp: 26, isDay: 1, code: 1 },
-  6: { temp: 8, humidity: 80, maxTemp: 10, minTemp: 3, isDay: 1, code: 3 }
+  0: { temp: 22, humidity: 58, maxTemp: 26, minTemp: 14, isDay: 1, code: 2 },
+  1: { temp: 28, humidity: 65, maxTemp: 31, minTemp: 23, isDay: 1, code: 0 },
+  2: { temp: 19, humidity: 55, maxTemp: 22, minTemp: 14, isDay: 1, code: 1 },
+  3: { temp: 32, humidity: 45, maxTemp: 35, minTemp: 26, isDay: 1, code: 0 },
+  4: { temp: 16, humidity: 70, maxTemp: 19, minTemp: 11, isDay: 1, code: 2 },
+  5: { temp: 12, humidity: 60, maxTemp: 15, minTemp: 7, isDay: 1, code: 3 },
+  6: { temp: 29, humidity: 75, maxTemp: 31, minTemp: 26, isDay: 1, code: 1 }
 };
 
 const WeatherCard = () => {
@@ -97,63 +97,58 @@ const WeatherCard = () => {
   const weather = weatherCache[cityIndex] || DEFAULT_WEATHER[cityIndex] || DEFAULT_WEATHER[0];
   const weatherInfo = getWeatherIcon(weather.code, weather.isDay);
 
+  const handleSelectCity = (idx) => {
+    if (idx === cityIndex) return;
+    setIsFading(true);
+    setTimeout(() => {
+      setCityIndex(idx);
+      setIsFading(false);
+    }, 200);
+  };
+
   return (
-    <section className="weather-card">
-      <div 
+    <section className="weather-card weather-card--compact">
+      <div
+        className="weather-card-body"
         style={{
           opacity: isFading ? 0 : 1,
-          transform: isFading ? 'translateY(6px) scale(0.98)' : 'translateY(0) scale(1)',
-          transition: 'opacity 0.35s cubic-bezier(0.4, 0, 0.2, 1), transform 0.35s cubic-bezier(0.4, 0, 0.2, 1)'
+          transform: isFading ? 'translateY(4px)' : 'translateY(0)',
+          transition: 'opacity 0.3s ease, transform 0.3s ease'
         }}
       >
-        {/* --- Card Header: Location & Condition --- */}
-        <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-          <div>
-            <h2>{currentCity.name}</h2>
-            <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>
-              {weatherInfo.desc}
-            </p>
-          </div>
-          
-          {/* Weather Icon */}
-          <span className="material-symbols-rounded" style={{ color: weatherInfo.color, fontSize: '2.5rem' }}>
+        <div className="weather-left">
+          <span className="material-symbols-rounded weather-main-icon" style={{ color: weatherInfo.color }}>
             {weatherInfo.icon}
           </span>
-        </header>
-        
-        {/* --- Main Temperature Display --- */}
-        <div className="weather-content">
-          <div className="temperature">
-            {weather.temp}°C
+        </div>
+
+        <div className="weather-center">
+          <div className="weather-city-row">
+            <span className="weather-city-name">{currentCity.name}</span>
+            <span className="material-symbols-rounded weather-pin-icon">location_on</span>
+          </div>
+          <div className="weather-temp-row">{weather.temp}°C</div>
+          <div className="weather-cond-row">{weatherInfo.desc}</div>
+        </div>
+
+        <div className="weather-right">
+          <div className="weather-hl-item"><span>H:</span> {weather.maxTemp}°</div>
+          <div className="weather-hl-item"><span>L:</span> {weather.minTemp}°</div>
+          <div className="weather-best-time" title={`${t('details.bestSeason', 'Best time to visit')}: ${currentCity.bestTime}`}>
+            {currentCity.bestTime}
           </div>
         </div>
-        
-        {/* --- Additional Weather Stats (High/Low/Humidity) --- */}
-        <div className="weather-details" style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '1rem' }}>
-          <p><strong>H:</strong> {weather.maxTemp}°C</p>
-          <p><strong>L:</strong> {weather.minTemp}°C</p>
-          <p><strong>{t('weather.humidity', 'Humidity')}:</strong> {weather.humidity}%</p>
-        </div>
-        
-        {/* --- Travel Recommendation --- */}
-        <p style={{ fontSize: '0.85rem', color: 'var(--accent-green)', display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
-          <span className="material-symbols-rounded" style={{ fontSize: '16px' }}>check_circle</span> {t('details.bestSeason', 'Best time to visit')}: {currentCity.bestTime}
-        </p>
       </div>
 
-      {/* --- Subtle City Indicator Dots --- */}
-      <div style={{ display: 'flex', justifyContent: 'center', gap: '5px', marginTop: '1rem' }}>
-        {CITIES.map((_, idx) => (
-          <span
-            key={idx}
-            style={{
-              width: idx === cityIndex ? '16px' : '5px',
-              height: '5px',
-              borderRadius: '999px',
-              background: idx === cityIndex ? '#6a4cff' : 'rgba(255, 255, 255, 0.2)',
-              transition: 'all 0.35s ease',
-              display: 'inline-block'
-            }}
+      {/* Subtle City Indicator Dots */}
+      <div className="weather-dots">
+        {CITIES.map((city, idx) => (
+          <button
+            type="button"
+            key={city.name}
+            onClick={() => handleSelectCity(idx)}
+            aria-label={`Show weather for ${city.name}`}
+            className={`weather-dot ${idx === cityIndex ? 'active' : ''}`}
           />
         ))}
       </div>

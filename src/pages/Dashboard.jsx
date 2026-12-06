@@ -1,454 +1,534 @@
+import { useState, useEffect, useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { useState, useEffect, useRef } from 'react';
 
-// Importing our widget components
+import Header from '../components/Header';
 import TravelCalendar from '../components/TravelCalendar';
 import WeatherCard from '../components/WeatherCard';
-import DestinationsCarousel from '../components/DestinationsCarousel';
-import Header from '../components/Header';
 import { useTravel } from '../context/TravelContext';
 import { useLanguage } from '../context/LanguageContext';
+import { getCurrentUser } from '../services/userProfileService';
+import './Dashboard.css';
 
-// Array of images for the hero slider
-const heroImages = [
-  '/images/cappadocia_bg.png',
-  '/images/swiss_alps_bg.png',
-  '/images/maldives_bg.png',
-  '/images/santorini_bg.png',
-  '/images/bali_bg.png',
-  '/images/iceland_bg.png',
-  '/images/dubai_bg.png',
-  '/images/paris_bg.png',
-  '/images/norway_bg.png',
-  '/images/new_zealand_bg.png'
+// Slideshow items for the Travel Highlights hero card
+const HIGHLIGHT_SLIDES = [
+  {
+    id: 'switzerland',
+    name: 'Switzerland',
+    image: '/images/swiss_alps_bg.png',
+    description: "Snowy peaks, crystal lakes and a journey you'll never forget.",
+    route: '/destination/switzerland'
+  },
+  {
+    id: 'cappadocia',
+    name: 'Cappadocia',
+    image: '/images/cappadocia_bg.png',
+    description: 'Golden sunrises and hot air balloons drifting over fairy valleys.',
+    route: '/explore?search=Cappadocia'
+  },
+  {
+    id: 'maldives',
+    name: 'Maldives',
+    image: '/images/maldives_bg.png',
+    description: 'Turquoise lagoons, coral reefs and serene overwater villas.',
+    route: '/destination/maldives'
+  },
+  {
+    id: 'santorini',
+    name: 'Santorini',
+    image: '/images/santorini_bg.png',
+    description: 'Iconic whitewashed cliffs overlooking sparkling Aegean sunsets.',
+    route: '/destination/santorini'
+  },
+  {
+    id: 'bali',
+    name: 'Bali',
+    image: '/images/bali_bg.png',
+    description: 'Emerald rice terraces, sacred temples and ocean cliffs.',
+    route: '/destination/bali'
+  },
+  {
+    id: 'iceland',
+    name: 'Iceland',
+    image: '/images/iceland_bg.png',
+    description: 'Northern lights, volcanic glaciers and thundering waterfalls.',
+    route: '/explore?search=Iceland'
+  },
+  {
+    id: 'dubai',
+    name: 'Dubai',
+    image: '/images/dubai_bg.png',
+    description: 'Futuristic skylines, golden desert dunes and luxury retreats.',
+    route: '/destination/dubai'
+  },
+  {
+    id: 'paris',
+    name: 'Paris',
+    image: '/images/paris_bg.png',
+    description: 'Timeless boulevards, riverside cafés and iconic landmarks.',
+    route: '/destination/paris'
+  },
+  {
+    id: 'norway',
+    name: 'Norway',
+    image: '/images/norway_bg.png',
+    description: 'Dramatic deep fjords and serene Nordic mountain horizons.',
+    route: '/explore?search=Norway'
+  },
+  {
+    id: 'new-zealand',
+    name: 'New Zealand',
+    image: '/images/new_zealand_bg.png',
+    description: 'Mirror alpine lakes, lush valleys and pure outdoor adventure.',
+    route: '/explore?search=New%20Zealand'
+  }
 ];
+
+const QUICK_ACTIONS = [
+  {
+    id: 'explore',
+    label: 'Explore Destinations',
+    icon: 'search',
+    route: '/explore'
+  },
+  {
+    id: 'bookings',
+    label: 'View Bookings',
+    icon: 'event_note',
+    route: '/bookings'
+  },
+  {
+    id: 'wishlist',
+    label: 'Manage Wishlist',
+    icon: 'favorite_border',
+    route: '/wishlist'
+  },
+  {
+    id: 'journal',
+    label: 'Write Journal',
+    icon: 'menu_book',
+    route: '/journal'
+  }
+];
+
+const DESTINATION_IMAGE_FALLBACKS = {
+  paris: '/images/paris_bg.png',
+  switzerland: '/images/swiss_alps_bg.png',
+  bali: '/images/bali_bg.png',
+  maldives: '/images/maldives_bg.png',
+  santorini: '/images/santorini_bg.png',
+  dubai: '/images/dubai_bg.png',
+  iceland: '/images/iceland_bg.png',
+  norway: '/images/norway_bg.png',
+  japan: '/images/japan.jpg',
+  tokyo: '/images/japan.jpg'
+};
+
+function getTripImage(booking) {
+  if (booking?.image) return booking.image;
+  const text = `${booking?.destinationName || ''} ${booking?.toCity || ''} ${booking?.title || ''}`.toLowerCase();
+  for (const [key, src] of Object.entries(DESTINATION_IMAGE_FALLBACKS)) {
+    if (text.includes(key)) return src;
+  }
+  return '/images/featured-destination.jpg';
+}
+
+function formatShortDate(dateStr) {
+  if (!dateStr) return '';
+  const d = new Date(dateStr);
+  if (Number.isNaN(d.getTime())) return String(dateStr);
+  return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+function formatDateRange(startStr, endStr) {
+  const start = formatShortDate(startStr);
+  const end = formatShortDate(endStr);
+  if (!start) return 'Dates flexible';
+  if (!end || start === end) return start;
+  return `${start} – ${end}`;
+}
 
 const Dashboard = () => {
   const navigate = useNavigate();
-  const { wishlistCount } = useTravel();
+  const { bookings, wishlist, journalCount } = useTravel();
   const { t } = useLanguage();
 
-  const handleBrandClick = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
+  const [currentUser, setCurrentUser] = useState(() => getCurrentUser());
+  const [slideIndex, setSlideIndex] = useState(0);
+  const [tripIndex, setTripIndex] = useState(0);
+  const [statsPeriod, setStatsPeriod] = useState('year');
 
-  // --- State Variables ---
-  const [currentBgIndex, setCurrentBgIndex] = useState(0);
-  const [isImageExpanded, setIsImageExpanded] = useState(false);
-
-  // Reference to the hero section for the parallax effect
-  const heroRef = useRef(null);
-
-  // --- Handlers ---
-  const handlePlanTrip = (e) => {
-    e.preventDefault();
-    const toInput = document.getElementById('to-location');
-    const dest = toInput?.value?.trim();
-    if (dest) {
-      navigate(`/explore?search=${encodeURIComponent(dest)}`);
-    } else {
-      navigate('/explore');
-    }
-  };
-
-  // Rotating background images using useEffect
+  // Keep user name in sync with profile edits / login changes
   useEffect(() => {
-    const interval = setInterval(() => {
-      setCurrentBgIndex((prev) => (prev + 1) % heroImages.length);
-    }, 6000);
-    return () => clearInterval(interval);
+    const syncUser = () => setCurrentUser(getCurrentUser());
+    window.addEventListener('travio_profile_updated', syncUser);
+    window.addEventListener('storage', syncUser);
+    return () => {
+      window.removeEventListener('travio_profile_updated', syncUser);
+      window.removeEventListener('storage', syncUser);
+    };
   }, []);
 
+  // Automatically cycle Travel Highlights slideshow every 4.5 seconds
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setSlideIndex((prev) => (prev + 1) % HIGHLIGHT_SLIDES.length);
+    }, 4500);
+    return () => clearTimeout(timer);
+  }, [slideIndex]);
+
+  const upcomingTrips = useMemo(() => {
+    return (bookings || []).filter(
+      (b) => String(b?.status || '').toLowerCase() !== 'cancelled'
+    );
+  }, [bookings]);
+
+  useEffect(() => {
+    if (tripIndex >= upcomingTrips.length) {
+      setTripIndex(0);
+    }
+  }, [upcomingTrips.length, tripIndex]);
+
+  const firstName = (currentUser?.name || 'Traveler').trim().split(/\s+/)[0];
+  const currentSlide = HIGHLIGHT_SLIDES[slideIndex] || HIGHLIGHT_SLIDES[0];
+  const activeTrip = upcomingTrips[tripIndex] || null;
+
+  // Travel stats calculation
+  const isDemoAccount = currentUser?.email === 'aarav.sharma@example.com';
+  const baseTrips = upcomingTrips.length > 0
+    ? upcomingTrips.length
+    : (isDemoAccount ? (currentUser?.tripsCount || 12) : 0);
+
+  const uniqueDestinations = useMemo(() => {
+    const places = new Set();
+    upcomingTrips.forEach((b) => {
+      const name = b?.destinationName || b?.toCity;
+      if (name) places.add(String(name).trim().toLowerCase());
+    });
+    (wishlist || []).forEach((w) => {
+      if (w?.status === 'visited' && w?.name) {
+        places.add(String(w.name).trim().toLowerCase());
+      }
+    });
+    return places.size;
+  }, [upcomingTrips, wishlist]);
+
+  const displayTrips = statsPeriod === 'all'
+    ? baseTrips + (isDemoAccount ? 6 : journalCount || 0)
+    : baseTrips;
+  const displayCountries = statsPeriod === 'all'
+    ? (isDemoAccount ? 11 : Math.max(uniqueDestinations, upcomingTrips.length > 0 ? 1 : 0))
+    : (isDemoAccount ? 8 : Math.max(uniqueDestinations, upcomingTrips.length > 0 ? 1 : 0));
+  const displayDestinations = statsPeriod === 'all'
+    ? (isDemoAccount ? 32 : Math.max(uniqueDestinations, (wishlist || []).length))
+    : (isDemoAccount ? 24 : Math.max(uniqueDestinations, (wishlist || []).filter((w) => w.status === 'visited').length));
+  const displayRating = isDemoAccount || displayTrips > 0 ? '4.8' : '—';
+
+  const ringRadius = 46;
+  const ringCircumference = 2 * Math.PI * ringRadius;
+  const progressRatio = Math.min(Math.max(displayTrips / 18, displayTrips > 0 ? 0.25 : 0.04), 1);
+  const strokeDashoffset = ringCircumference * (1 - progressRatio);
+
+  const handlePrevSlide = () => {
+    setSlideIndex((prev) => (prev - 1 + HIGHLIGHT_SLIDES.length) % HIGHLIGHT_SLIDES.length);
+  };
+
+  const handleNextSlide = () => {
+    setSlideIndex((prev) => (prev + 1) % HIGHLIGHT_SLIDES.length);
+  };
+
   return (
-    <>
-      {/* Top Header with Universal Language Selector */}
-      <Header variant="dashboard" />
+    <div className="dashboard-home">
+      <Header />
 
-      {/* --- HERO SECTION --- */}
-      <section 
-        className="hero-section" 
-        ref={heroRef}
-      >
-        <div className="hero-backgrounds">
-          {heroImages.map((img, idx) => (
-            <img 
-              key={idx}
-              src={img} 
-              alt="Hero Background" 
-              className={`hero-bg-image ${idx === currentBgIndex ? 'active' : ''}`}
-            />
-          ))}
-        </div>
-        <div className="hero-overlay"></div>
+      <div className="dashboard-container">
+        {/* Welcome Greeting */}
+        <section className="dashboard-welcome">
+          <h1>
+            {t('dashboard.welcomeBack', 'Welcome back,')}{' '}
+            <span className="welcome-name">{firstName}!</span>{' '}
+            <span className="welcome-wave" aria-hidden="true">👋</span>
+          </h1>
+          <p>{t('dashboard.nextAdventureAwaits', 'Your next adventure awaits...')}</p>
+        </section>
 
-        <div className="hero-content">
-          <form 
-            className="search-bar hero-search-bar" 
-            role="search" 
-            onSubmit={(e) => {
-              e.preventDefault();
-              const query = e.target.search.value;
-              if (query.trim()) {
-                navigate('/explore?search=' + encodeURIComponent(query));
-              }
-            }} 
-            style={{ marginBottom: '2rem' }}
-          >
-            <label htmlFor="main-search" className="visually-hidden">Search destinations</label>
-            <span className="material-symbols-rounded search-icon" style={{ color: 'var(--text-muted)', paddingLeft: '0.5rem' }}>search</span>
-            <input 
-              type="search" 
-              id="main-search" 
-              name="search" 
-              placeholder={t('header.searchPlaceholder', 'Search destinations, hotels, activities...')} 
-              autoComplete="off" 
-            />
-          </form>
-
-          <p className="hero-small-text">{t('dashboard.heroSmall', 'Discover your next adventure')}</p>
-          <h2>{t('dashboard.heroTitle', 'Explore the World')}</h2>
-          <p style={{ marginBottom: '0.5rem' }}>
-            {t('dashboard.heroSubtitle', 'Discover amazing places, plan unforgettable trips and create memories that last forever.')}
-          </p>
-          
-          <div className="hero-buttons">
-            <button onClick={() => navigate('/explore')} className="btn primary-btn">
-              {t('dashboard.exploreDestinations', 'Explore Destinations')}
-            </button>
-            <button onClick={handlePlanTrip} className="btn secondary-btn">
-              {t('dashboard.planMyTrip', 'Plan My Trip')}
-            </button>
-          </div>
-        </div>
-
-        {/* --- Popular Searches Aside --- */}
-        <aside className="popular-searches">
-          <h3>{t('dashboard.popularSearches', 'Popular Searches')}</h3>
-          <div className="search-tags">
-            <Link to="/explore?search=Bali"><span className="material-symbols-rounded" style={{ fontSize: '14px', verticalAlign: 'middle', marginRight: '4px' }}>beach_access</span> Bali</Link>
-            <Link to="/explore?search=Japan"><span className="material-symbols-rounded" style={{ fontSize: '14px', verticalAlign: 'middle', marginRight: '4px' }}>festival</span> Japan</Link>
-            <Link to="/explore?search=Dubai"><span className="material-symbols-rounded" style={{ fontSize: '14px', verticalAlign: 'middle', marginRight: '4px' }}>location_city</span> Dubai</Link>
-            <Link to="/explore?search=Maldives"><span className="material-symbols-rounded" style={{ fontSize: '14px', verticalAlign: 'middle', marginRight: '4px' }}>sailing</span> Maldives</Link>
-            <Link to="/explore?search=Switzerland"><span className="material-symbols-rounded" style={{ fontSize: '14px', verticalAlign: 'middle', marginRight: '4px' }}>landscape</span> Switzerland</Link>
-            <Link to="/explore?search=Iceland"><span className="material-symbols-rounded" style={{ fontSize: '14px', verticalAlign: 'middle', marginRight: '4px' }}>ac_unit</span> Iceland</Link>
-          </div>
-        </aside>
-      </section>
-
-      {/* --- QUICK TRIP PLANNER --- */}
-      <section className="quick-trip-planner" id="quick-trip-planner">
-        <header className="section-header" style={{ marginBottom: '0.5rem' }}>
-          <h2>{t('dashboard.quickTripPlanner', 'Quick Trip Planner')}</h2>
-        </header>
-
-        <form className="trip-form" onSubmit={(e) => e.preventDefault()}>
-          <div className="form-group">
-            <label htmlFor="from-location">{t('common.from', 'From')}</label>
-            <div style={{ display: 'flex', alignItems: 'center' }}>
-              <span className="material-symbols-rounded" style={{ color: 'var(--text-muted)', fontSize: '18px', marginRight: '4px' }}>location_on</span>
-              <input type="text" id="from-location" name="from" placeholder="New Delhi" />
+        {/* Top Row: Travel Highlights Slideshow + Calendar & Weather Stack */}
+        <section className="dashboard-top-grid">
+          {/* Travel Highlights Slideshow */}
+          <article className="bento-card highlights-card">
+            {/* Crossfade Background Slides */}
+            <div className="highlights-slides" aria-hidden="true">
+              {HIGHLIGHT_SLIDES.map((slide, idx) => (
+                <img
+                  key={slide.id}
+                  src={slide.image}
+                  alt={slide.name}
+                  className={`highlights-slide-img ${idx === slideIndex ? 'active' : ''}`}
+                />
+              ))}
+              <div className="highlights-overlay" />
             </div>
-          </div>
 
-          <div className="form-group">
-            <label htmlFor="to-location">{t('common.to', 'To')}</label>
-            <div style={{ display: 'flex', alignItems: 'center' }}>
-              <span className="material-symbols-rounded" style={{ color: 'var(--text-muted)', fontSize: '18px', marginRight: '4px' }}>pin_drop</span>
-              <input type="text" id="to-location" name="to" placeholder={t('dashboard.whereToGo', 'Where do you want to go?')} />
-            </div>
-          </div>
-
-          <div className="form-group">
-            <label htmlFor="travel-date">{t('common.date', 'Date')}</label>
-            <div style={{ display: 'flex', alignItems: 'center' }}>
-              <span className="material-symbols-rounded" style={{ color: 'var(--text-muted)', fontSize: '18px', marginRight: '4px' }}>calendar_month</span>
-              <input type="date" id="travel-date" name="date" />
-            </div>
-          </div>
-
-          <div className="form-group">
-            <label htmlFor="travel-mode">{t('dashboard.travelMode', 'Travel Mode')}</label>
-            <div style={{ display: 'flex', alignItems: 'center' }}>
-              <span className="material-symbols-rounded" style={{ color: 'var(--text-muted)', fontSize: '18px', marginRight: '4px' }}>commute</span>
-              <select id="travel-mode" name="travelMode" defaultValue="flight">
-                <option value="flight">{t('dashboard.flight', 'Flight')}</option>
-                <option value="train">{t('dashboard.train', 'Train')}</option>
-                <option value="bus">{t('dashboard.bus', 'Bus')}</option>
-                <option value="car">{t('dashboard.car', 'Car')}</option>
-              </select>
-            </div>
-          </div>
-
-          <div className="form-group">
-            <label htmlFor="travelers">{t('common.travelers', 'Travelers')}</label>
-            <div style={{ display: 'flex', alignItems: 'center' }}>
-              <span className="material-symbols-rounded" style={{ color: 'var(--text-muted)', fontSize: '18px', marginRight: '4px' }}>group</span>
-              <select id="travelers" name="travelers">
-                <option value="1">{t('dashboard.oneTraveler', '1 Traveler')}</option>
-                <option value="2">{t('dashboard.twoTravelers', '2 Travelers')}</option>
-                <option value="3">{t('dashboard.threeTravelers', '3 Travelers')}</option>
-                <option value="4">{t('dashboard.fourTravelers', '4 Travelers')}</option>
-                <option value="5">{t('dashboard.fivePlusTravelers', '5+ Travelers')}</option>
-              </select>
-            </div>
-          </div>
-
-          <button type="submit" className="plan-trip-btn" onClick={handlePlanTrip}>
-            {t('common.search', 'Search')}
-          </button>
-        </form>
-      </section>
-
-      {/* --- POPULAR DESTINATIONS CAROUSEL --- */}
-      <DestinationsCarousel />
-
-      {/* --- DASHBOARD WIDGETS SECTION --- */}
-      <section className="dashboard-content" style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
-        
-        {/* TOP ROW: Travel Highlight (Full width) */}
-        <div className="left-column" style={{ width: '100%' }}>
-          <article className="featured-destination">
-            <header className="section-header" style={{ marginBottom: 0 }}>
-              <div>
-                <h2 style={{ fontSize: '1.25rem' }}>{t('dashboard.travelHighlight', 'Travel Highlight')}</h2>
+            {/* Card Header Overlay */}
+            <header className="highlights-header">
+              <div className="widget-heading">
+                <span className="material-symbols-rounded highlights-star">star</span>
+                <h2>{t('dashboard.travelHighlight', 'Travel Highlights')}</h2>
               </div>
+              <Link to="/explore" className="widget-view-all">
+                <span>{t('common.viewAll', 'View All')}</span>
+                <span className="material-symbols-rounded">arrow_forward</span>
+              </Link>
             </header>
-            <div className="featured-content" style={{ marginTop: '1rem' }}>
-              <div 
-                className={`featured-image-container ${isImageExpanded ? 'expanded' : ''}`}
-                onClick={() => setIsImageExpanded(!isImageExpanded)}
+
+            {/* Prev / Next Arrows */}
+            <button
+              type="button"
+              className="slide-arrow slide-arrow--prev"
+              onClick={handlePrevSlide}
+              aria-label="Previous highlight"
+            >
+              <span className="material-symbols-rounded">chevron_left</span>
+            </button>
+            <button
+              type="button"
+              className="slide-arrow slide-arrow--next"
+              onClick={handleNextSlide}
+              aria-label="Next highlight"
+            >
+              <span className="material-symbols-rounded">chevron_right</span>
+            </button>
+
+            {/* Slide Foreground Content */}
+            <div className="highlights-content">
+              <h3 key={currentSlide.id} className="highlights-title">
+                Discover the Magic of{' '}
+                <span className="highlight-place">{currentSlide.name}</span>
+              </h3>
+              <p className="highlights-desc">{currentSlide.description}</p>
+              <button
+                type="button"
+                className="highlights-cta-btn"
+                onClick={() => navigate(currentSlide.route)}
               >
-                <img src="/images/featured-destination.jpg" alt="Featured travel destination" />
-                {isImageExpanded && (
-                  <div className="expanded-text-overlay">
-                    <h2>Amalfi Coast, Italy</h2>
-                    <p>Discover the breathtaking views and stunning architecture of the Mediterranean coast.</p>
+                <span>{t('dashboard.exploreNow', 'Explore Now')}</span>
+                <span className="material-symbols-rounded">arrow_forward</span>
+              </button>
+            </div>
+
+            {/* Slideshow Pagination Dots */}
+            <div className="highlights-dots" role="tablist" aria-label="Travel highlights slides">
+              {HIGHLIGHT_SLIDES.map((slide, idx) => (
+                <button
+                  key={slide.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={idx === slideIndex}
+                  aria-label={`Show ${slide.name}`}
+                  className={`highlights-dot ${idx === slideIndex ? 'active' : ''}`}
+                  onClick={() => setSlideIndex(idx)}
+                />
+              ))}
+            </div>
+          </article>
+
+          {/* Right Column: Calendar + Weather */}
+          <div className="dashboard-side-stack">
+            <TravelCalendar />
+            <WeatherCard />
+          </div>
+        </section>
+
+        {/* Bottom Row: Upcoming Trips, Quick Actions (4 items), Your Travel Stats */}
+        <section className="dashboard-bottom-grid">
+          {/* 1. Upcoming Trips */}
+          <article className="bento-card upcoming-trips-card">
+            <header className="widget-header">
+              <div className="widget-heading">
+                <span className="material-symbols-rounded widget-title-icon">flight</span>
+                <h2>{t('dashboard.upcomingTrips', 'Upcoming Trips')}</h2>
+              </div>
+              <Link to="/bookings" className="widget-view-all">
+                <span>{t('common.viewAll', 'View All')}</span>
+                <span className="material-symbols-rounded">arrow_forward</span>
+              </Link>
+            </header>
+
+            {activeTrip ? (
+              <div className="upcoming-trip-body">
+                <div className="upcoming-trip-main">
+                  <img
+                    src={getTripImage(activeTrip)}
+                    alt={activeTrip.destinationName || activeTrip.toCity || activeTrip.title}
+                    className="upcoming-trip-thumb"
+                  />
+                  <div className="upcoming-trip-info">
+                    <div className="upcoming-trip-title-row">
+                      <h3>{activeTrip.destinationName || activeTrip.toCity || activeTrip.title}</h3>
+                      <span className="trip-status-pill">Upcoming</span>
+                    </div>
+                    <p className="upcoming-trip-dates">
+                      <span className="material-symbols-rounded">calendar_today</span>
+                      <span>{formatDateRange(activeTrip.departureDate, activeTrip.returnDate)}</span>
+                    </p>
+                    <p className="upcoming-trip-meta">
+                      <span className="material-symbols-rounded">group</span>
+                      <span>
+                        {activeTrip.travelers || 1}{' '}
+                        {(activeTrip.travelers || 1) === 1 ? 'Traveler' : 'Travelers'}
+                        {activeTrip.type ? ` • ${activeTrip.type}` : ''}
+                      </span>
+                    </p>
+                    <button
+                      type="button"
+                      className="trip-details-btn"
+                      onClick={() => navigate('/bookings')}
+                    >
+                      <span>{t('common.viewDetails', 'View Details')}</span>
+                      <span className="material-symbols-rounded">arrow_forward</span>
+                    </button>
+                  </div>
+                </div>
+
+                {upcomingTrips.length > 1 && (
+                  <div className="upcoming-trip-dots">
+                    {upcomingTrips.slice(0, 5).map((trip, idx) => (
+                      <button
+                        key={trip.id || idx}
+                        type="button"
+                        aria-label={`View trip ${idx + 1}`}
+                        className={`trip-dot ${idx === tripIndex ? 'active' : ''}`}
+                        onClick={() => setTripIndex(idx)}
+                      />
+                    ))}
                   </div>
                 )}
               </div>
-              <div className="featured-text">
-                <h3>{t('dashboard.discoverNextAdventure', 'Discover Your Next Adventure')}</h3>
-                <p>{t('dashboard.highlightDesc', 'Explore beautiful destinations, discover local culture and plan experiences for your next journey.')}</p>
-                <h4 style={{ marginTop: '1.5rem' }}>{t('dashboard.travelTips', 'Travel Tips')}</h4>
-                <ul>
-                  <li>{t('dashboard.tip1', 'Research your destination before traveling.')}</li>
-                  <li>{t('dashboard.tip2', 'Keep important documents safely packed.')}</li>
-                  <li>{t('dashboard.tip3', 'Check weather conditions before departure.')}</li>
-                  <li>{t('dashboard.tip4', 'Plan transportation in advance.')}</li>
-                </ul>
-                <button onClick={() => navigate('/explore')} className="btn primary-btn" style={{ marginTop: '1rem' }}>
-                  {t('dashboard.exploreDestination', 'Explore Destination')}
+            ) : (
+              <div className="upcoming-trip-empty">
+                <div className="empty-trip-icon">
+                  <span className="material-symbols-rounded">luggage</span>
+                </div>
+                <p className="empty-trip-title">No upcoming trips booked yet</p>
+                <p className="empty-trip-sub">Plan your next getaway and view your itinerary here.</p>
+                <button
+                  type="button"
+                  className="trip-details-btn"
+                  onClick={() => navigate('/booking')}
+                >
+                  <span>{t('nav.bookTrip', 'Book a Trip')}</span>
+                  <span className="material-symbols-rounded">arrow_forward</span>
                 </button>
               </div>
-            </div>
+            )}
           </article>
-        </div>
 
-        {/* BOTTOM ROW: Calendar & Weather (Symmetrical 2 Columns) */}
-        <div className="dashboard-widgets">
-          <TravelCalendar />
-          <WeatherCard />
-        </div>
-      </section>
+          {/* 2. Quick Actions (Plan with AI & Update Packing List removed) */}
+          <article className="bento-card quick-actions-card">
+            <header className="widget-header">
+              <div className="widget-heading">
+                <span className="material-symbols-rounded widget-title-icon">bolt</span>
+                <h2>{t('dashboard.quickActions', 'Quick Actions')}</h2>
+              </div>
+            </header>
 
-      {/* --- ACTIVITIES & EXPLORE --- */}
-      <section className="activities-section">
-        <header className="section-header">
-          <h2>{t('activities.title', 'Activities & Experiences')}</h2>
-          <Link to="/activities">{t('common.viewAll', 'View All')}</Link>
-        </header>
-        <div className="activity-grid">
-          <article className="activity-card" onClick={() => navigate('/activities')} style={{ cursor: 'pointer' }}>
-            <img src="/images/adventure.jpg" alt="Adventure" />
-            <div className="activity-info" style={{ textAlign: 'center' }}>
-              <h3>{t('activities.adventure', 'Adventure')}</h3>
-              <p>20+ {t('nav.activities', 'experiences')}</p>
+            <div className="quick-actions-grid">
+              {QUICK_ACTIONS.map((action) => (
+                <button
+                  key={action.id}
+                  type="button"
+                  className="quick-action-tile"
+                  onClick={() => navigate(action.route)}
+                >
+                  <span className="material-symbols-rounded quick-action-icon">{action.icon}</span>
+                  <span className="quick-action-label">{action.label}</span>
+                </button>
+              ))}
             </div>
           </article>
-          <article className="activity-card" onClick={() => navigate('/activities')} style={{ cursor: 'pointer' }}>
-            <img src="/images/culture.jpg" alt="Culture" />
-            <div className="activity-info" style={{ textAlign: 'center' }}>
-              <h3>{t('activities.heritage', 'Culture')}</h3>
-              <p>15+ {t('nav.activities', 'experiences')}</p>
-            </div>
-          </article>
-          <article 
-            className="activity-card food-card-clickable"
-            onClick={() => navigate('/food-guide')}
-            role="button"
-            tabIndex={0}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                navigate('/food-guide');
-              }
-            }}
-            title="Explore Travio Food Guide & Food Trails"
-            aria-label="Food & Drink - 30+ experiences. Click to open Food Guide"
-          >
-            <img src="/images/food.jpg" alt="Food & Drink" />
-            <div className="activity-info" style={{ textAlign: 'center' }}>
-              <h3>{t('nav.foodGuide', 'Food & Drink')}</h3>
-              <p>30+ {t('nav.activities', 'experiences')}</p>
-            </div>
-          </article>
-          <article className="activity-card" onClick={() => navigate('/activities')} style={{ cursor: 'pointer' }}>
-            <img src="/images/beach.jpg" alt="Beaches" />
-            <div className="activity-info" style={{ textAlign: 'center' }}>
-              <h3>{t('explore.beaches', 'Beaches')}</h3>
-              <p>25+ {t('nav.activities', 'experiences')}</p>
-            </div>
-          </article>
-        </div>
-      </section>
 
-      {/* --- HOTELS + REVIEWS --- */}
-      <section className="bottom-content">
-        <section className="top-hotels">
-          <header className="section-header">
-            <h2>{t('booking.stays', 'Top Rated Hotels')}</h2>
-            <Link to="/booking">{t('common.viewAll', 'View All')}</Link>
-          </header>
-          <div className="hotel-list">
-            <article className="hotel-item">
-              <img src="/images/hotel1.jpg" alt="The Kayon Resort Bali" />
-              <div>
-                <h3>The Kayon Resort Bali</h3>
-                <p style={{ color: '#F59E0B', fontWeight: 600, fontSize: '0.85rem' }}>
-                  <span className="material-symbols-rounded" style={{ fontSize: '14px', verticalAlign: '-2px' }}>star</span> 4.8 
-                  <span style={{ color: 'var(--text-muted)', fontWeight: 400 }}> (1.2K)</span>
-                </p>
-                <p style={{ fontSize: '0.85rem' }}>{t('details.from', 'From')} $150 / {t('common.night', 'night')}</p>
+          {/* 3. Your Travel Stats */}
+          <article className="bento-card travel-stats-card">
+            <header className="widget-header">
+              <div className="widget-heading">
+                <span className="material-symbols-rounded widget-title-icon">bar_chart</span>
+                <h2>{t('dashboard.travelStats', 'Your Travel Stats')}</h2>
               </div>
-            </article>
-            <article className="hotel-item">
-              <img src="/images/hotel2.jpg" alt="The Oberoi Beach Resort" />
-              <div>
-                <h3>The Oberoi Beach Resort</h3>
-                <p style={{ color: '#F59E0B', fontWeight: 600, fontSize: '0.85rem' }}>
-                  <span className="material-symbols-rounded" style={{ fontSize: '14px', verticalAlign: '-2px' }}>star</span> 4.9 
-                  <span style={{ color: 'var(--text-muted)', fontWeight: 400 }}> (980)</span>
-                </p>
-                <p style={{ fontSize: '0.85rem' }}>{t('details.from', 'From')} $200 / {t('common.night', 'night')}</p>
+              <select
+                className="stats-period-select"
+                value={statsPeriod}
+                onChange={(e) => setStatsPeriod(e.target.value)}
+                aria-label="Filter travel stats period"
+              >
+                <option value="year">This Year</option>
+                <option value="all">All Time</option>
+              </select>
+            </header>
+
+            <div className="travel-stats-body">
+              <div className="stats-ring-wrap">
+                <svg className="stats-ring-svg" viewBox="0 0 116 116" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="travioStatsGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stopColor="#6A4CFF" />
+                      <stop offset="100%" stopColor="#A855F7" />
+                    </linearGradient>
+                  </defs>
+                  <circle
+                    className="stats-ring-track"
+                    cx="58"
+                    cy="58"
+                    r={ringRadius}
+                    fill="none"
+                    strokeWidth="10"
+                  />
+                  <circle
+                    className="stats-ring-progress"
+                    cx="58"
+                    cy="58"
+                    r={ringRadius}
+                    fill="none"
+                    strokeWidth="10"
+                    stroke="url(#travioStatsGradient)"
+                    strokeLinecap="round"
+                    strokeDasharray={ringCircumference}
+                    strokeDashoffset={strokeDashoffset}
+                    transform="rotate(-90 58 58)"
+                  />
+                </svg>
+                <div className="stats-ring-center">
+                  <span className="stats-ring-value">{displayTrips}</span>
+                  <span className="stats-ring-label">Trips</span>
+                </div>
               </div>
-            </article>
-            <article className="hotel-item">
-              <img src="/images/hotel3.jpg" alt="Le Meridien Maldives" />
-              <div>
-                <h3>Le Meridien Maldives</h3>
-                <p style={{ color: '#F59E0B', fontWeight: 600, fontSize: '0.85rem' }}>
-                  <span className="material-symbols-rounded" style={{ fontSize: '14px', verticalAlign: '-2px' }}>star</span> 4.7 
-                  <span style={{ color: 'var(--text-muted)', fontWeight: 400 }}> (870)</span>
-                </p>
-                <p style={{ fontSize: '0.85rem' }}>{t('details.from', 'From')} $300 / {t('common.night', 'night')}</p>
+
+              <div className="stats-metrics-list">
+                <div className="stats-metric-row">
+                  <span className="material-symbols-rounded stats-metric-icon">flight</span>
+                  <div>
+                    <div className="stats-metric-num">{displayCountries}</div>
+                    <div className="stats-metric-name">Countries</div>
+                  </div>
+                </div>
+                <div className="stats-metric-row">
+                  <span className="material-symbols-rounded stats-metric-icon">location_on</span>
+                  <div>
+                    <div className="stats-metric-num">{displayDestinations}</div>
+                    <div className="stats-metric-name">Destinations</div>
+                  </div>
+                </div>
+                <div className="stats-metric-row">
+                  <span className="material-symbols-rounded stats-metric-icon stats-star-icon">star</span>
+                  <div>
+                    <div className="stats-metric-num">{displayRating}</div>
+                    <div className="stats-metric-name">Avg Rating</div>
+                  </div>
+                </div>
               </div>
-            </article>
-          </div>
+            </div>
+          </article>
         </section>
-
-        <section className="reviews-section">
-          <header className="section-header">
-            <h2>{t('reviews.title', 'Recent Reviews')}</h2>
-            <Link to="/reviews">{t('common.viewAll', 'View All')}</Link>
-          </header>
-          <div className="review-list">
-            <article className="review-card">
-              <div className="review-header" style={{ width: '100%' }}>
-                <img src="/images/switzerland.jpg" alt="User Avatar" className="review-avatar" style={{ objectFit: 'cover' }} />
-                <div style={{ flex: 1 }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', width: '100%' }}>
-                    <h3 style={{ fontSize: '0.95rem', margin: 0 }}>Switzerland Trip</h3>
-                    <span style={{ fontSize: '0.85rem', color: '#F59E0B', fontWeight: 600 }}>4.9 <span className="material-symbols-rounded" style={{ fontSize: '12px', verticalAlign: '-1px' }}>star</span></span>
-                  </div>
-                  <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>2 days ago</p>
-                </div>
-              </div>
-              <p style={{ fontSize: '0.85rem', color: 'var(--text-dark)' }}>The mountains and lakes were absolutely beautiful. An unforgettable experience!</p>
-            </article>
-            <article className="review-card">
-              <div className="review-header" style={{ width: '100%' }}>
-                <img src="/images/bali.jpg" alt="User Avatar" className="review-avatar" style={{ objectFit: 'cover' }} />
-                <div style={{ flex: 1 }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', width: '100%' }}>
-                    <h3 style={{ fontSize: '0.95rem', margin: 0 }}>Bali Adventure</h3>
-                    <span style={{ fontSize: '0.85rem', color: '#F59E0B', fontWeight: 600 }}>4.8 <span className="material-symbols-rounded" style={{ fontSize: '12px', verticalAlign: '-1px' }}>star</span></span>
-                  </div>
-                  <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>3 days ago</p>
-                </div>
-              </div>
-              <p style={{ fontSize: '0.85rem', color: 'var(--text-dark)' }}>Amazing beaches, great food and wonderful local experiences.</p>
-            </article>
-            <article className="review-card">
-              <div className="review-header" style={{ width: '100%' }}>
-                <img src="/images/japan.jpg" alt="User Avatar" className="review-avatar" style={{ objectFit: 'cover' }} />
-                <div style={{ flex: 1 }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', width: '100%' }}>
-                    <h3 style={{ fontSize: '0.95rem', margin: 0 }}>Japan in Spring</h3>
-                    <span style={{ fontSize: '0.85rem', color: '#F59E0B', fontWeight: 600 }}>4.7 <span className="material-symbols-rounded" style={{ fontSize: '12px', verticalAlign: '-1px' }}>star</span></span>
-                  </div>
-                  <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>5 days ago</p>
-                </div>
-              </div>
-              <p style={{ fontSize: '0.85rem', color: 'var(--text-dark)' }}>Cherry blossoms, temples and amazing food made this trip special.</p>
-            </article>
-          </div>
-        </section>
-      </section>
-
-      {/* --- FOOTER --- */}
-      <footer className="main-footer">
-        <div className="footer-container">
-          <div className="footer-brand">
-            <Link
-              to="/"
-              onClick={handleBrandClick}
-              aria-label="Go to the top of the Travio home page"
-              style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1rem' }}
-            >
-              <span className="material-symbols-rounded logo-icon">flight_takeoff</span>
-              <h2 style={{ margin: 0 }}>Travio</h2>
-            </Link>
-            <p>Explore the world with smarter travel planning.</p>
-          </div>
-          <div className="footer-column">
-            <h3>{t('Company', 'Company')}</h3>
-            <ul>
-              <li><a href="#" onClick={(e) => e.preventDefault()} style={{ textDecoration: 'none', color: 'inherit' }}>{t('About Us', 'About Us')}</a></li>
-              <li><a href="#" onClick={(e) => e.preventDefault()} style={{ textDecoration: 'none', color: 'inherit' }}>{t('Careers', 'Careers')}</a></li>
-              <li><a href="#" onClick={(e) => e.preventDefault()} style={{ textDecoration: 'none', color: 'inherit' }}>{t('Blog', 'Blog')}</a></li>
-            </ul>
-          </div>
-          <div className="footer-column">
-            <h3>{t('Support', 'Support')}</h3>
-            <ul>
-              <li><a href="#" onClick={(e) => e.preventDefault()} style={{ textDecoration: 'none', color: 'inherit' }}>{t('Help Center', 'Help Center')}</a></li>
-              <li><a href="#" onClick={(e) => e.preventDefault()} style={{ textDecoration: 'none', color: 'inherit' }}>{t('Contact Us', 'Contact Us')}</a></li>
-              <li><a href="#" onClick={(e) => e.preventDefault()} style={{ textDecoration: 'none', color: 'inherit' }}>{t('Privacy Policy', 'Privacy Policy')}</a></li>
-            </ul>
-          </div>
-          <div className="footer-column">
-            <h3>{t('nav.explore', 'Explore')}</h3>
-            <ul>
-              <li><Link to="/explore" style={{ textDecoration: 'none', color: 'inherit' }}>{t('explore.destinationsMatching', 'Destinations')}</Link></li>
-              <li><Link to="/booking" style={{ textDecoration: 'none', color: 'inherit' }}>{t('booking.stays', 'Hotels')}</Link></li>
-              <li><Link to="/activities" style={{ textDecoration: 'none', color: 'inherit' }}>{t('nav.activities', 'Activities')}</Link></li>
-              <li><Link to="/food-guide" style={{ textDecoration: 'none', color: 'inherit' }}>{t('nav.foodGuide', 'Food Guide')}</Link></li>
-            </ul>
-          </div>
-          <div className="footer-column">
-            <h3>Follow Us</h3>
-            <div className="social-links" style={{ display: 'flex', gap: '1rem' }}>
-              <a href="#" onClick={(e) => e.preventDefault()} aria-label="Instagram"><span className="material-symbols-rounded">photo_camera</span></a>
-              <a href="#" onClick={(e) => e.preventDefault()} aria-label="Facebook"><span className="material-symbols-rounded">public</span></a>
-              <a href="#" onClick={(e) => e.preventDefault()} aria-label="YouTube"><span className="material-symbols-rounded">play_circle</span></a>
-            </div>
-          </div>
-        </div>
-        <div className="footer-bottom">
-          <p>&copy; 2026 Travio. All rights reserved.</p>
-        </div>
-      </footer>
-    </>
+      </div>
+    </div>
   );
 };
 

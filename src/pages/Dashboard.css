@@ -1,0 +1,907 @@
+/* ========================================================
+   TRAVIO — HOME DASHBOARD (BENTO LAYOUT)
+   Preserves existing .home-theme dark slate (#16181D),
+   glassmorphism cards, and purple (#6A4CFF) accent palette.
+   ======================================================== */
+
+.dashboard-home {
+  min-height: 100vh;
+  background-color: var(--bg-color);
+  color: var(--text-dark);
+  display: flex;
+  flex-direction: column;
+}
+
+.dashboard-container {
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 1.5rem 2rem 2.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.35rem;
+}
+
+/* --- Welcome Greeting --- */
+.dashboard-welcome h1 {
+  font-size: 1.85rem;
+  font-weight: 700;
+  color: var(--text-dark);
+  margin: 0 0 0.2rem;
+  letter-spacing: -0.02em;
+}
+
+.dashboard-welcome .welcome-name {
+  color: #8B5CF6;
+}
+
+.dashboard-welcome p {
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--text-muted);
+}
+
+/* --- Shared Bento Card Base --- */
+.bento-card {
+  background-color: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius);
+  box-shadow: var(--shadow-sm);
+  backdrop-filter: blur(15px);
+  -webkit-backdrop-filter: blur(15px);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.bento-card:hover {
+  border-color: rgba(106, 76, 255, 0.28);
+}
+
+.widget-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.widget-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.widget-heading h2 {
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin: 0;
+  color: var(--text-dark);
+}
+
+.widget-title-icon {
+  font-size: 1.25rem;
+  color: #8B5CF6;
+}
+
+.widget-view-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.widget-view-all .material-symbols-rounded {
+  font-size: 1rem;
+}
+
+.widget-view-all:hover {
+  color: #a78bfa;
+  transform: translateX(2px);
+}
+
+/* --- Top Grid: Highlights Slideshow (Left) + Calendar & Weather (Right) --- */
+.dashboard-top-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.95fr) minmax(300px, 1fr);
+  gap: 1.35rem;
+  align-items: stretch;
+}
+
+/* Travel Highlights Slideshow Card */
+.highlights-card {
+  position: relative;
+  overflow: hidden;
+  min-height: 410px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 1.35rem 1.75rem 1.4rem;
+}
+
+.highlights-slides {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.highlights-slide-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transform: scale(1.03);
+  transition: opacity 1.1s ease-in-out, transform 6s ease-out;
+}
+
+.highlights-slide-img.active {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.highlights-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    95deg,
+    rgba(16, 18, 24, 0.88) 0%,
+    rgba(16, 18, 24, 0.56) 50%,
+    rgba(16, 18, 24, 0.18) 100%
+  );
+  z-index: 1;
+}
+
+.highlights-header {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.highlights-star {
+  font-size: 1.3rem;
+  color: #F59E0B;
+  font-variation-settings: 'FILL' 1;
+}
+
+.highlights-header .widget-view-all {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.highlights-header .widget-view-all:hover {
+  color: #FFFFFF;
+}
+
+.slide-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 4;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(22, 24, 29, 0.6);
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.slide-arrow:hover {
+  background: rgba(106, 76, 255, 0.85);
+  border-color: rgba(167, 139, 250, 0.6);
+  transform: translateY(-50%) scale(1.06);
+}
+
+.slide-arrow--prev {
+  left: 0.9rem;
+}
+
+.slide-arrow--next {
+  right: 0.9rem;
+}
+
+.highlights-content {
+  position: relative;
+  z-index: 3;
+  max-width: 520px;
+  margin: auto 0;
+  padding: 1.5rem 0 0.75rem 2.25rem;
+}
+
+.highlights-title {
+  font-size: 2.35rem;
+  font-weight: 700;
+  line-height: 1.15;
+  color: #FFFFFF;
+  margin: 0 0 0.85rem;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
+  animation: highlightFadeUp 0.45s ease;
+}
+
+.highlights-title .highlight-place {
+  color: #A78BFA;
+}
+
+.highlights-desc {
+  font-size: 0.98rem;
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.84);
+  margin: 0 0 1.4rem;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
+}
+
+.highlights-cta-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: linear-gradient(135deg, #6A4CFF, #8B5CF6);
+  color: #FFFFFF;
+  border: none;
+  border-radius: 999px;
+  padding: 0.72rem 1.45rem;
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(106, 76, 255, 0.35);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.highlights-cta-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(106, 76, 255, 0.5);
+}
+
+.highlights-cta-btn .material-symbols-rounded {
+  font-size: 1.1rem;
+}
+
+.highlights-dots {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 0.42rem;
+  padding-left: 2.25rem;
+}
+
+.highlights-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  border: none;
+  padding: 0;
+  background: rgba(255, 255, 255, 0.35);
+  cursor: pointer;
+  transition: width 0.3s ease, background-color 0.3s ease;
+}
+
+.highlights-dot.active {
+  width: 22px;
+  background: #8B5CF6;
+}
+
+@keyframes highlightFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Right Side Stack: Calendar + Weather */
+.dashboard-side-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  min-width: 0;
+}
+
+/* Compact Travel Calendar Overrides inside Dashboard */
+.dashboard-home .travel-calendar-card {
+  padding: 1.15rem 1.25rem;
+  background-color: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius);
+  box-shadow: var(--shadow-sm);
+  backdrop-filter: blur(15px);
+}
+
+.dashboard-home .calendar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+}
+
+.dashboard-home .calendar-title-group {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.dashboard-home .calendar-title-group h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-dark);
+}
+
+.dashboard-home .calendar-month-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  padding: 0.2rem 0.45rem;
+}
+
+.dashboard-home .calendar-month-controls button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.1rem;
+  color: var(--text-muted);
+  transition: color 0.2s ease;
+}
+
+.dashboard-home .calendar-month-controls button:hover {
+  color: var(--text-dark);
+}
+
+.dashboard-home .calendar-month-controls .material-symbols-rounded {
+  font-size: 1.05rem;
+}
+
+.dashboard-home .calendar-month-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-dark);
+  text-transform: capitalize;
+  min-width: 68px;
+  text-align: center;
+}
+
+.dashboard-home .calendar-grid {
+  gap: 2px;
+}
+
+.dashboard-home .calendar-weekday {
+  font-size: 0.72rem;
+  font-weight: 500;
+  margin-bottom: 0.25rem;
+}
+
+.dashboard-home .calendar-day {
+  min-height: 32px;
+  padding: 0.2rem;
+  font-size: 0.82rem;
+  border-radius: 999px;
+  width: 32px;
+  height: 32px;
+  margin: 0 auto;
+}
+
+.dashboard-home .calendar-day.outside {
+  color: rgba(142, 147, 161, 0.35);
+  pointer-events: none;
+}
+
+.dashboard-home .calendar-day.selected {
+  background: linear-gradient(135deg, #6A4CFF, #8B5CF6);
+  color: #FFFFFF;
+  box-shadow: 0 4px 12px rgba(106, 76, 255, 0.4);
+}
+
+.dashboard-home .calendar-event-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #8B5CF6;
+  margin-top: 1px;
+}
+
+.dashboard-home .calendar-day.selected .calendar-event-dot {
+  background: #FFFFFF;
+}
+
+/* Compact Weather Card Overrides inside Dashboard */
+.dashboard-home .weather-card--compact {
+  padding: 1rem 1.25rem 0.75rem;
+  background-color: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius);
+  box-shadow: var(--shadow-sm);
+  backdrop-filter: blur(15px);
+}
+
+.weather-card-body {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+}
+
+.weather-main-icon {
+  font-size: 2.75rem;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.3));
+}
+
+.weather-center {
+  flex: 1;
+  min-width: 0;
+}
+
+.weather-city-row {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--text-dark);
+  font-size: 0.84rem;
+  font-weight: 500;
+}
+
+.weather-city-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.weather-pin-icon {
+  font-size: 0.9rem;
+  color: #A78BFA;
+}
+
+.weather-temp-row {
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--text-dark);
+  margin: 0.1rem 0;
+}
+
+.weather-cond-row {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.weather-right {
+  text-align: right;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.weather-hl-item span {
+  color: var(--text-dark);
+  font-weight: 600;
+}
+
+.weather-best-time {
+  font-size: 0.72rem;
+  color: var(--accent-green);
+  margin-top: 0.1rem;
+}
+
+.weather-dots {
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+  margin-top: 0.65rem;
+}
+
+.weather-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  border: none;
+  padding: 0;
+  background: rgba(255, 255, 255, 0.2);
+  cursor: pointer;
+  transition: width 0.3s ease, background-color 0.3s ease;
+}
+
+.weather-dot.active {
+  width: 16px;
+  background: var(--primary-color);
+}
+
+/* --- Bottom Row: 3 Equal Cards --- */
+.dashboard-bottom-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.35rem;
+  align-items: stretch;
+}
+
+/* 1. Upcoming Trips Card */
+.upcoming-trips-card {
+  padding: 1.25rem 1.35rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.upcoming-trip-body {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  flex: 1;
+  gap: 0.85rem;
+}
+
+.upcoming-trip-main {
+  display: flex;
+  gap: 1rem;
+  align-items: stretch;
+}
+
+.upcoming-trip-thumb {
+  width: 112px;
+  height: 126px;
+  border-radius: 12px;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 1px solid var(--border-color);
+}
+
+.upcoming-trip-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.45rem;
+}
+
+.upcoming-trip-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.upcoming-trip-title-row h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-dark);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.trip-status-pill {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  background: rgba(106, 76, 255, 0.22);
+  color: #C4B5FD;
+  border: 1px solid rgba(139, 92, 246, 0.35);
+  flex-shrink: 0;
+}
+
+.upcoming-trip-dates,
+.upcoming-trip-meta {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.upcoming-trip-dates .material-symbols-rounded,
+.upcoming-trip-meta .material-symbols-rounded {
+  font-size: 0.95rem;
+  color: #8B5CF6;
+}
+
+.trip-details-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  width: 100%;
+  padding: 0.55rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-dark);
+  font-size: 0.84rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.trip-details-btn:hover {
+  background: rgba(106, 76, 255, 0.2);
+  border-color: rgba(106, 76, 255, 0.5);
+  transform: translateY(-1px);
+}
+
+.trip-details-btn .material-symbols-rounded {
+  font-size: 1rem;
+}
+
+.upcoming-trip-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+}
+
+.trip-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  border: none;
+  padding: 0;
+  background: rgba(255, 255, 255, 0.2);
+  cursor: pointer;
+  transition: width 0.25s ease, background-color 0.25s ease;
+}
+
+.trip-dot.active {
+  width: 16px;
+  background: #8B5CF6;
+}
+
+.upcoming-trip-empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 0.5rem 0.75rem;
+  gap: 0.45rem;
+}
+
+.empty-trip-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: rgba(106, 76, 255, 0.14);
+  border: 1px solid rgba(106, 76, 255, 0.28);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #A78BFA;
+  margin-bottom: 0.2rem;
+}
+
+.empty-trip-title {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--text-dark);
+}
+
+.empty-trip-sub {
+  margin: 0 0 0.4rem;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+/* 2. Quick Actions Card (4 Actions in 2x2 Grid) */
+.quick-actions-card {
+  padding: 1.25rem 1.35rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.quick-actions-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  flex: 1;
+}
+
+.quick-action-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.9rem 0.65rem;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border-color);
+  color: var(--text-dark);
+  cursor: pointer;
+  text-align: center;
+  transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.quick-action-tile:hover {
+  transform: translateY(-2px);
+  background: rgba(106, 76, 255, 0.16);
+  border-color: rgba(106, 76, 255, 0.45);
+  box-shadow: 0 8px 20px rgba(106, 76, 255, 0.2);
+}
+
+.quick-action-icon {
+  font-size: 1.45rem;
+  color: #A78BFA;
+}
+
+.quick-action-label {
+  font-size: 0.82rem;
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--text-dark);
+}
+
+/* 3. Your Travel Stats Card */
+.travel-stats-card {
+  padding: 1.25rem 1.35rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.stats-period-select {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  color: var(--text-dark);
+  font-size: 0.78rem;
+  font-weight: 500;
+  padding: 0.3rem 0.75rem;
+  outline: none;
+  cursor: pointer;
+}
+
+.stats-period-select option {
+  background-color: #16181D;
+  color: #FFFFFF;
+}
+
+.travel-stats-body {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  flex: 1;
+}
+
+.stats-ring-wrap {
+  position: relative;
+  width: 122px;
+  height: 122px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.stats-ring-svg {
+  width: 100%;
+  height: 100%;
+}
+
+.stats-ring-track {
+  stroke: rgba(255, 255, 255, 0.08);
+}
+
+.stats-ring-progress {
+  transition: stroke-dashoffset 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.stats-ring-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.stats-ring-value {
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--text-dark);
+  line-height: 1.1;
+}
+
+.stats-ring-label {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.stats-metrics-list {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.stats-metric-row {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.stats-metric-icon {
+  font-size: 1.2rem;
+  color: #8B5CF6;
+}
+
+.stats-star-icon {
+  color: #F59E0B;
+  font-variation-settings: 'FILL' 1;
+}
+
+.stats-metric-num {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-dark);
+  line-height: 1.15;
+}
+
+.stats-metric-name {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+/* --- Responsive Breakpoints --- */
+@media (max-width: 1180px) {
+  .dashboard-top-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard-side-stack {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dashboard-bottom-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .travel-stats-card {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 768px) {
+  .dashboard-container {
+    padding: 1.15rem 1rem 1.75rem;
+  }
+
+  .dashboard-side-stack,
+  .dashboard-bottom-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .highlights-card {
+    min-height: 340px;
+    padding: 1.15rem;
+  }
+
+  .highlights-content {
+    padding-left: 1.75rem;
+  }
+
+  .highlights-title {
+    font-size: 1.75rem;
+  }
+
+  .highlights-dots {
+    padding-left: 1.75rem;
+  }
+}

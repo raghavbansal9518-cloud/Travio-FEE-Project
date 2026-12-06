@@ -56,53 +56,69 @@ const TravelCalendar = () => {
   const daysInMonth = getDaysInMonth(year, month);
   const firstDay = getFirstDayOfMonth(year, month);
 
-  // Localized month name
-  const monthName = currentDate.toLocaleString(language || 'en', { month: 'long' });
+  const monthName = currentDate.toLocaleString(language || 'en', { month: 'short' });
 
   // --- Render Function ---
   const renderCells = () => {
     const cells = [];
-    
-    for (let i = 0; i < firstDay; i++) {
-      cells.push(<div key={`empty-${i}`} className="calendar-day empty"></div>);
-    }
-    
-    for (let day = 1; day <= daysInMonth; day++) {
-      const isSelected = day === selectedDay;
-      const event = events[day];
-      
+    const prevMonthDays = new Date(year, month, 0).getDate();
+
+    for (let i = firstDay - 1; i >= 0; i--) {
       cells.push(
-        <div 
-          key={day} 
-          className={`calendar-day ${isSelected ? 'selected' : ''} ${event ? 'has-event' : ''}`}
-          onClick={() => setSelectedDay(day)}
-        >
-          <span className="day-number">{day}</span>
-          
-          {event && (
-            <span className="material-symbols-rounded event-icon" title={event.name}>
-              {event.icon}
-            </span>
-          )}
+        <div key={`prev-${i}`} className="calendar-day outside">
+          <span className="day-number">{prevMonthDays - i}</span>
         </div>
       );
     }
-    
+
+    for (let day = 1; day <= daysInMonth; day++) {
+      const isSelected = day === selectedDay;
+      const event = events[day];
+
+      cells.push(
+        <div
+          key={day}
+          className={`calendar-day ${isSelected ? 'selected' : ''} ${event ? 'has-event' : ''}`}
+          onClick={() => setSelectedDay(day)}
+          title={event ? event.name : undefined}
+        >
+          <span className="day-number">{day}</span>
+          {event && <span className="calendar-event-dot" aria-label={event.name} />}
+        </div>
+      );
+    }
+
+    const totalCells = firstDay + daysInMonth;
+    const trailing = totalCells % 7 === 0 ? 0 : 7 - (totalCells % 7);
+    for (let i = 1; i <= trailing; i++) {
+      cells.push(
+        <div key={`next-${i}`} className="calendar-day outside">
+          <span className="day-number">{i}</span>
+        </div>
+      );
+    }
+
     return cells;
   };
 
   return (
     <section className="travel-calendar-card">
       <header className="calendar-header">
-        <button onClick={handlePrevMonth} aria-label="Previous Month">
-          <span className="material-symbols-rounded">chevron_left</span>
-        </button>
-        <h3 style={{ textTransform: 'capitalize' }}>{monthName} {year}</h3>
-        <button onClick={handleNextMonth} aria-label="Next Month">
-          <span className="material-symbols-rounded">chevron_right</span>
-        </button>
+        <div className="calendar-title-group">
+          <span className="material-symbols-rounded widget-title-icon">calendar_month</span>
+          <h3>Your Calendar</h3>
+        </div>
+        <div className="calendar-month-controls">
+          <button type="button" onClick={handlePrevMonth} aria-label="Previous Month">
+            <span className="material-symbols-rounded">chevron_left</span>
+          </button>
+          <span className="calendar-month-label">{monthName} {year}</span>
+          <button type="button" onClick={handleNextMonth} aria-label="Next Month">
+            <span className="material-symbols-rounded">chevron_right</span>
+          </button>
+        </div>
       </header>
-      
+
       <div className="calendar-grid">
         {daysOfWeek.map((day, idx) => (
           <div key={`${day}-${idx}`} className="calendar-weekday">{day}</div>
