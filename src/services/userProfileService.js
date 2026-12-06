@@ -1,6 +1,6 @@
 // ========================================================
 // TRAVIO — USER PROFILE & AUTHENTICATION SERVICE (FRONTEND DEMO)
-// Manages multi-user demo accounts, per-user profiles, cute avatars,
+// Manages multi-user demo accounts, per-user profiles, minimal avatars,
 // and simulated password reset in localStorage.
 // ========================================================
 
@@ -27,14 +27,17 @@ const safeStorage = {
     return memVal;
   },
   setItem(key, value) {
+    let persisted = true;
     try {
       if (typeof window !== 'undefined' && window.localStorage) {
         window.localStorage.setItem(key, value);
       }
-    } catch {
-      // fallback
+    } catch (err) {
+      persisted = false;
+      console.warn(`Failed to persist ${key} to localStorage:`, err);
     }
     memoryStore.set(key, String(value));
+    return persisted;
   },
   removeItem(key) {
     try {
@@ -87,10 +90,10 @@ export const DEFAULT_ACCOUNTS = [
     currency: 'INR (₹)',
     language: 'English',
     darkMode: true,
-    avatar: 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=400&auto=format&fit=crop&q=80',
-    tripsCount: 12,
-    destinationsCount: 8,
-    badgesCount: 4
+    avatar: '',
+    tripsCount: 0,
+    destinationsCount: 0,
+    badgesCount: 0
   },
   {
     id: 'user_raghav',
@@ -114,45 +117,38 @@ export const DEFAULT_ACCOUNTS = [
   }
 ];
 
-// Predefined cute cartoon, animal, and flower avatars (NO real person photos)
+// Predefined minimal geometric human vector avatars stored locally
 export const PRESET_AVATARS = [
-  {
-    id: 'avatar_cute_panda',
-    label: 'Cute Panda Traveler',
-    category: 'animal',
-    url: 'https://api.dicebear.com/7.x/bottts/svg?seed=PandaTraveler&backgroundColor=b6e3f4'
-  },
-  {
-    id: 'avatar_cute_fox',
-    label: 'Little Fox Explorer',
-    category: 'animal',
-    url: 'https://api.dicebear.com/7.x/adventurer/svg?seed=Felix&backgroundColor=ffd5dc'
-  },
-  {
-    id: 'avatar_cute_cat',
-    label: 'Whiskers Kitten',
-    category: 'animal',
-    url: 'https://api.dicebear.com/7.x/bottts/svg?seed=WhiskersKitty&backgroundColor=d1d4f9'
-  },
-  {
-    id: 'avatar_cute_bunny',
-    label: 'Playful Bunny',
-    category: 'animal',
-    url: 'https://api.dicebear.com/7.x/adventurer/svg?seed=Bubba&backgroundColor=c0aede'
-  },
-  {
-    id: 'avatar_cute_sunflower',
-    label: 'Golden Sunflower',
-    category: 'flower',
-    url: 'https://images.unsplash.com/photo-1597848212624-a19eb35e2651?w=400&auto=format&fit=crop&q=80'
-  },
-  {
-    id: 'avatar_cute_blossom',
-    label: 'Cherry Blossom',
-    category: 'flower',
-    url: 'https://images.unsplash.com/photo-1522383225653-ed111181a951?w=400&auto=format&fit=crop&q=80'
-  }
+  { id: 'avatar_alex_navy', label: 'Alex', category: 'illustrations', url: '/images/avatars/avatar-alex-navy.svg' },
+  { id: 'avatar_maya_terracotta', label: 'Maya', category: 'illustrations', url: '/images/avatars/avatar-maya-terracotta.svg' },
+  { id: 'avatar_liam_sage', label: 'Liam', category: 'illustrations', url: '/images/avatars/avatar-liam-sage.svg' },
+  { id: 'avatar_priya_lavender', label: 'Priya', category: 'illustrations', url: '/images/avatars/avatar-priya-lavender.svg' },
+  { id: 'avatar_noah_blue', label: 'Noah', category: 'illustrations', url: '/images/avatars/avatar-noah-blue.svg' },
+  { id: 'avatar_clara_cream', label: 'Clara', category: 'illustrations', url: '/images/avatars/avatar-clara-cream.svg' },
+  { id: 'avatar_omar_grey', label: 'Omar', category: 'illustrations', url: '/images/avatars/avatar-omar-grey.svg' },
+  { id: 'avatar_hana_blue', label: 'Hana', category: 'illustrations', url: '/images/avatars/avatar-hana-blue.svg' },
+  { id: 'avatar_lucas_terracotta', label: 'Lucas', category: 'illustrations', url: '/images/avatars/avatar-lucas-terracotta.svg' },
+  { id: 'avatar_ananya_lavender', label: 'Ananya', category: 'illustrations', url: '/images/avatars/avatar-ananya-lavender.svg' },
+  { id: 'avatar_ethan_sage', label: 'Ethan', category: 'illustrations', url: '/images/avatars/avatar-ethan-sage.svg' },
+  { id: 'avatar_zara_beige', label: 'Zara', category: 'illustrations', url: '/images/avatars/avatar-zara-beige.svg' },
+  { id: 'avatar_sora_navy', label: 'Sora', category: 'illustrations', url: '/images/avatars/avatar-sora-navy.svg' },
+  { id: 'avatar_david_cream', label: 'David', category: 'illustrations', url: '/images/avatars/avatar-david-cream.svg' }
 ];
+
+const APPROVED_PRESET_AVATAR_URLS = new Set(PRESET_AVATARS.map((item) => item.url));
+const VALID_UPLOADED_IMAGE_DATA_URL = /^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/i;
+
+export function isApprovedAvatarUrl(url) {
+  const value = String(url || '').trim();
+  if (!value) return true;
+  return APPROVED_PRESET_AVATAR_URLS.has(value) || VALID_UPLOADED_IMAGE_DATA_URL.test(value);
+}
+
+export function sanitizeAvatarUrl(url) {
+  const value = String(url || '').trim();
+  if (!value) return '';
+  return isApprovedAvatarUrl(value) ? value : '';
+}
 
 /**
  * Normalizes email address for consistent dictionary keys
@@ -183,9 +179,10 @@ export function getAllAccounts() {
  */
 function saveAllAccounts(accounts) {
   try {
-    safeStorage.setItem(ACCOUNTS_STORAGE_KEY, JSON.stringify(accounts));
+    return safeStorage.setItem(ACCOUNTS_STORAGE_KEY, JSON.stringify(accounts));
   } catch (err) {
     console.warn('Failed to save accounts:', err);
+    return false;
   }
 }
 
@@ -224,8 +221,19 @@ export function getProfileByEmail(email) {
     const saved = safeStorage.getItem(userSpecificKey);
     if (saved) {
       const parsed = JSON.parse(saved);
+      let modified = false;
       if (parsed && (parsed.name === 'Raghav Verma' || (norm === 'raghav@travio.io' && parsed.name?.includes('Verma')))) {
         parsed.name = 'Raghav Bansal';
+        modified = true;
+      }
+      if (parsed && parsed.avatar) {
+        const sanitized = sanitizeAvatarUrl(parsed.avatar);
+        if (sanitized !== parsed.avatar) {
+          parsed.avatar = sanitized;
+          modified = true;
+        }
+      }
+      if (modified) {
         try { safeStorage.setItem(userSpecificKey, JSON.stringify(parsed)); } catch (e) {}
       }
       return parsed;
@@ -246,12 +254,12 @@ export function getProfileByEmail(email) {
         currency: account.currency || 'INR (₹)',
         language: account.language || 'English',
         darkMode: account.darkMode !== false,
-        avatar: account.avatar || '',
-        tripsCount: account.tripsCount || 0,
-        destinationsCount: account.destinationsCount || 0,
-        badgesCount: account.badgesCount || 0
+        avatar: sanitizeAvatarUrl(account.avatar),
+        tripsCount: 0,
+        destinationsCount: 0,
+        badgesCount: 0
       };
-      safeStorage.setItem(userSpecificKey, JSON.stringify(initialProfile));
+      try { safeStorage.setItem(userSpecificKey, JSON.stringify(initialProfile)); } catch (e) {}
       return initialProfile;
     }
   } catch (err) {
@@ -285,6 +293,7 @@ export function getCurrentUser() {
         if (parsed.name === 'Raghav Verma' || (parsed.email && parsed.email.toLowerCase() === 'raghav@travio.io')) {
           parsed.name = 'Raghav Bansal';
         }
+        parsed.avatar = sanitizeAvatarUrl(parsed.avatar);
         return parsed;
       }
     }
@@ -305,31 +314,41 @@ export function saveUserProfile(updatedFields) {
     const email = normalizeEmail(updatedFields.email || current?.email);
     if (!email) return false;
 
+    if ('avatar' in updatedFields && !isApprovedAvatarUrl(updatedFields.avatar)) {
+      console.warn('Rejected unapproved avatar URL.');
+      return false;
+    }
+
     const userSpecificKey = `${PROFILE_PREFIX}${email}`;
     const existing = getProfileByEmail(email) || {};
-    const merged = { ...existing, ...updatedFields, email };
+    const nextAvatar = 'avatar' in updatedFields
+      ? sanitizeAvatarUrl(updatedFields.avatar)
+      : sanitizeAvatarUrl(existing.avatar);
+    const merged = { ...existing, ...updatedFields, avatar: nextAvatar, email };
+    const serialized = JSON.stringify(merged);
 
-    // 1. Save to user-specific profile key
-    safeStorage.setItem(userSpecificKey, JSON.stringify(merged));
+    // 1. Save to user-specific profile key and active profile key
+    const savedProfile = safeStorage.setItem(userSpecificKey, serialized);
+    const savedActive = safeStorage.setItem(ACTIVE_PROFILE_KEY, serialized);
+    if (!savedProfile || !savedActive) {
+      return false;
+    }
 
-    // 2. Update active profile key for legacy components
-    safeStorage.setItem(ACTIVE_PROFILE_KEY, JSON.stringify(merged));
-
-    // 3. Update account record if name or phone changed
+    // 2. Update account record if name, phone, location, or avatar changed
     const accounts = getAllAccounts();
     const accIndex = accounts.findIndex((a) => normalizeEmail(a.email) === email);
     if (accIndex !== -1) {
       accounts[accIndex] = {
         ...accounts[accIndex],
         name: merged.name || accounts[accIndex].name,
-        phone: merged.phone || accounts[accIndex].phone,
-        location: merged.location || accounts[accIndex].location,
-        avatar: merged.avatar || accounts[accIndex].avatar
+        phone: 'phone' in updatedFields ? merged.phone : accounts[accIndex].phone,
+        location: 'location' in updatedFields ? merged.location : accounts[accIndex].location,
+        avatar: 'avatar' in updatedFields ? nextAvatar : sanitizeAvatarUrl(accounts[accIndex].avatar)
       };
       saveAllAccounts(accounts);
     }
 
-    // 4. Notify app of profile update
+    // 3. Notify app of profile update
     notifyProfileChanged(merged);
     return true;
   } catch (err) {

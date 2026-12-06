@@ -1,19 +1,104 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
+import { Link } from 'react-router-dom';
 import Header from '../components/Header';
+import BadgeArtwork from '../components/BadgeArtwork';
 import {
   getCurrentUser,
   saveUserProfile,
   getInitials,
+  isApprovedAvatarUrl,
   PRESET_AVATARS
 } from '../services/userProfileService';
-import { BADGE_DEFINITIONS, loadBadgeAchievements } from '../services/badgeService';
+import {
+  calculateBadgeProgress,
+  loadBadgeAchievements,
+  mergeBadgesWithAchievements
+} from '../services/badgeService';
 import { useTravel } from '../context/TravelContext';
 import './ProfilePage.css';
 
+const ALLOWED_AVATAR_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
+const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
+const MAX_COMPRESSED_DATA_URL_LENGTH = 220000;
+const AVATAR_MAX_DIMENSION = 256;
+
+function formatUnlockDate(value) {
+  if (!value) return '';
+  const date = new Date(value);
+  return Number.isNaN(date.getTime())
+    ? ''
+    : new Intl.DateTimeFormat('en', { day: 'numeric', month: 'short', year: 'numeric' }).format(date);
+}
+
+function compressAvatarImage(file, activeReaderRef) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    if (activeReaderRef) activeReaderRef.current = reader;
+
+    reader.onload = () => {
+      if (activeReaderRef?.current === reader) activeReaderRef.current = null;
+      const dataUrl = String(reader.result || '');
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const width = img.naturalWidth || img.width;
+          const height = img.naturalHeight || img.height;
+          if (!width || !height) {
+            reject(new Error('Image dimensions could not be read.'));
+            return;
+          }
+          const scale = Math.min(1, AVATAR_MAX_DIMENSION / Math.max(width, height));
+          const targetW = Math.max(1, Math.round(width * scale));
+          const targetH = Math.max(1, Math.round(height * scale));
+          const canvas = document.createElement('canvas');
+          canvas.width = targetW;
+          canvas.height = targetH;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) {
+            reject(new Error('Image compression is unavailable in this browser. Please try another file.'));
+            return;
+          }
+          ctx.drawImage(img, 0, 0, targetW, targetH);
+
+          let compressed = canvas.toDataURL('image/webp', 0.85);
+          if (!compressed.startsWith('data:image/webp;base64,')) {
+            compressed = canvas.toDataURL('image/jpeg', 0.84);
+          }
+          if (compressed.length > MAX_COMPRESSED_DATA_URL_LENGTH) {
+            compressed = compressed.startsWith('data:image/webp;base64,')
+              ? canvas.toDataURL('image/webp', 0.65)
+              : canvas.toDataURL('image/jpeg', 0.65);
+          }
+          if (!/^data:image\/(webp|jpeg);base64,[A-Za-z0-9+/=]+$/i.test(compressed)) {
+            reject(new Error('Could not encode processed image. Please try another photo.'));
+            return;
+          }
+          if (compressed.length > MAX_COMPRESSED_DATA_URL_LENGTH) {
+            reject(new Error('Image remains too large after compression. Please choose a smaller photo.'));
+            return;
+          }
+          resolve(compressed);
+        } catch {
+          reject(new Error('Could not process the selected image.'));
+        }
+      };
+      img.onerror = () => reject(new Error('Invalid or corrupted image file. Please choose another JPEG, PNG, or WEBP image.'));
+      img.src = dataUrl;
+    };
+    reader.onabort = () => {
+      if (activeReaderRef?.current === reader) activeReaderRef.current = null;
+      reject(new Error('UPLOAD_CANCELLED'));
+    };
+    reader.onerror = () => {
+      if (activeReaderRef?.current === reader) activeReaderRef.current = null;
+      reject(new Error('Failed to read image file. Please try another.'));
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
 export default function ProfilePage() {
-  const navigate = useNavigate();
-  const { showToast, bookings, wishlist } = useTravel();
+  const { showToast, bookings, wishlist, badges: contextBadges } = useTravel();
 
   // Active User Profile State
   const [user, setUser] = useState(() => getCurrentUser());
@@ -37,11 +122,22 @@ export default function ProfilePage() {
 
   // Avatar Selection State
   const [selectedAvatarUrl, setSelectedAvatarUrl] = useState(user?.avatar || '');
+  const [avatarCategoryTab, setAvatarCategoryTab] = useState('illustrations');
   const [avatarUploadError, setAvatarUploadError] = useState('');
+  const [avatarLoadError, setAvatarLoadError] = useState(false);
+  const [isProcessingAvatar, setIsProcessingAvatar] = useState(false);
   const fileInputRef = useRef(null);
+  const activeReaderRef = useRef(null);
+  const uploadRequestIdRef = useRef(0);
 
-  // Travel Badges Progress
-  const [earnedBadges, setEarnedBadges] = useState([]);
+  // Account-specific persisted badge achievements
+  const [achievements, setAchievements] = useState(() => {
+    try {
+      return loadBadgeAchievements();
+    } catch {
+      return {};
+    }
+  });
 
   // Sync profile when custom event or user logs in/out
   const refreshProfile = () => {
@@ -58,6 +154,12 @@ export default function ProfilePage() {
       language: updated?.language || 'English'
     });
     setSelectedAvatarUrl(updated?.avatar || '');
+    setAvatarLoadError(false);
+    try {
+      setAchievements(loadBadgeAchievements());
+    } catch {
+      setAchievements({});
+    }
   };
 
   useEffect(() => {
@@ -70,26 +172,88 @@ export default function ProfilePage() {
     };
   }, []);
 
-  // Calculate live badges
+  // Keep achievements synchronized whenever travel data or live badges update
   useEffect(() => {
-    try {
-      const achievements = loadBadgeAchievements();
-      const earned = BADGE_DEFINITIONS.filter((b) => achievements[b.id]);
-      setEarnedBadges(earned);
-    } catch {
-      setEarnedBadges([]);
+    const syncAchievements = () => {
+      try {
+        setAchievements(loadBadgeAchievements());
+      } catch {
+        setAchievements({});
+      }
+    };
+    syncAchievements();
+    window.addEventListener('travio_data_changed', syncAchievements);
+    return () => window.removeEventListener('travio_data_changed', syncAchievements);
+  }, [contextBadges, user?.email]);
+
+  useEffect(() => {
+    setAvatarLoadError(false);
+  }, [user?.avatar]);
+
+  const closeAvatarModal = useCallback(() => {
+    uploadRequestIdRef.current += 1;
+    if (activeReaderRef.current && activeReaderRef.current.readyState === FileReader.LOADING) {
+      activeReaderRef.current.abort();
+    }
+    activeReaderRef.current = null;
+    setIsProcessingAvatar(false);
+    setAvatarUploadError('');
+    setSelectedAvatarUrl(user?.avatar || '');
+    setIsAvatarModalOpen(false);
+  }, [user?.avatar]);
+
+  useEffect(() => {
+    if (!isAvatarModalOpen) return undefined;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') closeAvatarModal();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isAvatarModalOpen, closeAvatarModal]);
+
+  useEffect(() => () => {
+    uploadRequestIdRef.current += 1;
+    if (activeReaderRef.current && activeReaderRef.current.readyState === FileReader.LOADING) {
+      activeReaderRef.current.abort();
     }
   }, []);
 
-  // Compute stats: Aarav has demo seed, new users strictly start at 0
-  const isAarav = user?.email === 'aarav.sharma@example.com';
-  const userBookings = (bookings || []).filter(b => b.userEmail === user?.email || b.email === user?.email);
-  const userVisited = (wishlist || []).filter(w => (w.userEmail === user?.email || w.email === user?.email) && w.status === 'visited');
-  const userBadges = (earnedBadges || []).filter(bg => bg.userEmail === user?.email);
+  // Single source of truth for all 10 badges
+  const allBadges = useMemo(() => {
+    const base = Array.isArray(contextBadges) && contextBadges.length > 0
+      ? contextBadges
+      : calculateBadgeProgress(wishlist, bookings);
+    return mergeBadgesWithAchievements(base, achievements);
+  }, [contextBadges, wishlist, bookings, achievements]);
 
-  const tripsCount = isAarav ? (bookings?.length || 12) : userBookings.length;
-  const destinationsCount = isAarav ? (wishlist?.length || 8) : userVisited.length;
-  const badgesCount = isAarav ? (earnedBadges?.length || 4) : userBadges.length;
+  const earnedBadges = useMemo(() => (
+    allBadges
+      .filter((badge) => badge.unlocked)
+      .sort((a, b) => {
+        const timeA = a.unlockedAt ? new Date(a.unlockedAt).getTime() : 0;
+        const timeB = b.unlockedAt ? new Date(b.unlockedAt).getTime() : 0;
+        return timeB - timeA;
+      })
+  ), [allBadges]);
+
+  const profileHighlightBadges = useMemo(() => earnedBadges.slice(0, 5), [earnedBadges]);
+
+  // Compute account-scoped stats with zero hardcoded demo fallbacks
+  const normalizedEmail = String(user?.email || '').trim().toLowerCase();
+  const userBookings = (bookings || []).filter((b) => {
+    if (!b || b.demoRecord) return false;
+    const owner = String(b.ownerEmail || b.userEmail || b.user?.email || b.passenger?.email || b.email || '').trim().toLowerCase();
+    return Boolean(owner && normalizedEmail && owner === normalizedEmail);
+  });
+  const userVisited = (wishlist || []).filter((w) => {
+    if (!w || w.demoRecord) return false;
+    const owner = String(w.ownerEmail || w.userEmail || w.email || '').trim().toLowerCase();
+    return Boolean(owner && normalizedEmail && owner === normalizedEmail && w.status === 'visited');
+  });
+
+  const tripsCount = userBookings.length;
+  const destinationsCount = userVisited.length;
+  const badgesCount = earnedBadges.length;
 
   // Reset edit form when closing/cancelling
   const handleCancelEdit = () => {
@@ -128,56 +292,85 @@ export default function ProfilePage() {
     }
   };
 
-  // Handle Photo File Upload
-  const handleFileUpload = (e) => {
+  // Handle Photo File Upload with validation, canvas compression, and safe cancellation
+  const handleFileUpload = async (e) => {
     setAvatarUploadError('');
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (!file) return;
 
-    if (!file.type.startsWith('image/')) {
-      setAvatarUploadError('Please select a valid image file (JPEG, PNG, WEBP).');
+    if (!ALLOWED_AVATAR_MIME_TYPES.has(file.type)) {
+      setAvatarUploadError('Please select a valid JPEG, PNG, or WEBP image.');
       return;
     }
 
-    if (file.size > 1.5 * 1024 * 1024) {
-      setAvatarUploadError('Image size must be under 1.5 MB.');
+    if (file.size > MAX_UPLOAD_BYTES) {
+      setAvatarUploadError('Image size must be under 5 MB.');
       return;
     }
 
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      const base64 = event.target?.result;
-      if (base64) {
-        setSelectedAvatarUrl(base64);
+    const requestId = ++uploadRequestIdRef.current;
+    setIsProcessingAvatar(true);
+    try {
+      const compressed = await compressAvatarImage(file, activeReaderRef);
+      if (requestId !== uploadRequestIdRef.current) return;
+      setSelectedAvatarUrl(compressed);
+    } catch (err) {
+      if (requestId !== uploadRequestIdRef.current) return;
+      if (err?.message !== 'UPLOAD_CANCELLED') {
+        setAvatarUploadError(err.message || 'Failed to process image file. Please try another.');
       }
-    };
-    reader.onerror = () => {
-      setAvatarUploadError('Failed to read image file. Please try another.');
-    };
-    reader.readAsDataURL(file);
+    } finally {
+      if (requestId === uploadRequestIdRef.current) {
+        setIsProcessingAvatar(false);
+      }
+    }
   };
 
   // Apply Selected or Uploaded Avatar
   const handleApplyAvatar = () => {
+    if (isProcessingAvatar) return;
+    setAvatarUploadError('');
+    if (selectedAvatarUrl && !isApprovedAvatarUrl(selectedAvatarUrl)) {
+      setAvatarUploadError('Selected avatar is not an approved illustration or uploaded image.');
+      return;
+    }
     const success = saveUserProfile({ avatar: selectedAvatarUrl });
     if (success) {
+      setAvatarLoadError(false);
       refreshProfile();
       setIsAvatarModalOpen(false);
-      showToast?.('Avatar updated successfully! 🎨', 'success');
+      showToast?.('Avatar updated successfully!', 'success');
     } else {
+      setAvatarUploadError('Could not save avatar to browser storage. Try a smaller image or select an illustration.');
       showToast?.('Failed to update avatar.', 'error');
     }
   };
 
   // Reset Photo to Initials
   const handleRemoveAvatar = () => {
+    if (isProcessingAvatar) return;
     setSelectedAvatarUrl('');
+    setAvatarUploadError('');
     const success = saveUserProfile({ avatar: '' });
     if (success) {
+      setAvatarLoadError(false);
       refreshProfile();
       setIsAvatarModalOpen(false);
       showToast?.('Avatar reset to default initials.', 'info');
+    } else {
+      setAvatarUploadError('Could not reset avatar in browser storage.');
+      showToast?.('Failed to reset avatar.', 'error');
     }
+  };
+
+  const openAvatarModal = () => {
+    const current = user?.avatar || '';
+    const isPreset = PRESET_AVATARS.some((item) => item.url === current);
+    setSelectedAvatarUrl(current);
+    setAvatarUploadError('');
+    setAvatarCategoryTab(!current ? 'illustrations' : isPreset ? 'illustrations' : 'upload');
+    setIsAvatarModalOpen(true);
   };
 
   return (
@@ -196,34 +389,28 @@ export default function ProfilePage() {
           </div>
 
           <div className="profile-banner-left">
-            {/* Glowing Avatar */}
+            {/* Circular Avatar */}
             <div className="profile-avatar-wrap">
-              {user?.avatar ? (
+              {user?.avatar && !avatarLoadError ? (
                 <img
                   src={user.avatar}
                   alt={user.name || 'User'}
                   className="profile-avatar-img"
-                  onError={(e) => {
-                    e.currentTarget.style.display = 'none';
-                  }}
+                  onError={() => setAvatarLoadError(true)}
                 />
               ) : (
-                <div className="profile-avatar-initials">
+                <div className="profile-avatar-initials" aria-label={`${user?.name || 'Traveler'} initials`}>
                   {getInitials(user?.name)}
                 </div>
               )}
 
-              {/* Upload / Change Photo Camera Button */}
+              {/* Change Avatar / Upload Photo Button */}
               <button
                 type="button"
                 className="profile-avatar-camera-btn"
-                onClick={() => {
-                  setSelectedAvatarUrl(user?.avatar || '');
-                  setAvatarUploadError('');
-                  setIsAvatarModalOpen(true);
-                }}
-                title="Change cute avatar or upload personal photo"
-                aria-label="Upload photo"
+                onClick={openAvatarModal}
+                title="Choose avatar or upload photo"
+                aria-label="Choose avatar or upload photo"
               >
                 <i className="fa-solid fa-camera"></i>
               </button>
@@ -233,9 +420,7 @@ export default function ProfilePage() {
             <div className="profile-user-info">
               <div className="profile-name-row">
                 <h1 className="profile-name">{user?.name || 'Traveler'}</h1>
-                <span className="profile-verified-badge" title="Travio Member">
-                  <i className="fa-solid fa-check"></i>
-                </span>
+                <span className="profile-member-label">Travio Member</span>
               </div>
               <p className="profile-email-text">{user?.email || 'traveler@travio.io'}</p>
               
@@ -316,8 +501,9 @@ export default function ProfilePage() {
                 </span>
               </Link>
 
-              <div 
-                className="profile-stat-card" 
+              <button
+                type="button"
+                className="profile-stat-card profile-stat-card--button"
                 onClick={() => setIsBadgesModalOpen(true)}
                 title="View your earned travel achievement badges"
               >
@@ -333,15 +519,16 @@ export default function ProfilePage() {
                 <span className="profile-stat-arrow">
                   <i className="fa-solid fa-chevron-right"></i>
                 </span>
-              </div>
+              </button>
             </div>
 
-            {/* Travel Badges Section (5 Hexagons) */}
+            {/* Travel Badges Section (5 most relevant earned badges or empty state) */}
             <section className="profile-badges-card" aria-labelledby="travel-badges-heading">
               <div className="profile-section-header">
                 <div className="profile-section-title-wrap">
                   <i className="fa-solid fa-shield-halved profile-section-title-icon"></i>
                   <h2 id="travel-badges-heading" className="profile-section-title">Travel Badges</h2>
+                  <span className="profile-badge-count-pill">{earnedBadges.length} / {allBadges.length}</span>
                 </div>
                 <button
                   type="button"
@@ -353,72 +540,41 @@ export default function ProfilePage() {
                 </button>
               </div>
 
-              <div className="profile-badges-hex-grid">
-                {/* 1. Explorer */}
-                <div 
-                  className="profile-hex-badge-item"
-                  onClick={() => setIsBadgesModalOpen(true)}
-                  title="Explorer: Visited 5+ countries or iconic destinations"
-                >
-                  <div className="profile-hex-shape explorer">
-                    <i className="fa-solid fa-mountain-sun"></i>
-                  </div>
-                  <h3 className="profile-badge-name">Explorer</h3>
-                  <p className="profile-badge-desc">Visited 5+ countries</p>
+              {profileHighlightBadges.length > 0 ? (
+                <div className="profile-badges-hex-grid">
+                  {profileHighlightBadges.map((badge) => {
+                    const unlockedDate = formatUnlockDate(badge.unlockedAt);
+                    return (
+                      <Link
+                        key={badge.id}
+                        to={`/badges/${badge.id}`}
+                        className="profile-hex-badge-item"
+                        title={`${badge.name}: ${badge.requirement}`}
+                      >
+                        <div className="profile-hex-icon-box">
+                          <BadgeArtwork badgeId={badge.id} locked={false} className="profile-badge-svg" />
+                        </div>
+                        <h3 className="profile-badge-name">{badge.name}</h3>
+                        <p className="profile-badge-desc">
+                          {unlockedDate ? `Unlocked ${unlockedDate}` : badge.requirement}
+                        </p>
+                      </Link>
+                    );
+                  })}
                 </div>
-
-                {/* 2. Photographer */}
-                <div 
-                  className="profile-hex-badge-item"
-                  onClick={() => setIsBadgesModalOpen(true)}
-                  title="Photographer: Uploaded 20+ travel photos"
-                >
-                  <div className="profile-hex-shape photographer">
-                    <i className="fa-solid fa-camera"></i>
+              ) : (
+                <div className="profile-badges-empty-state">
+                  <div className="profile-badges-empty-icon">
+                    <i className="fa-solid fa-award"></i>
                   </div>
-                  <h3 className="profile-badge-name">Photographer</h3>
-                  <p className="profile-badge-desc">Uploaded 20+ photos</p>
+                  <h3>No travel badges earned yet</h3>
+                  <p>Complete eligible trips, explore destinations, or save travel photos in your journal to unlock your first achievement.</p>
+                  <Link to="/badges" className="profile-badges-empty-link">
+                    <span>Explore All 10 Badges</span>
+                    <i className="fa-solid fa-arrow-right" style={{ fontSize: '11px' }}></i>
+                  </Link>
                 </div>
-
-                {/* 3. Foodie */}
-                <div 
-                  className="profile-hex-badge-item"
-                  onClick={() => setIsBadgesModalOpen(true)}
-                  title="Foodie: Tried 10+ authentic local cuisines"
-                >
-                  <div className="profile-hex-shape foodie">
-                    <i className="fa-solid fa-utensils"></i>
-                  </div>
-                  <h3 className="profile-badge-name">Foodie</h3>
-                  <p className="profile-badge-desc">Tried 10+ local cuisines</p>
-                </div>
-
-                {/* 4. Weekend Wanderer */}
-                <div 
-                  className="profile-hex-badge-item"
-                  onClick={() => setIsBadgesModalOpen(true)}
-                  title="Weekend Wanderer: Completed 5+ quick getaways"
-                >
-                  <div className="profile-hex-shape wanderer">
-                    <i className="fa-solid fa-umbrella-beach"></i>
-                  </div>
-                  <h3 className="profile-badge-name">Weekend Wanderer</h3>
-                  <p className="profile-badge-desc">Completed 5+ short trips</p>
-                </div>
-
-                {/* 5. Night Owl */}
-                <div 
-                  className="profile-hex-badge-item"
-                  onClick={() => setIsBadgesModalOpen(true)}
-                  title="Night Owl: Booked 5+ late evening trips"
-                >
-                  <div className="profile-hex-shape nightowl">
-                    <i className="fa-solid fa-moon"></i>
-                  </div>
-                  <h3 className="profile-badge-name">Night Owl</h3>
-                  <p className="profile-badge-desc">Booked 5+ night trips</p>
-                </div>
-              </div>
+              )}
             </section>
 
             {/* Personal Information Section */}
@@ -757,25 +913,28 @@ export default function ProfilePage() {
       )}
 
       {/* ========================================================
-          AVATAR MANAGEMENT MODAL (Cute Animals, Flowers & Upload)
+          AVATAR MANAGEMENT MODAL (Minimal Illustrations, Initials & Upload)
           ======================================================== */}
       {isAvatarModalOpen && (
-        <div className="profile-modal-overlay" onClick={() => setIsAvatarModalOpen(false)}>
-          <div 
-            className="profile-modal-box" 
-            onClick={(e) => e.stopPropagation()} 
-            role="dialog" 
+        <div className="profile-modal-overlay" onClick={closeAvatarModal}>
+          <div
+            className="profile-modal-box avatar-modal-box"
+            onClick={(e) => e.stopPropagation()}
+            role="dialog"
             aria-modal="true"
+            aria-labelledby="avatar-modal-title"
           >
             <div className="profile-modal-header">
-              <h3>
-                <i className="fa-solid fa-icons" style={{ color: '#a855f7' }}></i>
-                <span>Choose Cute Avatar or Upload</span>
-              </h3>
-              <button 
-                type="button" 
+              <div>
+                <h3 id="avatar-modal-title">Choose Your Avatar</h3>
+                <p className="avatar-modal-subtitle">
+                  Select a minimal illustration, use your initials, or upload a personal photo.
+                </p>
+              </div>
+              <button
+                type="button"
                 className="profile-modal-close-btn"
-                onClick={() => setIsAvatarModalOpen(false)}
+                onClick={closeAvatarModal}
                 aria-label="Close"
               >
                 ✕
@@ -783,96 +942,167 @@ export default function ProfilePage() {
             </div>
 
             <div className="profile-modal-body">
-              {/* Device Photo Upload Area */}
-              <div>
-                <label style={{ fontSize: '0.85rem', fontWeight: 600, color: '#e2e8f0', display: 'block', marginBottom: '8px' }}>
-                  Upload Personal Photo from Device:
-                </label>
-                <div 
-                  className="avatar-upload-zone"
-                  onClick={() => fileInputRef.current?.click()}
+              <div className="avatar-category-tabs" role="tablist" aria-label="Avatar options">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={avatarCategoryTab === 'illustrations'}
+                  className={`avatar-category-tab ${avatarCategoryTab === 'illustrations' ? 'active' : ''}`}
+                  onClick={() => setAvatarCategoryTab('illustrations')}
                 >
-                  <i className="fa-solid fa-cloud-arrow-up" style={{ fontSize: '28px', color: '#a855f7', marginBottom: '8px' }}></i>
-                  <div style={{ fontWeight: 600, fontSize: '0.9rem', color: '#ffffff' }}>
-                    Click to browse your phone / gallery
-                  </div>
-                  <div style={{ fontSize: '0.75rem', color: 'rgba(203, 213, 225, 0.7)', marginTop: '4px' }}>
-                    Supports PNG, JPG, WEBP (Max 1.5MB)
-                  </div>
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept="image/*"
-                    style={{ display: 'none' }}
-                    onChange={handleFileUpload}
-                  />
-                </div>
-                {avatarUploadError && (
-                  <p style={{ color: '#f87171', fontSize: '0.8rem', marginTop: '6px' }}>
-                    {avatarUploadError}
-                  </p>
-                )}
+                  Illustrations
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={avatarCategoryTab === 'initials'}
+                  className={`avatar-category-tab ${avatarCategoryTab === 'initials' ? 'active' : ''}`}
+                  onClick={() => setAvatarCategoryTab('initials')}
+                >
+                  Initials
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={avatarCategoryTab === 'upload'}
+                  className={`avatar-category-tab ${avatarCategoryTab === 'upload' ? 'active' : ''}`}
+                  onClick={() => setAvatarCategoryTab('upload')}
+                >
+                  Upload Photo
+                </button>
               </div>
 
-              {/* Predefined Cute Animal, Cartoon & Flower Avatars */}
-              <div>
-                <label style={{ fontSize: '0.85rem', fontWeight: 600, color: '#e2e8f0', display: 'block', marginTop: '8px' }}>
-                  Or Pick a Cute Cartoon, Animal or Flower Avatar:
-                </label>
-                <div className="avatar-preset-grid">
+              {avatarCategoryTab === 'illustrations' && (
+                <div className="avatar-preset-grid" role="radiogroup" aria-label="Minimal avatar illustrations">
                   {PRESET_AVATARS.map((avatar) => {
                     const isSelected = selectedAvatarUrl === avatar.url;
                     return (
-                      <div
+                      <button
                         key={avatar.id}
+                        type="button"
                         className={`avatar-preset-item ${isSelected ? 'selected' : ''}`}
-                        onClick={() => setSelectedAvatarUrl(avatar.url)}
+                        onClick={() => {
+                          setAvatarUploadError('');
+                          setSelectedAvatarUrl(avatar.url);
+                        }}
+                        aria-pressed={isSelected}
                         title={avatar.label}
                       >
-                        <img src={avatar.url} alt={avatar.label} />
-                        <span className="avatar-preset-label-badge">{avatar.label}</span>
+                        <img src={avatar.url} alt={`${avatar.label} minimal avatar`} />
                         {isSelected && (
-                          <div className="avatar-preset-check">
+                          <span className="avatar-preset-check" aria-hidden="true">
                             <i className="fa-solid fa-check"></i>
-                          </div>
+                          </span>
                         )}
-                      </div>
+                      </button>
                     );
                   })}
                 </div>
-              </div>
+              )}
+
+              {avatarCategoryTab === 'initials' && (
+                <div className="avatar-initials-panel">
+                  <button
+                    type="button"
+                    className={`avatar-initials-preview-card ${selectedAvatarUrl === '' ? 'selected' : ''}`}
+                    onClick={() => {
+                      setAvatarUploadError('');
+                      setSelectedAvatarUrl('');
+                    }}
+                    aria-pressed={selectedAvatarUrl === ''}
+                  >
+                    <div className="avatar-initials-circle">
+                      {getInitials(user?.name)}
+                    </div>
+                    <div className="avatar-initials-meta">
+                      <strong>{user?.name || 'Traveler'}</strong>
+                      <span>Use automatically generated initials as your profile avatar.</span>
+                    </div>
+                    {selectedAvatarUrl === '' && (
+                      <span className="avatar-preset-check" aria-hidden="true">
+                        <i className="fa-solid fa-check"></i>
+                      </span>
+                    )}
+                  </button>
+                </div>
+              )}
+
+              {avatarCategoryTab === 'upload' && (
+                <div className="avatar-upload-panel">
+                  <button
+                    type="button"
+                    className="avatar-upload-zone"
+                    disabled={isProcessingAvatar}
+                    onClick={() => fileInputRef.current?.click()}
+                  >
+                    <i className="fa-solid fa-cloud-arrow-up" style={{ fontSize: '26px', color: '#a855f7', marginBottom: '8px' }}></i>
+                    <span className="avatar-upload-zone-title">
+                      {isProcessingAvatar ? 'Optimizing photo…' : 'Click to upload a personal photo'}
+                    </span>
+                    <span className="avatar-upload-zone-hint">
+                      JPEG, PNG, or WEBP · Automatically resized for reliable saving
+                    </span>
+                  </button>
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    style={{ display: 'none' }}
+                    onChange={handleFileUpload}
+                  />
+
+                  {selectedAvatarUrl && !PRESET_AVATARS.some((p) => p.url === selectedAvatarUrl) && (
+                    <div className="avatar-upload-preview-row">
+                      <img src={selectedAvatarUrl} alt="Uploaded avatar preview" className="avatar-upload-preview-img" />
+                      <div className="avatar-upload-preview-info">
+                        <strong>Custom photo ready</strong>
+                        <span>Click Save Changes to update your profile avatar.</span>
+                      </div>
+                      <button
+                        type="button"
+                        className="avatar-upload-clear-btn"
+                        disabled={isProcessingAvatar}
+                        onClick={() => setSelectedAvatarUrl('')}
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  )}
+
+                  {avatarUploadError && (
+                    <p className="avatar-upload-error" role="alert">
+                      {avatarUploadError}
+                    </p>
+                  )}
+                </div>
+              )}
             </div>
 
-            <div className="profile-modal-footer" style={{ justifyContent: 'space-between' }}>
+            <div className="profile-modal-footer avatar-modal-footer">
               <button
                 type="button"
-                style={{
-                  background: 'transparent',
-                  border: 'none',
-                  color: '#94a3b8',
-                  fontSize: '0.82rem',
-                  cursor: 'pointer',
-                  textDecoration: 'underline'
-                }}
+                className="avatar-reset-link-btn"
+                disabled={isProcessingAvatar}
                 onClick={handleRemoveAvatar}
               >
                 Reset to Initials
               </button>
 
-              <div style={{ display: 'flex', gap: '10px' }}>
+              <div className="avatar-modal-actions">
                 <button
                   type="button"
                   className="profile-btn-cancel"
-                  onClick={() => setIsAvatarModalOpen(false)}
+                  onClick={closeAvatarModal}
                 >
                   Cancel
                 </button>
                 <button
                   type="button"
                   className="profile-btn-save"
+                  disabled={isProcessingAvatar}
                   onClick={handleApplyAvatar}
                 >
-                  Apply Avatar
+                  Save Changes
                 </button>
               </div>
             </div>
@@ -881,24 +1111,25 @@ export default function ProfilePage() {
       )}
 
       {/* ========================================================
-          TRAVEL BADGES MODAL
+          TRAVEL BADGES MODAL (All 10 Badges & Live Progress)
           ======================================================== */}
       {isBadgesModalOpen && (
         <div className="profile-modal-overlay" onClick={() => setIsBadgesModalOpen(false)}>
-          <div 
-            className="profile-modal-box" 
-            style={{ maxWidth: '640px' }}
-            onClick={(e) => e.stopPropagation()} 
-            role="dialog" 
+          <div
+            className="profile-modal-box"
+            style={{ maxWidth: '660px' }}
+            onClick={(e) => e.stopPropagation()}
+            role="dialog"
             aria-modal="true"
+            aria-labelledby="badges-modal-title"
           >
             <div className="profile-modal-header">
-              <h3>
+              <h3 id="badges-modal-title">
                 <i className="fa-solid fa-award" style={{ color: '#fbbf24' }}></i>
-                <span>All Travel Achievements</span>
+                <span>All Travel Achievements ({earnedBadges.length}/{allBadges.length})</span>
               </h3>
-              <button 
-                type="button" 
+              <button
+                type="button"
                 className="profile-modal-close-btn"
                 onClick={() => setIsBadgesModalOpen(false)}
                 aria-label="Close"
@@ -907,76 +1138,51 @@ export default function ProfilePage() {
               </button>
             </div>
 
-            <div className="profile-modal-body" style={{ maxHeight: '60vh' }}>
-              <p style={{ color: 'rgba(203, 213, 225, 0.8)', fontSize: '0.85rem', margin: '0 0 12px 0' }}>
-                Earn travel badges by exploring new cities, saving wishlist spots, recording journal entries, and completing flights on Travio.
+            <div className="profile-modal-body" style={{ maxHeight: '62vh' }}>
+              <p style={{ color: 'rgba(203, 213, 225, 0.8)', fontSize: '0.85rem', margin: '0 0 8px 0' }}>
+                Earn badges by completing eligible trips, visiting destinations, logging journal photos, and saving dream spots.
               </p>
 
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                {BADGE_DEFINITIONS.slice(0, 8).map((badge) => {
-                  const isUnlocked = earnedBadges.some((b) => b.id === badge.id) || ['mountain-explorer', 'city-wanderer', 'photo-master', 'foodie'].includes(badge.id);
+              <div className="profile-badges-modal-list">
+                {allBadges.map((badge) => {
+                  const unlockedDate = formatUnlockDate(badge.unlockedAt);
                   return (
-                    <div
+                    <Link
                       key={badge.id}
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        padding: '12px 16px',
-                        borderRadius: '14px',
-                        background: 'rgba(255, 255, 255, 0.03)',
-                        border: isUnlocked ? '1px solid rgba(168, 85, 247, 0.35)' : '1px solid rgba(255, 255, 255, 0.06)'
-                      }}
+                      to={`/badges/${badge.id}`}
+                      className={`profile-badges-modal-item ${badge.unlocked ? 'is-unlocked' : 'is-locked'}`}
+                      onClick={() => setIsBadgesModalOpen(false)}
                     >
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-                        <div
-                          style={{
-                            width: '42px',
-                            height: '42px',
-                            borderRadius: '10px',
-                            background: isUnlocked ? 'rgba(168, 85, 247, 0.2)' : 'rgba(255, 255, 255, 0.05)',
-                            color: isUnlocked ? '#c084fc' : '#64748b',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            fontSize: '18px'
-                          }}
-                        >
-                          <i className={`fa-solid ${isUnlocked ? 'fa-award' : 'fa-lock'}`}></i>
-                        </div>
-                        <div>
-                          <div style={{ fontWeight: 700, fontSize: '0.92rem', color: isUnlocked ? '#ffffff' : '#94a3b8' }}>
-                            {badge.name}
+                      <div className="profile-badges-modal-left">
+                        <BadgeArtwork badgeId={badge.id} locked={!badge.unlocked} className="profile-badges-modal-art" />
+                        <div className="profile-badges-modal-copy">
+                          <div className="profile-badges-modal-name">{badge.name}</div>
+                          <div className="profile-badges-modal-req">
+                            {badge.requirement}
+                            {badge.unlocked && unlockedDate ? ` · Unlocked ${unlockedDate}` : ''}
                           </div>
-                          <div style={{ fontSize: '0.78rem', color: 'rgba(203, 213, 225, 0.65)' }}>
-                            {badge.requirement || badge.description}
+                          <div className="profile-badges-modal-progress">
+                            <div className="profile-badges-modal-track">
+                              <span style={{ width: `${badge.percentage}%`, backgroundColor: badge.unlocked ? badge.accent : '#8b5cf6' }} />
+                            </div>
+                            <span>{badge.progress}/{badge.target}</span>
                           </div>
                         </div>
                       </div>
 
-                      <span
-                        style={{
-                          fontSize: '0.75rem',
-                          fontWeight: 700,
-                          padding: '4px 10px',
-                          borderRadius: '999px',
-                          background: isUnlocked ? 'rgba(34, 197, 94, 0.15)' : 'rgba(255, 255, 255, 0.06)',
-                          color: isUnlocked ? '#4ade80' : '#94a3b8',
-                          border: isUnlocked ? '1px solid rgba(34, 197, 94, 0.3)' : '1px solid rgba(255, 255, 255, 0.1)'
-                        }}
-                      >
-                        {isUnlocked ? '✓ Unlocked' : 'Locked'}
+                      <span className={`profile-badges-modal-status ${badge.unlocked ? 'is-unlocked' : ''}`}>
+                        {badge.unlocked ? 'Unlocked' : 'Locked'}
                       </span>
-                    </div>
+                    </Link>
                   );
                 })}
               </div>
             </div>
 
             <div className="profile-modal-footer">
-              <Link 
-                to="/badges" 
-                className="profile-btn-save" 
+              <Link
+                to="/badges"
+                className="profile-btn-save"
                 style={{ textDecoration: 'none', display: 'inline-block' }}
                 onClick={() => setIsBadgesModalOpen(false)}
               >

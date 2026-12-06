@@ -6,7 +6,8 @@ import { useTravel } from '../context/TravelContext';
 import { useLanguage } from '../context/LanguageContext';
 import { DESTINATIONS } from '../data/destinationsData';
 import {
-  loadBadgeAchievements
+  loadBadgeAchievements,
+  mergeBadgesWithAchievements
 } from '../services/badgeService';
 import './BadgesPage.css';
 
@@ -15,28 +16,20 @@ const FILTERS = [
   { id: 'destinations', label: 'Destinations' },
   { id: 'activities', label: 'Activities' },
   { id: 'exploration', label: 'Exploration' },
-  { id: 'special', label: 'Special' },
   { id: 'milestones', label: 'Milestones' }
 ];
 
 const BADGE_TIPS = {
-  'mountain-explorer': ['Add completed mountain getaways to your trips or journal.', 'Use the destination status control to mark a place as visited.'],
-  'city-wanderer': ['Record completed city trips in your travel journal.', 'Distinct destinations count once toward this badge.'],
-  'beach-lover': ['Mark visited coastal destinations in your saved trips.', 'Your completed bookings and trip journals count as visit evidence.'],
-  'cultural-traveller': ['Record visits to heritage districts, temples, and historic landmarks.', 'Add the destination and date to a trip journal.'],
-  'first-adventure': ['Add a completed journey to your bookings or save a trip journal.', 'Upcoming bookings do not count as completed trips.'],
-  'global-explorer': ['Record visits to destinations in different countries.', 'Saved wishlist samples are excluded from your achievements.'],
-  'photo-master': ['Add unique travel photographs to your own journal entries.', 'Uploaded cover and gallery photos are counted once each.'],
-  'adventure-seeker': ['Complete activities such as trekking, rafting, scuba diving, or skiing.', 'Only completed, dated experience bookings count.'],
-  foodie: ['Write about local dishes and food experiences in your trip journal.', 'Food notes are grouped by destination.'],
-  'frequent-traveller': ['Keep a record of completed trips across different dates.', 'Future or cancelled bookings are not included.'],
-  'winter-voyager': ['Add a journal entry or completed trip record dated in December, January, or February.', 'The visit date is needed to verify the season.'],
-  'desert-nomad': ['Record a completed visit to a desert destination in your journal or trips.', 'Searching or browsing a place does not count as a visit.'],
-  'forest-trekker': ['Record visits to forests, nature reserves, and national parks.', 'Each destination contributes once.'],
-  'island-hopper': ['Record visits to three different islands or island destinations.', 'Your completed destinations are deduplicated.'],
-  'volcano-conqueror': ['Record a completed visit to a volcano destination.', 'A saved destination or search alone does not count.'],
-  storyteller: ['Publish personal stories in your travel journal.', 'Share 3 journeys with photos and memories to earn this badge.'],
-  'wishlist-dreamer': ['Browse Explore and save destinations you want to visit.', 'Keep 3 or more dream places in your wishlist.']
+  'first-adventure': ['Complete a trip booking whose travel date has passed or publish a trip in your journal.', 'Upcoming or cancelled bookings do not count toward this milestone.'],
+  'frequent-traveller': ['Record completed trips across different dates and destinations.', 'Duplicate records for the same trip are counted once.'],
+  'global-explorer': ['Visit destinations across 5 different countries.', 'Saved wishlist samples are excluded until you genuinely visit them.'],
+  'city-wanderer': ['Complete trips or recorded visits to 5 different cities.', 'Distinct cities count once toward this badge.'],
+  'mountain-explorer': ['Visit 5 unique mountain destinations in completed trips, journals, or marked visits.', 'Each mountain destination counts once.'],
+  'beach-lover': ['Explore 5 unique coastal or beach destinations.', 'Completed bookings and trip journals count as visit evidence.'],
+  'cultural-traveller': ['Experience 5 unique historical, heritage, or cultural destinations.', 'Add the destination and date to a completed trip or journal entry.'],
+  'adventure-seeker': ['Complete 5 qualifying adventure experiences or activities.', 'Only completed, non-future adventure bookings and activities count.'],
+  'photo-master': ['Save 10 unique travel photographs in your published journal entries.', 'Cover and gallery photos are deduplicated automatically.'],
+  'wishlist-dreamer': ['Browse Explore and save destinations you want to visit.', 'Keep at least 3 unique destinations in your wishlist to keep this badge active.']
 };
 
 // Format persisted badge timestamps consistently across detail views.
@@ -109,7 +102,7 @@ function BadgeDetail({ badge, achievements, onBack }) {
   const { t } = useLanguage();
   const [activeTab, setActiveTab] = useState('overview');
   const recommendations = useMemo(() => getRelatedDestinations(badge), [badge]);
-  const achievedAt = achievements[badge.id]?.unlockedAt;
+  const achievedAt = badge.unlockedAt || achievements[badge.id]?.unlockedAt;
   const tabs = [
     { id: 'overview', label: t('phrases.Overview', 'Overview'), icon: 'info' },
     { id: 'progress', label: t('badges.progress', 'My Progress'), icon: 'monitoring' },
@@ -294,21 +287,28 @@ export default function BadgesPage() {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    try {
-      setAchievements(loadBadgeAchievements());
-      setError('');
-    } catch (loadError) {
-      setError(loadError.message || 'Badge progress could not be loaded.');
-      showToast?.('Badge progress could not be loaded. Please check your saved travel data.', 'error');
-    }
-  }, [liveBadges]);
+    const sync = () => {
+      try {
+        setAchievements(loadBadgeAchievements());
+        setError('');
+      } catch (loadError) {
+        setError(loadError.message || 'Badge progress could not be loaded.');
+        showToast?.('Badge progress could not be loaded. Please check your saved travel data.', 'error');
+      }
+    };
+    sync();
+    window.addEventListener('travio_profile_updated', sync);
+    window.addEventListener('travio_data_changed', sync);
+    return () => {
+      window.removeEventListener('travio_profile_updated', sync);
+      window.removeEventListener('travio_data_changed', sync);
+    };
+  }, [liveBadges, showToast]);
 
-  const badges = useMemo(() => liveBadges.map((badge) => ({
-    ...badge,
-    unlocked: badge.reversible
-      ? badge.unlocked
-      : badge.unlocked || !!achievements[badge.id]
-  })), [liveBadges, achievements]);
+  const badges = useMemo(
+    () => mergeBadgesWithAchievements(liveBadges, achievements),
+    [liveBadges, achievements]
+  );
 
   const filteredBadges = useMemo(() => {
     const search = query.trim().toLowerCase();
@@ -322,7 +322,8 @@ export default function BadgesPage() {
   const earnedBadges = useMemo(() => badges
     .filter((badge) => badge.unlocked)
     .sort((first, second) =>
-      new Date(achievements[second.id]?.unlockedAt || 0) - new Date(achievements[first.id]?.unlockedAt || 0)
+      new Date(second.unlockedAt || achievements[second.id]?.unlockedAt || 0)
+      - new Date(first.unlockedAt || achievements[first.id]?.unlockedAt || 0)
     ), [badges, achievements]);
   const { totalBadges, unlockedCount } = useMemo(() => badges.reduce((summary, badge) => {
     summary.totalBadges += 1;

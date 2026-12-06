@@ -1,142 +1,400 @@
 import { DESTINATIONS } from '../data/destinationsData';
+import { getTodayDate } from '../utils/dateUtils';
 import { getJournalOwner, loadJournalData } from './journalService';
 
 const BADGE_STATE_PREFIX = 'travio_badge_achievements:';
 const BADGE_RESET_PREFIX = 'travio_badge_progress_reset:';
 const BADGE_RESET_VERSION = '1';
 const REVERSIBLE_BADGE_IDS = new Set(['wishlist-dreamer']);
+const SAMPLE_BOOKING_IDS = new Set([
+  'booking-seed-1',
+  'booking-seed-2',
+  'TRV-FL-839201',
+  'TRV-TR-224361',
+  'TRV-HT-910482'
+]);
+const ELIGIBLE_TRIP_TYPES = new Set(['FLIGHT', 'TRAIN', 'BUS', 'CAB', 'HOTEL', 'STAY', 'PACKAGE']);
+const MONTH_INDEX = {
+  jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5,
+  jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11
+};
 
 export const BADGE_DEFINITIONS = [
-  { id: 'mountain-explorer', name: 'Mountain Explorer', category: 'Destinations', filter: 'destinations', description: 'Find your way to five remarkable mountain destinations.', requirement: 'Visit 5 mountain destinations', target: 5, metric: 'mountains', accent: '#48bfff', image: '/images/swiss_alps_bg.png', related: ['mountains'] },
-  { id: 'city-wanderer', name: 'City Wanderer', category: 'Destinations', filter: 'destinations', description: 'Lose yourself in the energy of five major cities.', requirement: 'Visit 5 major cities', target: 5, metric: 'cities', accent: '#ffad55', image: '/images/paris_bg.png', related: ['cities'] },
-  { id: 'beach-lover', name: 'Beach Lover', category: 'Destinations', filter: 'destinations', description: 'Discover five coastlines, coves, and sunlit shores.', requirement: 'Visit 5 beach destinations', target: 5, metric: 'beaches', accent: '#28dfd3', image: '/images/beach.jpg', related: ['beaches'] },
-  { id: 'cultural-traveller', name: 'Cultural Traveller', category: 'Exploration', filter: 'exploration', description: 'Explore the stories and landmarks of five cultural destinations.', requirement: 'Visit 5 historical or cultural sites', target: 5, metric: 'culture', accent: '#ff71cf', image: '/images/japan.jpg', related: ['historical'] },
-  { id: 'first-adventure', name: 'First Adventure', category: 'Milestones', filter: 'milestones', description: 'Every great travel story starts with one journey.', requirement: 'Book or complete your first trip', target: 1, metric: 'trips', accent: '#ffd451', image: '/images/hero-bg.jpg', related: ['adventure'] },
-  { id: 'global-explorer', name: 'Global Explorer', category: 'Exploration', filter: 'exploration', description: 'Collect passport-worthy memories across the globe.', requirement: 'Visit 10 different countries', target: 10, metric: 'countries', accent: '#4ee5c1', image: '/images/featured-destination.jpg', related: ['cities'] },
-  { id: 'photo-master', name: 'Photo Master', category: 'Activities', filter: 'activities', description: 'Build a gallery of travel moments worth revisiting.', requirement: 'Save 10 travel photos in your journal', target: 10, metric: 'photos', accent: '#65c8ff', image: '/images/japan.jpg', related: ['nature'] },
-  { id: 'adventure-seeker', name: 'Adventure Seeker', category: 'Activities', filter: 'activities', description: 'Earn your stripes through five completed adventures.', requirement: 'Complete 5 adventure activities or stories', target: 5, metric: 'adventures', accent: '#ff9a56', image: '/images/adventure.jpg', related: ['adventure'] },
-  { id: 'foodie', name: 'Foodie', category: 'Activities', filter: 'activities', description: 'Follow your appetite to local flavors in five destinations.', requirement: 'Record local food experiences in 5 destinations', target: 5, metric: 'food', accent: '#ff7c60', image: '/images/food.jpg', related: ['cities'] },
-  { id: 'frequent-traveller', name: 'Frequent Traveller', category: 'Milestones', filter: 'milestones', description: 'Keep collecting miles, memories, and new horizons.', requirement: 'Complete 10 trips', target: 10, metric: 'trips', accent: '#b68aff', image: '/images/hero-bg.jpg', related: ['cities'] },
-  { id: 'winter-voyager', name: 'Winter Voyager', category: 'Special', filter: 'special', description: 'Experience a destination at its most magical in winter.', requirement: 'Record a visit during winter (December–February)', target: 1, metric: 'winter', accent: '#d3ecff', image: '/images/iceland_bg.png', related: ['mountains'] },
-  { id: 'desert-nomad', name: 'Desert Nomad', category: 'Destinations', filter: 'destinations', description: 'Follow the dunes and discover the beauty of the desert.', requirement: 'Visit a desert destination', target: 1, metric: 'desert', accent: '#ffc56b', image: '/images/dubai_bg.png', related: ['historical'] },
-  { id: 'forest-trekker', name: 'Forest Trekker', category: 'Exploration', filter: 'exploration', description: 'Find your path through five forests and national parks.', requirement: 'Visit 5 forests or national parks', target: 5, metric: 'forest', accent: '#78dfa2', image: '/images/new_zealand_bg.png', related: ['nature'] },
-  { id: 'island-hopper', name: 'Island Hopper', category: 'Destinations', filter: 'destinations', description: 'Make three different islands part of your story.', requirement: 'Visit 3 different islands', target: 3, metric: 'islands', accent: '#45e8d6', image: '/images/maldives.jpg', related: ['beaches'] },
-  { id: 'volcano-conqueror', name: 'Volcano Conqueror', category: 'Special', filter: 'special', description: 'Stand in awe of the power and beauty of a volcano.', requirement: 'Record a visit to an active volcano', target: 1, metric: 'volcano', accent: '#ff7455', image: '/images/bali_bg.png', related: ['adventure'] },
-  { id: 'storyteller', name: 'Storyteller', category: 'Milestones', filter: 'milestones', description: 'Share your personal adventures and memories with the world.', requirement: 'Publish 3 travel stories in your journal', target: 3, metric: 'stories', accent: '#c084fc', image: '/images/hero-bg.jpg', related: ['cities', 'adventure'] },
-  { id: 'wishlist-dreamer', name: 'Wishlist Wanderer', category: 'Exploration', filter: 'exploration', description: 'Curate your wanderlust bucket list of dream places.', requirement: 'Save 3 destinations to your wishlist', target: 3, metric: 'wishlist', accent: '#f43f5e', image: '/images/featured-destination.jpg', related: ['beaches', 'mountains'] }
+  {
+    id: 'first-adventure',
+    name: 'First Adventure',
+    category: 'Milestones',
+    filter: 'milestones',
+    description: 'Your first journey marks the beginning of your travel story.',
+    requirement: 'Complete 1 eligible trip.',
+    target: 1,
+    metric: 'trips',
+    accent: '#ffd451',
+    image: '/images/hero-bg.jpg',
+    related: ['adventure']
+  },
+  {
+    id: 'frequent-traveller',
+    name: 'Frequent Traveller',
+    category: 'Milestones',
+    filter: 'milestones',
+    description: 'Your passion for exploring takes you on more journeys.',
+    requirement: 'Complete 10 eligible trips.',
+    target: 10,
+    metric: 'trips',
+    accent: '#b68aff',
+    image: '/images/hero-bg.jpg',
+    related: ['cities']
+  },
+  {
+    id: 'global-explorer',
+    name: 'Global Explorer',
+    category: 'Exploration',
+    filter: 'exploration',
+    description: 'Discover the world, one country at a time.',
+    requirement: 'Visit 5 different countries.',
+    target: 5,
+    metric: 'countries',
+    accent: '#4ee5c1',
+    image: '/images/featured-destination.jpg',
+    related: ['cities']
+  },
+  {
+    id: 'city-wanderer',
+    name: 'City Wanderer',
+    category: 'Destinations',
+    filter: 'destinations',
+    description: 'Explore different cities and experience their unique atmosphere.',
+    requirement: 'Visit 5 different cities.',
+    target: 5,
+    metric: 'cities',
+    accent: '#ffad55',
+    image: '/images/paris_bg.png',
+    related: ['cities']
+  },
+  {
+    id: 'mountain-explorer',
+    name: 'Mountain Explorer',
+    category: 'Destinations',
+    filter: 'destinations',
+    description: 'Discover breathtaking mountain destinations.',
+    requirement: 'Visit 5 unique mountain destinations.',
+    target: 5,
+    metric: 'mountains',
+    accent: '#48bfff',
+    image: '/images/swiss_alps_bg.png',
+    related: ['mountains']
+  },
+  {
+    id: 'beach-lover',
+    name: 'Beach Lover',
+    category: 'Destinations',
+    filter: 'destinations',
+    description: 'Explore beautiful coastal destinations.',
+    requirement: 'Visit 5 unique beach destinations.',
+    target: 5,
+    metric: 'beaches',
+    accent: '#28dfd3',
+    image: '/images/beach.jpg',
+    related: ['beaches']
+  },
+  {
+    id: 'cultural-traveller',
+    name: 'Cultural Traveller',
+    category: 'Exploration',
+    filter: 'exploration',
+    description: 'Experience history, heritage and culture around the world.',
+    requirement: 'Visit 5 unique cultural destinations.',
+    target: 5,
+    metric: 'culture',
+    accent: '#ff71cf',
+    image: '/images/japan.jpg',
+    related: ['historical']
+  },
+  {
+    id: 'adventure-seeker',
+    name: 'Adventure Seeker',
+    category: 'Activities',
+    filter: 'activities',
+    description: 'Step outside your comfort zone and embrace adventure.',
+    requirement: 'Complete 5 qualifying adventure activities.',
+    target: 5,
+    metric: 'adventures',
+    accent: '#ff9a56',
+    image: '/images/adventure.jpg',
+    related: ['adventure']
+  },
+  {
+    id: 'photo-master',
+    name: 'Photo Master',
+    category: 'Activities',
+    filter: 'activities',
+    description: 'Preserve your journeys through travel photography.',
+    requirement: 'Save 10 unique travel photos in the journal.',
+    target: 10,
+    metric: 'photos',
+    accent: '#65c8ff',
+    image: '/images/japan.jpg',
+    related: ['nature']
+  },
+  {
+    id: 'wishlist-dreamer',
+    name: 'Wishlist Dreamer',
+    category: 'Exploration',
+    filter: 'exploration',
+    description: 'Every great journey starts with a dream.',
+    requirement: 'Add 3 unique destinations to your wishlist.',
+    target: 3,
+    metric: 'wishlist',
+    accent: '#f43f5e',
+    image: '/images/featured-destination.jpg',
+    related: ['beaches', 'mountains']
+  }
 ];
 
-const DESTINATION_TYPES = {
-  mountains: ['mountain', 'alps', 'ladakh', 'shimla', 'manali', 'himalaya', 'zermatt', 'peak'],
-  cities: ['city', 'cities', 'tokyo', 'paris', 'singapore', 'mumbai', 'delhi', 'jaipur', 'london', 'new york'],
-  beaches: ['beach', 'beaches', 'coast', 'coastal', 'island', 'maldives', 'goa', 'krabi', 'bali', 'andaman'],
-  culture: ['historical', 'history', 'heritage', 'culture', 'cultural', 'temple', 'monument', 'palace'],
-  desert: ['desert', 'dune', 'sahara', 'thar', 'wadi rum', 'dubai', 'jaisalmer'],
-  forest: ['forest', 'national park', 'rainforest', 'wildlife sanctuary', 'nature reserve'],
-  islands: ['island', 'islands', 'atoll', 'archipelago', 'maldives', 'andaman', 'bali', 'krabi'],
-  volcano: ['volcano', 'volcanic', 'batur', 'etna', 'fuji', 'kilimanjaro']
-};
-const DESTINATION_CATEGORY_NAMES = Object.keys(DESTINATION_TYPES);
+export const RETAINED_BADGE_IDS = new Set(BADGE_DEFINITIONS.map((badge) => badge.id));
+const DESTINATION_CATEGORY_NAMES = ['mountains', 'cities', 'beaches', 'culture'];
+const ADVENTURE_PATTERN = /\b(adventure|hike|hiking|trek|trekking|climb|climbing|scuba|rafting|paraglid\w*|ski|skiing|kayak\w*|safari|snorkel\w*|zipline|bungee|skydiv\w*|canyon\w*|surf|surfing|expedition|parasail\w*|quad\s*bike|hot\s*air\s*balloon|dive|diving)\b/i;
 
-// Treat malformed optional collections as empty without affecting other metrics.
 function safeArray(value) {
   return Array.isArray(value) ? value : [];
 }
 
-// Parse date-only and legacy display-date values without local-midnight drift.
-function asDate(value) {
-  if (!value) return null;
-  let parsed;
-  const legacy = String(value).match(/^(\d{1,2})\s+([A-Za-z]{3})\s+(\d{4})$/);
-  if (legacy) {
-    parsed = new Date(`${legacy[2]} ${legacy[1]}, ${legacy[3]} 12:00:00`);
-  } else {
-    parsed = new Date(/^\d{4}-\d{2}-\d{2}$/.test(String(value)) ? `${value}T12:00:00` : value);
+function getStorage() {
+  try {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      return window.localStorage;
+    }
+    if (typeof globalThis !== 'undefined' && globalThis.localStorage) {
+      return globalThis.localStorage;
+    }
+  } catch {
+    // ignore inaccessible storage
   }
+  return null;
+}
+
+// Parse YYYY-MM-DD, DD Mon YYYY, or ISO strings strictly without calendar rollover.
+export function asDate(value) {
+  if (value === null || value === undefined || value === '') return null;
+  if (value instanceof Date) {
+    return Number.isNaN(value.getTime()) ? null : new Date(value.getTime());
+  }
+  if (typeof value !== 'string' && typeof value !== 'number') return null;
+
+  const raw = String(value).trim();
+  if (!raw) return null;
+
+  const isoOnly = raw.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (isoOnly) {
+    const year = Number(isoOnly[1]);
+    const month = Number(isoOnly[2]) - 1;
+    const day = Number(isoOnly[3]);
+    const date = new Date(year, month, day, 12, 0, 0, 0);
+    return (date.getFullYear() === year && date.getMonth() === month && date.getDate() === day) ? date : null;
+  }
+
+  const legacy = raw.match(/^(\d{1,2})\s+([A-Za-z]{3})\s+(\d{4})$/);
+  if (legacy) {
+    const day = Number(legacy[1]);
+    const month = MONTH_INDEX[legacy[2].toLowerCase()];
+    const year = Number(legacy[3]);
+    if (month === undefined) return null;
+    const date = new Date(year, month, day, 12, 0, 0, 0);
+    return (date.getFullYear() === year && date.getMonth() === month && date.getDate() === day) ? date : null;
+  }
+
+  const parsed = new Date(raw);
   return Number.isNaN(parsed.getTime()) ? null : parsed;
 }
 
-// Check whether a valid date has passed relative to the current local day.
+function toDateKey(value) {
+  const date = asDate(value);
+  if (!date) return '';
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+function getTodayReference() {
+  return asDate(getTodayDate()) || new Date();
+}
+
 function beforeToday(value) {
   const date = asDate(value);
   if (!date) return false;
-  const today = new Date();
+  const today = getTodayReference();
   today.setHours(0, 0, 0, 0);
   date.setHours(0, 0, 0, 0);
   return date < today;
 }
 
-// Check whether a valid date is today or earlier.
 function onOrBeforeToday(value) {
   const date = asDate(value);
   if (!date) return false;
-  const today = new Date();
+  const today = getTodayReference();
   today.setHours(0, 0, 0, 0);
   date.setHours(0, 0, 0, 0);
   return date <= today;
 }
 
-// Resolve a user record to the closest known destination definition.
+function belongsToCurrentOwner(record, activeOwner) {
+  if (!record || typeof record !== 'object') return false;
+  const recordOwner = String(
+    record.ownerEmail
+    || record.userEmail
+    || record.user?.email
+    || record.passenger?.email
+    || record.email
+    || ''
+  ).trim().toLowerCase();
+
+  if (!recordOwner || !activeOwner || activeOwner === 'guest') return false;
+  return recordOwner === activeOwner;
+}
+
+function isValidNonFutureCompletedBooking(booking, activeOwner) {
+  if (!booking || typeof booking !== 'object') return false;
+  if (booking.demoRecord === true) return false;
+
+  const bookingId = String(booking.id || booking.bookingRef || '').trim();
+  if (booking.demoRecord !== false && bookingId && SAMPLE_BOOKING_IDS.has(bookingId)) return false;
+  if (!belongsToCurrentOwner(booking, activeOwner)) return false;
+
+  const status = String(booking.status || '').trim().toLowerCase();
+  if (status !== 'confirmed' && status !== 'completed') return false;
+
+  const rawDep = booking.departureDate || booking.date || '';
+  const rawRet = booking.returnDate || '';
+
+  if (rawDep !== '' && !asDate(rawDep)) return false;
+  if (rawRet !== '' && !asDate(rawRet)) return false;
+
+  if (status === 'completed') {
+    if (rawDep !== '' && !onOrBeforeToday(rawDep)) return false;
+    if (rawRet !== '' && !onOrBeforeToday(rawRet)) return false;
+    return true;
+  }
+
+  // Confirmed bookings only count after their travel date has genuinely passed.
+  if (rawDep === '' || !beforeToday(rawDep)) return false;
+  const type = String(booking.type || booking.travelStyle || '').trim().toUpperCase();
+  if ((type === 'HOTEL' || type === 'STAY') && rawRet !== '' && !beforeToday(rawRet)) {
+    return false;
+  }
+  return true;
+}
+
+// Resolve a record against known destination definitions without arbitrary substring matching.
 function getDestination(value, id) {
-  const idKey = String(id || '').toLowerCase();
-  const valueKey = String(value || '').toLowerCase();
+  const idKey = String(id || '').trim().toLowerCase();
+  const valueKey = String(value || '').trim().toLowerCase();
   const shortName = valueKey.split(',')[0].replace(/\s*\([^)]*\)/g, '').trim();
-  return DESTINATIONS.find((destination) =>
-    (idKey && String(destination.id).toLowerCase() === idKey)
-    || (valueKey && String(destination.name).toLowerCase() === valueKey)
-    || (shortName && String(destination.name).toLowerCase() === shortName)
-    || (shortName && String(destination.name).toLowerCase().includes(shortName))
-  ) || null;
+  const slugShort = shortName.replace(/\s+/g, '-');
+
+  if (idKey) {
+    const byId = DESTINATIONS.find((destination) => String(destination.id).toLowerCase() === idKey);
+    if (byId) return byId;
+  }
+
+  if (!valueKey && !shortName) return null;
+
+  return DESTINATIONS.find((destination) => {
+    const destId = String(destination.id).toLowerCase();
+    const destName = String(destination.name).toLowerCase();
+    const baseName = destName.replace(/\s*\([^)]*\)/g, '').trim();
+    const parenMatch = destName.match(/\(([^)]+)\)/);
+    const parenName = parenMatch ? parenMatch[1].trim() : '';
+    const segments = baseName.split(/\s*&\s*/).map((part) => part.trim()).filter(Boolean);
+
+    return (
+      (valueKey && destName === valueKey)
+      || (shortName && (
+        destId === shortName
+        || destId === slugShort
+        || destName === shortName
+        || baseName === shortName
+        || parenName === shortName
+        || segments.includes(shortName)
+      ))
+    );
+  }) || null;
 }
 
-// Derive badge categories from both destination metadata and searchable text.
-function destinationCategories(name, id, country) {
+// Classify destination categories from authoritative destination metadata or explicit record tags.
+function destinationCategories(name, id, record) {
   const destination = getDestination(name, id);
-  const text = `${name || ''} ${id || ''} ${country || ''} ${destination?.category || ''} ${destination?.travelType || ''} ${destination?.tagline || ''}`.toLowerCase();
-  return Object.fromEntries(Object.entries(DESTINATION_TYPES).map(([key, terms]) => [
-    key,
-    key === 'culture' && destination?.category === 'historical'
-      || key === 'cities' && destination?.category === 'cities'
-      || key === 'beaches' && destination?.category === 'beaches'
-      || key === 'mountains' && destination?.category === 'mountains'
-      || key === 'forest' && destination?.category === 'nature' && /forest|park|rainforest|national park/.test(text)
-      || terms.some((term) => text.includes(term))
-  ]));
-}
+  if (destination) {
+    const cat = String(destination.category || '').toLowerCase();
+    const travelType = String(destination.travelType || '').toLowerCase();
+    return {
+      mountains: cat === 'mountains',
+      cities: cat === 'cities',
+      beaches: cat === 'beaches',
+      culture: cat === 'historical' || travelType === 'cultural' || travelType === 'heritage' || travelType === 'historical'
+    };
+  }
 
-// Extract the country portion from a comma-separated place name.
-function countryName(value) {
-  const parts = String(value || '').split(',').map((part) => part.trim()).filter(Boolean);
-  return parts.length > 1 ? parts[parts.length - 1] : '';
-}
+  const metaTokens = [
+    record?.category,
+    record?.travelType
+  ]
+    .filter(Boolean)
+    .map((token) => String(token).trim().toLowerCase());
 
-// Convert booking, wishlist, or journal entries into a common visit shape.
-function normalizeVisit(record, source) {
-  const name = record.destinationName || record.destination || record.name || '';
-  const destination = getDestination(name, record.destinationId);
-  const id = record.destinationId || destination?.id || (source === 'visited destination' ? record.id : '');
-  const recordCountry = record.destinationCountry && !/[→>-]/.test(record.destinationCountry)
-    ? record.destinationCountry
-    : '';
-  const country = destination?.country || record.country || recordCountry || countryName(name);
+  const hasToken = (pattern) => metaTokens.some((token) => pattern.test(token));
+
   return {
-    id: String(record.id || `${source}-${id || name}`),
-    source,
-    name: String(name || 'Travel destination'),
-    country,
-    destinationId: id,
-    date: record.date || record.departureDate || '',
-    image: record.image || record.destinationImage || record.cardImage || record.heroImage || '',
-    categories: destinationCategories(name, id, country)
+    mountains: hasToken(/^(mountains?|alps|himalayas?|hill\s*station)$/),
+    cities: hasToken(/^(city|cities|urban|metropolis)$/),
+    beaches: hasToken(/^(beach|beaches|coast|coastal)$/),
+    culture: hasToken(/^(historical|history|heritage|culture|cultural)$/)
   };
 }
 
-// Build a normalized identity key to deduplicate the same destination.
-function destinationKey(record) {
-  return String(record.destinationId || `${record.name}-${record.country}`).toLowerCase().replace(/[^a-z0-9]/g, '');
+function normalizeCountry(value) {
+  const raw = String(value || '').trim();
+  if (!raw || raw.toLowerCase() === 'global destination') return '';
+  const parts = raw.split(',').map((part) => part.trim()).filter(Boolean);
+  const candidate = parts.length > 1 ? parts[parts.length - 1] : raw;
+  return candidate.toLowerCase() === 'global destination' ? '' : candidate;
 }
 
-// Preserve the first record for each non-empty identity key.
+function normalizeVisit(record, source) {
+  const name = record.destinationName || record.destination || record.location || record.name || '';
+  const destination = getDestination(name, record.destinationId || (source === 'visited destination' ? record.id : ''));
+  const id = destination?.id || record.destinationId || (source === 'visited destination' ? record.id : '');
+  const recordCountry = record.destinationCountry && !/→|->/.test(record.destinationCountry)
+    ? normalizeCountry(record.destinationCountry)
+    : '';
+  const country = normalizeCountry(destination?.country) || normalizeCountry(record.country) || recordCountry || normalizeCountry(name.includes(',') ? name : '');
+  return {
+    id: String(record.id || `${source}-${id || name}`),
+    source,
+    name: String(destination?.name || name || 'Travel destination').trim(),
+    country,
+    destinationId: id ? String(id).trim() : '',
+    date: record.date || record.departureDate || '',
+    image: record.image || record.destinationImage || record.cardImage || record.heroImage || '',
+    categories: destinationCategories(name, id, record)
+  };
+}
+
+function destinationKey(record) {
+  if (record.destinationId) {
+    return String(record.destinationId).toLowerCase().replace(/[^a-z0-9]/g, '');
+  }
+  const cleanName = String(record.name || '')
+    .split(',')[0]
+    .replace(/\s*\([^)]*\)/g, '')
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, '');
+  const cleanCountry = String(record.country || '').trim().toLowerCase().replace(/[^a-z0-9]/g, '');
+  return cleanName ? `${cleanName}|${cleanCountry}` : '';
+}
+
 function uniqueBy(items, keyFor) {
   const seen = new Set();
   return items.filter((item) => {
@@ -147,70 +405,79 @@ function uniqueBy(items, keyFor) {
   });
 }
 
-// Identify journal entries that describe a food-related experience.
-function isFoodStory(entry) {
-  const text = `${entry.title || ''} ${entry.description || ''} ${(entry.tags || []).join(' ')}`
-    .toLowerCase();
-  return /\b(food|foodie|local cuisine|cuisine|dish|restaurant|meal|street food|tasting|culinary|ramen|seafood)\b/.test(text);
+function isAdventureBooking(booking, destination) {
+  const cat = String(booking.category || destination?.category || '').toLowerCase();
+  if (cat === 'adventure') return true;
+  const titleText = String(booking.title || '').trim();
+  return Boolean(titleText && ADVENTURE_PATTERN.test(titleText));
 }
 
-// Identify completed experience bookings that describe an adventure.
-function isAdventureBooking(booking) {
-  const text = `${booking.title || ''} ${booking.specialNotes || ''} ${booking.destinationName || ''}`.toLowerCase();
-  return /\b(adventure|hike|hiking|trek|trekking|climb|climbing|scuba|rafting|paraglid|ski|kayak|safari|snorkel|zipline|bungee)\b/.test(text);
+function datesOverlapOrMatch(dateA, startB, endB) {
+  if (!dateA || !startB) return false;
+  if (dateA === startB) return true;
+  if (endB && dateA >= startB && dateA <= endB) return true;
+  return false;
 }
 
-// Identify bookings with food-related titles or notes.
-function isFoodBooking(booking) {
-  return /\b(food|culinary|cuisine|tasting|restaurant|food tour|food crawl)\b/i.test(
-    `${booking.title || ''} ${booking.specialNotes || ''}`
-  );
-}
-
-// Merge user travel sources into the records consumed by each badge definition.
 export function calculateBadgeProgress(wishlist, bookings) {
+  const activeOwner = getJournalOwner();
+
   let entries = [];
   try {
-    entries = safeArray(loadJournalData().userEntries)
-      .filter((entry) => entry && entry.status !== 'draft');
+    entries = safeArray(loadJournalData().userEntries).filter((entry) => {
+      if (!entry || typeof entry !== 'object' || entry.status === 'draft' || entry.isDemo || entry.demoRecord) {
+        return false;
+      }
+      const entryOwner = String(entry.ownerEmail || entry.ownerId || '').trim().toLowerCase();
+      return !entryOwner || entryOwner === activeOwner;
+    });
   } catch (error) {
     console.error('Could not load journal entries for badge progress:', error);
     entries = [];
   }
 
-  // 1. Visited destinations from wishlist
+  // Completed/past-or-today journal entries (excludes future planned entries and invalid dates)
+  const completedEntries = entries.filter((entry) => entry.date && onOrBeforeToday(entry.date));
+
+  // 1. User-marked visited destinations from wishlist (excluding demo seed records)
   const visitedFromWishlist = safeArray(wishlist)
-    .filter((destination) => destination.status === 'visited')
+    .filter((destination) =>
+      destination
+      && !destination.demoRecord
+      && destination.status === 'visited'
+      && belongsToCurrentOwner(destination, activeOwner)
+    )
     .map((destination) => normalizeVisit(destination, 'visited destination'));
 
-  // 2. Confirmed user bookings (all confirmed trips count towards milestones)
-  const confirmedUserBookings = safeArray(bookings).filter((booking) =>
-    booking.status === 'Confirmed'
+  // 2. Completed bookings belonging to the active user (never future, never cancelled)
+  const completedUserBookings = uniqueBy(
+    safeArray(bookings).filter((booking) => isValidNonFutureCompletedBooking(booking, activeOwner)),
+    (booking) => String(booking.id || booking.bookingRef || '').trim() || `${booking.destinationName}-${booking.departureDate}`
   );
 
-  const completedExperiences = confirmedUserBookings.filter((booking) =>
-    String(booking.type || booking.travelStyle || '').toUpperCase() === 'EXPERIENCE'
+  const completedExperiences = completedUserBookings.filter((booking) =>
+    String(booking.type || booking.travelStyle || '').trim().toUpperCase() === 'EXPERIENCE'
   );
 
-  const tripBookings = confirmedUserBookings.filter((booking) =>
-    ['FLIGHT', 'TRAIN', 'BUS', 'CAB', 'HOTEL', 'STAY'].includes(String(booking.type || booking.travelStyle || '').toUpperCase())
+  const tripBookings = completedUserBookings.filter((booking) =>
+    ELIGIBLE_TRIP_TYPES.has(String(booking.type || booking.travelStyle || '').trim().toUpperCase())
   );
 
-  const journalTravelEntries = entries.filter((entry) =>
+  const journalTravelEntries = completedEntries.filter((entry) =>
     ['trip', 'photo'].includes(entry.kind)
   );
   const journalTrips = journalTravelEntries.filter((entry) => entry.kind === 'trip');
 
-  const bookingVisits = confirmedUserBookings
-    .filter((booking) => String(booking.type || booking.travelStyle || '').toUpperCase() !== 'EXPERIENCE')
-    .map((booking) => normalizeVisit(booking, 'confirmed trip'));
+  const bookingVisits = tripBookings.map((booking) => normalizeVisit(booking, 'completed trip'));
 
   const journalVisits = journalTravelEntries.map((entry) => normalizeVisit({
     id: entry.id,
     destination: entry.destination || entry.location,
     destinationId: entry.destinationId,
     date: entry.date,
-    image: entry.image
+    image: entry.image,
+    tags: entry.tags,
+    category: entry.category
   }, 'journal entry'));
 
   const visits = uniqueBy(
@@ -219,76 +486,176 @@ export function calculateBadgeProgress(wishlist, bookings) {
   );
 
   const countries = uniqueBy(
-    visits.map((visit) => ({ ...visit, country: visit.country || countryName(visit.name) })),
-    (visit) => String(visit.country || '').toLowerCase()
-  ).filter((visit) => visit.country);
+    visits.filter((visit) => visit.country),
+    (visit) => visit.country.toLowerCase()
+  );
 
-  const tripRecords = uniqueBy([
-    ...tripBookings.map((booking) => ({
-      key: `${destinationKey(normalizeVisit(booking, 'confirmed trip'))}-${String(booking.departureDate || booking.id).slice(0, 10)}`,
-      id: booking.id,
-      name: booking.destinationName || booking.title || 'Travel booking',
-      date: booking.departureDate,
-      source: 'Confirmed booking'
-    })),
-    ...journalTrips.map((entry) => ({
-      key: `${destinationKey(normalizeVisit(entry, 'journal entry'))}-${String(entry.date || entry.id).slice(0, 10)}`,
-      id: entry.id,
-      name: entry.destination || entry.location || entry.title,
-      date: entry.date,
-      source: 'Journal entry'
-    }))
-  ], (trip) => trip.key);
+  // Deduplicate trips across booking + journal sources (matching tripId or same destination/date window)
+  const tripRecords = [];
+  const countedBookingIds = new Set();
+  const seenTripKeys = new Set();
 
-  const photos = uniqueBy(entries.flatMap((entry) => {
-    const gallery = safeArray(entry.gallery).map((photo) => typeof photo === 'string' ? photo : photo?.image || photo?.url);
-    return [entry.image, ...gallery].filter((image) => typeof image === 'string' && image.trim()).map((image, index) => ({
-      id: `${entry.id}-photo-${index}`,
-      image,
-      name: entry.title || 'Travel photo',
-      date: entry.date,
-      source: 'Journal photo'
-    }));
-  }), (photo) => photo.image);
-
-  const foodVisits = uniqueBy([
-    ...entries.filter((entry) => isFoodStory(entry) && (entry.destination || entry.location))
-      .map((entry) => normalizeVisit(entry, 'food journal entry')),
-    ...confirmedUserBookings.filter(isFoodBooking).map((booking) => normalizeVisit(booking, 'food experience booking'))
-  ], destinationKey);
-
-  const adventures = uniqueBy([
-    ...completedExperiences.filter(isAdventureBooking),
-    ...entries.filter((entry) =>
-      /\b(adventure|hike|hiking|trek|trekking|climb|rafting|paraglid|safari|kayak|dive|diving)\b/i.test(
-        `${entry.title || ''} ${entry.description || ''} ${(entry.tags || []).join(' ')}`
-      )
-    ).map((entry) => ({
-      id: entry.id,
-      title: entry.title || 'Adventure Story',
-      departureDate: entry.date,
-      source: 'Adventure story'
-    }))
-  ], (booking) => String(booking.id || `${booking.title}-${booking.departureDate}`));
-
-  const winterVisits = visits.filter((visit) => {
-    const date = asDate(visit.date);
-    return date && [11, 0, 1].includes(date.getMonth());
+  const sortedTripBookings = [...tripBookings].sort((a, b) => {
+    const cmp = toDateKey(a.departureDate || a.date).localeCompare(toDateKey(b.departureDate || b.date));
+    if (cmp !== 0) return cmp;
+    const typeA = String(a.type || a.travelStyle || '').trim().toUpperCase();
+    const typeB = String(b.type || b.travelStyle || '').trim().toUpperCase();
+    const isStayA = typeA === 'HOTEL' || typeA === 'STAY' ? 0 : 1;
+    const isStayB = typeB === 'HOTEL' || typeB === 'STAY' ? 0 : 1;
+    return isStayA - isStayB;
   });
 
-  const storyRecords = entries.map((entry) => ({
-    id: entry.id,
-    name: entry.title || 'Journal story',
-    date: entry.date,
-    source: 'Travel journal'
-  }));
+  sortedTripBookings.forEach((booking) => {
+    const visit = normalizeVisit(booking, 'completed trip');
+    const destKey = destinationKey(visit);
+    const startKey = toDateKey(booking.departureDate || booking.date);
+    const type = String(booking.type || booking.travelStyle || '').trim().toUpperCase();
+    const endKey = (type === 'HOTEL' || type === 'STAY')
+      ? (toDateKey(booking.returnDate) || startKey)
+      : startKey;
+    const bookingId = String(booking.id || booking.bookingRef || '').trim();
+    const dedupeKey = destKey && startKey ? `${destKey}|${startKey}` : `id:${bookingId}`;
 
+    if (bookingId) countedBookingIds.add(bookingId);
+    const existingMatch = destKey && startKey
+      ? tripRecords.find((existing) =>
+        existing.destKey === destKey && (
+          datesOverlapOrMatch(startKey, existing.startKey, existing.endKey)
+          || (endKey && endKey > startKey && datesOverlapOrMatch(existing.startKey, startKey, endKey))
+        )
+      )
+      : null;
+
+    if (existingMatch) {
+      if (startKey && (!existingMatch.startKey || startKey < existingMatch.startKey)) {
+        existingMatch.startKey = startKey;
+      }
+      if (endKey && (!existingMatch.endKey || endKey > existingMatch.endKey)) {
+        existingMatch.endKey = endKey;
+      }
+      return;
+    }
+
+    if (seenTripKeys.has(dedupeKey)) return;
+    seenTripKeys.add(dedupeKey);
+
+    tripRecords.push({
+      id: bookingId || dedupeKey,
+      destKey,
+      startKey,
+      endKey,
+      name: booking.destinationName || booking.title || visit.name || 'Completed trip',
+      date: booking.departureDate || booking.date,
+      source: 'Completed booking'
+    });
+  });
+
+  journalTrips.forEach((entry) => {
+    const linkedTripId = String(entry.tripId || '').trim();
+    if (linkedTripId && countedBookingIds.has(linkedTripId)) return;
+
+    const visit = normalizeVisit({
+      id: entry.id,
+      destination: entry.destination || entry.location,
+      destinationId: entry.destinationId,
+      date: entry.date
+    }, 'journal entry');
+    const destKey = destinationKey(visit);
+    const entryDateKey = toDateKey(entry.date);
+
+    const matchesExistingTrip = tripRecords.some((existing) =>
+      existing.destKey && destKey && existing.destKey === destKey && datesOverlapOrMatch(entryDateKey, existing.startKey, existing.endKey)
+    );
+    if (matchesExistingTrip) return;
+
+    const dedupeKey = destKey && entryDateKey ? `${destKey}|${entryDateKey}` : `journal:${entry.id}`;
+    if (seenTripKeys.has(dedupeKey)) return;
+    seenTripKeys.add(dedupeKey);
+
+    tripRecords.push({
+      id: String(entry.id || dedupeKey),
+      destKey,
+      startKey: entryDateKey,
+      endKey: entryDateKey,
+      name: entry.destination || entry.location || entry.title || 'Journal trip',
+      date: entry.date,
+      source: 'Journal entry'
+    });
+  });
+
+  // Unique travel photos saved in published journal entries
+  const photos = uniqueBy(entries.flatMap((entry) => {
+    const gallery = safeArray(entry.gallery).map((photo) => (
+      typeof photo === 'string' ? photo : photo?.image || photo?.url
+    ));
+    return [entry.image, ...gallery]
+      .filter((image) => typeof image === 'string' && image.trim())
+      .map((image, index) => ({
+        id: `${entry.id}-photo-${index}`,
+        image: image.trim(),
+        name: entry.title || 'Travel photo',
+        date: entry.date,
+        source: 'Journal photo'
+      }));
+  }), (photo) => photo.image);
+
+  // Qualifying adventure activities from completed experiences & completed journal entries
+  const adventureRecords = [];
+  const countedAdventureBookingIds = new Set();
+
+  completedExperiences.forEach((booking) => {
+    const destination = getDestination(booking.destinationName, booking.destinationId);
+    if (!isAdventureBooking(booking, destination)) return;
+    const bookingId = String(booking.id || booking.bookingRef || '').trim();
+    if (bookingId) countedAdventureBookingIds.add(bookingId);
+    adventureRecords.push({
+      id: bookingId || `${booking.title}-${booking.departureDate}`,
+      name: booking.title || booking.destinationName || 'Adventure experience',
+      date: booking.departureDate || booking.date,
+      source: 'Completed experience'
+    });
+  });
+
+  completedEntries.forEach((entry) => {
+    const linkedTripId = String(entry.tripId || '').trim();
+    if (linkedTripId && countedAdventureBookingIds.has(linkedTripId)) return;
+
+    const explicitActivities = safeArray(entry.activities)
+      .map((act) => (typeof act === 'string'
+        ? { name: act, category: '' }
+        : { name: act?.name || act?.title || '', category: act?.category || '' }))
+      .filter((act) =>
+        act.name && (
+          String(act.category).toLowerCase() === 'adventure'
+          || ADVENTURE_PATTERN.test(act.name)
+        )
+      );
+
+    explicitActivities.forEach((act, idx) => {
+      adventureRecords.push({
+        id: `${entry.id}-act-${idx}`,
+        name: act.name,
+        date: entry.date,
+        source: 'Journal activity'
+      });
+    });
+  });
+
+  const adventures = uniqueBy(
+    adventureRecords,
+    (item) => String(item.id || `${item.name}-${item.date}`).toLowerCase()
+  );
+
+  // Unique user-saved destinations in wishlist (reversible metric)
   const wishlistKeys = new Set();
   const wishlistRecords = safeArray(wishlist).filter((item) => {
-    if (item.demoRecord) return false;
-    const idKey = String(item.id || '').trim().toLowerCase();
-    const placeKey = `${String(item.name || '').trim().toLowerCase()}|${String(item.country || '').trim().toLowerCase()}`;
-    const keys = [idKey && `id:${idKey}`, item.name && `place:${placeKey}`].filter(Boolean);
+    if (!item || item.demoRecord) return false;
+    if (!belongsToCurrentOwner(item, activeOwner)) return false;
+    const resolved = getDestination(item.name, item.id);
+    const idKey = String(resolved?.id || item.id || '').trim().toLowerCase();
+    const country = normalizeCountry(resolved?.country || item.country).toLowerCase();
+    const cleanName = String(resolved?.name || item.name || '').trim().toLowerCase();
+    const keys = [idKey && `id:${idKey}`, cleanName && `place:${cleanName}|${country}`].filter(Boolean);
     if (!keys.length) return false;
     const isDuplicate = keys.some((key) => wishlistKeys.has(key));
     keys.forEach((key) => wishlistKeys.add(key));
@@ -314,9 +681,6 @@ export function calculateBadgeProgress(wishlist, bookings) {
     countries,
     photos,
     adventures,
-    food: foodVisits,
-    winter: winterVisits,
-    stories: storyRecords,
     wishlist: wishlistRecords
   };
 
@@ -329,44 +693,63 @@ export function calculateBadgeProgress(wishlist, bookings) {
       unlocked: progress >= badge.target,
       reversible: REVERSIBLE_BADGE_IDS.has(badge.id),
       records,
-      percentage: Math.round((progress / badge.target) * 100)
+      percentage: Math.min(100, Math.round((progress / badge.target) * 100))
     };
   });
 }
 
-// Scope stored achievements to the current account owner.
 function achievementKey() {
   return `${BADGE_STATE_PREFIX}${encodeURIComponent(getJournalOwner())}`;
 }
 
-// Apply the requested progress reset exactly once per account.
 function resetBadgeAchievementsOnce() {
+  const storage = getStorage();
+  if (!storage) return;
   const ownerKey = encodeURIComponent(getJournalOwner());
   const resetKey = `${BADGE_RESET_PREFIX}${ownerKey}`;
-  if (localStorage.getItem(resetKey) === BADGE_RESET_VERSION) return;
+  if (storage.getItem(resetKey) === BADGE_RESET_VERSION) return;
 
-  localStorage.removeItem(achievementKey());
-  localStorage.setItem(resetKey, BADGE_RESET_VERSION);
+  storage.removeItem(achievementKey());
+  storage.setItem(resetKey, BADGE_RESET_VERSION);
 }
 
-// Load the account's persisted unlock timestamps after the one-time reset.
+function sanitizeAchievements(rawAchievements) {
+  const sanitized = {};
+  Object.entries(rawAchievements).forEach(([badgeId, record]) => {
+    if (RETAINED_BADGE_IDS.has(badgeId) && record && typeof record === 'object') {
+      sanitized[badgeId] = record;
+    }
+  });
+  return sanitized;
+}
+
 export function loadBadgeAchievements() {
+  const storage = getStorage();
+  if (!storage) return {};
+
   resetBadgeAchievementsOnce();
   const key = achievementKey();
-  const stored = localStorage.getItem(key);
+  const stored = storage.getItem(key);
   if (!stored) return {};
+
   const achievements = JSON.parse(stored);
   if (!achievements || Array.isArray(achievements) || typeof achievements !== 'object') {
     throw new Error('Saved badge achievements have an unexpected format.');
   }
-  return achievements;
+
+  const sanitized = sanitizeAchievements(achievements);
+  if (Object.keys(sanitized).length !== Object.keys(achievements).length) {
+    storage.setItem(key, JSON.stringify(sanitized));
+  }
+  return sanitized;
 }
 
-// Persist new unlock timestamps and remove stale reversible achievements.
 export function recordBadgeUnlocks(badges) {
+  const storage = getStorage();
   const achievements = loadBadgeAchievements();
   const newlyUnlocked = [];
   let changed = false;
+
   badges.forEach((badge) => {
     if (badge.unlocked && !achievements[badge.id]) {
       achievements[badge.id] = { unlockedAt: new Date().toISOString() };
@@ -377,6 +760,23 @@ export function recordBadgeUnlocks(badges) {
       changed = true;
     }
   });
-  if (changed) localStorage.setItem(achievementKey(), JSON.stringify(achievements));
+
+  if (changed && storage) {
+    storage.setItem(achievementKey(), JSON.stringify(achievements));
+  }
   return { achievements, newlyUnlocked };
+}
+
+export function mergeBadgesWithAchievements(computedBadges, achievements = {}) {
+  return safeArray(computedBadges).map((badge) => {
+    const achievedRecord = achievements?.[badge.id];
+    const unlocked = badge.reversible
+      ? Boolean(badge.unlocked)
+      : Boolean(badge.unlocked || achievedRecord);
+    return {
+      ...badge,
+      unlocked,
+      unlockedAt: achievedRecord?.unlockedAt || null
+    };
+  });
 }

@@ -1,6 +1,11 @@
 import { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import { getTodayDate, getFutureDate } from '../utils/dateUtils';
-import { calculateBadgeProgress, recordBadgeUnlocks } from '../services/badgeService';
+import {
+  calculateBadgeProgress,
+  loadBadgeAchievements,
+  mergeBadgesWithAchievements,
+  recordBadgeUnlocks
+} from '../services/badgeService';
 import { getJournalOwner, loadJournalData } from '../services/journalService';
 
 const TravelContext = createContext(null);
@@ -506,13 +511,16 @@ export const TravelProvider = ({ children }) => {
   // Recompute achievements from travel activity and refresh the journal count on cross-page updates.
   const [badgeState, setBadgeState] = useState(() => {
     try {
-      return calculateBadgeProgress(wishlist, bookings);
+      const computed = calculateBadgeProgress(wishlist, bookings);
+      const achievements = loadBadgeAchievements();
+      return mergeBadgesWithAchievements(computed, achievements);
     } catch {
       return [];
     }
   });
   const [badgeUnlockQueue, setBadgeUnlockQueue] = useState([]);
   const previousBadgeUnlocks = useRef(null);
+  const previousBadgeOwner = useRef(getActiveUserEmail());
 
   const [journalCount, setJournalCount] = useState(() => {
     try {
@@ -526,21 +534,29 @@ export const TravelProvider = ({ children }) => {
   // Recompute badge state and queue only genuine locked-to-unlocked transitions.
   const checkBadgeUnlocks = useCallback((customWishlist, customBookings) => {
     try {
+      const currentOwner = getActiveUserEmail();
+      if (previousBadgeOwner.current !== currentOwner) {
+        previousBadgeOwner.current = currentOwner;
+        previousBadgeUnlocks.current = null;
+        setBadgeUnlockQueue([]);
+      }
+
       const activeWishlist = customWishlist || wishlist;
       const activeBookings = customBookings || bookings;
       const computed = calculateBadgeProgress(activeWishlist, activeBookings);
-      setBadgeState(computed);
       const { achievements } = recordBadgeUnlocks(computed);
+      const merged = mergeBadgesWithAchievements(computed, achievements);
+      setBadgeState(merged);
 
-      const currentUnlocks = new Map(computed.map((badge) => [
+      const currentUnlocks = new Map(merged.map((badge) => [
         badge.id,
-        badge.unlocked || (!badge.reversible && !!achievements[badge.id])
+        badge.unlocked
       ]));
       let newlyUnlocked = [];
       if (previousBadgeUnlocks.current === null) {
         previousBadgeUnlocks.current = currentUnlocks;
       } else {
-        newlyUnlocked = computed
+        newlyUnlocked = merged
           .filter((badge) => currentUnlocks.get(badge.id) && previousBadgeUnlocks.current.get(badge.id) === false)
           .map((badge) => badge.id);
         previousBadgeUnlocks.current = currentUnlocks;
@@ -554,7 +570,7 @@ export const TravelProvider = ({ children }) => {
 
       if (newlyUnlocked.length > 0) {
         newlyUnlocked.forEach((id) => {
-          const badge = computed.find((b) => b.id === id);
+          const badge = merged.find((b) => b.id === id);
           if (badge) {
             showToast(`🎉 Achievement Unlocked: ${badge.name}!`, 'success');
           }
@@ -566,20 +582,26 @@ export const TravelProvider = ({ children }) => {
         setJournalCount((jData.userEntries || []).length);
       } catch {}
 
-      return computed;
+      return merged;
     } catch (err) {
       console.error('Error recalculating badges:', err);
     }
-  }, [wishlist, bookings]);
+  }, [wishlist, bookings, showToast]);
 
   const dismissBadgeUnlock = useCallback((badgeId) => {
     setBadgeUnlockQueue((queue) => queue.filter((id) => id !== badgeId));
   }, []);
 
-  // Recalculate on wishlist or bookings update
+  // Reset transition tracking on account switch and recompute account-scoped badges.
+  const previousOwnerRef = useRef(activeUserEmail);
   useEffect(() => {
+    if (previousOwnerRef.current !== activeUserEmail) {
+      previousOwnerRef.current = activeUserEmail;
+      previousBadgeUnlocks.current = null;
+      setBadgeUnlockQueue([]);
+    }
     checkBadgeUnlocks(wishlist, bookings);
-  }, [wishlist, bookings, checkBadgeUnlocks]);
+  }, [wishlist, bookings, activeUserEmail, checkBadgeUnlocks]);
 
   // Listen to cross-feature storage or custom update events (e.g. from Journal)
   useEffect(() => {

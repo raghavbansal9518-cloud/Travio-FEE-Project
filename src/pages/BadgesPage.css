@@ -39,8 +39,9 @@
   overflow: visible;
 }
 
-.badges-page .badge-art--locked {
-  filter: grayscale(0.92) brightness(0.76) saturate(0.42);
+.badge-art--locked {
+  opacity: 0.72;
+  filter: grayscale(0.85) brightness(0.82) saturate(0.38);
 }
 
 .badges-hero {
