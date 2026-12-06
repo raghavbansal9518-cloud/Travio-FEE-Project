@@ -244,7 +244,7 @@ const Dashboard = () => {
         {/* Welcome Greeting */}
         <section className="dashboard-welcome">
           <h1>
-            {t('dashboard.welcomeBack', 'Welcome back,')}{' '}
+            {t('dashboard.welcomeGreeting', 'Welcome,')}{' '}
             <span className="welcome-name">{firstName}!</span>{' '}
             <span className="welcome-wave" aria-hidden="true">👋</span>
           </h1>
