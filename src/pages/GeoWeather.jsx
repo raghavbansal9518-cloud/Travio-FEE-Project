@@ -1,12 +1,13 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
 import { useLocation } from 'react-router-dom';
-import axios from 'axios';
 import { MapContainer, TileLayer, Marker, Popup, useMap, useMapEvents } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
-import './GeoWeather.css';
-import LanguageSelector from '../components/LanguageSelector';
+import '../styles/GeoWeather.css';
+import Header from '../components/common/Header';
+import LanguageSelector from '../components/common/LanguageSelector';
 import { useLanguage } from '../context/LanguageContext';
+import { useTravel } from '../context/TravelContext';
 
 // Fix for default Leaflet marker icon in React
 delete L.Icon.Default.prototype._getIconUrl;
@@ -124,6 +125,7 @@ function MapModalController({ center, zoom, onLocationSelect, trailStops = [] })
 
 const GeoWeather = () => {
   const { t, language } = useLanguage();
+  const { showToast } = useTravel();
   const routerLocation = useLocation();
 
   const initialIncoming = routerLocation.state && routerLocation.state.from === 'food-guide' ? routerLocation.state : null;
@@ -227,41 +229,47 @@ const GeoWeather = () => {
     }
   }, [recentSearches]);
 
-  // Update recent searches entry for current location with fresh weather data
+  const getWeatherDesc = useCallback((code) => {
+    const item = WEATHER_CONDITIONS_MAP[code];
+    if (item) return item[language] || item.en;
+    return WEATHER_CONDITIONS_MAP[0]?.[language] || t('weather.clearSky', 'Clear sky');
+  }, [language, t]);
+
+  // Update recent searches entry for current location only when temp or condition actually changed
   useEffect(() => {
-    if (weatherData && weatherData.current && typeof weatherData.current.temperature_2m === 'number') {
+    if (weatherData?.current && typeof weatherData.current.temperature_2m === 'number') {
       const curTemp = Math.round(weatherData.current.temperature_2m);
       const curDesc = getWeatherDesc(weatherData.current.weather_code);
-      setRecentSearches(prev =>
-        prev.map(item =>
-          item.name === location.name
-            ? { ...item, temp: curTemp, desc: curDesc }
-            : item
-        )
-      );
+      setRecentSearches((prev) => {
+        let changed = false;
+        const next = prev.map((item) => {
+          if (item.name === location.name && (item.temp !== curTemp || item.desc !== curDesc)) {
+            changed = true;
+            return { ...item, temp: curTemp, desc: curDesc };
+          }
+          return item;
+        });
+        return changed ? next : prev;
+      });
     }
-  }, [weatherData, location.name]);
+  }, [weatherData, location.name, getWeatherDesc]);
 
   const fetchWeather = async (lat, lon) => {
     setLoading(true);
     setFetchError(null);
     try {
-      const res = await axios.get(
+      const res = await fetch(
         `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code,wind_speed_10m,relative_humidity_2m,surface_pressure,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto`
       );
-      setWeatherData(res.data);
+      if (!res.ok) throw new Error(`Weather API error (${res.status})`);
+      const data = await res.json();
+      setWeatherData(data);
     } catch (error) {
-      console.error("Error fetching weather:", error);
-      setFetchError("Unable to fetch weather data. Please check your internet connection.");
+      console.error('Error fetching weather:', error);
+      setFetchError('Unable to fetch weather data. Please check your internet connection.');
     } finally {
       setLoading(false);
     }
-  };
-
-  const getWeatherDesc = (code) => {
-    const item = WEATHER_CONDITIONS_MAP[code];
-    if (item) return item[language] || item.en;
-    return WEATHER_CONDITIONS_MAP[0]?.[language] || t('weather.clearSky', 'Clear sky');
   };
 
   const translateCondition = (desc) => {
@@ -281,22 +289,22 @@ const GeoWeather = () => {
   
   const getBackgroundImage = (code, isDay = 1) => {
     // Clear / Sunny
-    if (code === 0 || code === 1) return isDay ? '/bg_sunny.jpg' : '/bg_clear.jpg';
+    if (code === 0 || code === 1) return isDay ? '/images/weather/bg_sunny.webp' : '/images/weather/bg_clear.webp';
     // Partly Cloudy
-    if (code === 2) return '/bg_default.jpg';
+    if (code === 2) return '/images/weather/bg_default.webp';
     // Overcast
-    if (code === 3) return '/bg_overcast.jpg';
+    if (code === 3) return '/images/weather/bg_overcast.webp';
     // Fog
-    if (code === 45 || code === 48) return '/bg_fog.jpg';
+    if (code === 45 || code === 48) return '/images/weather/bg_fog.webp';
     // Rain / Drizzle / Showers
-    if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return '/bg_rain.jpg';
+    if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return '/images/weather/bg_rain.webp';
     // Snow
-    if ((code >= 71 && code <= 77) || (code >= 85 && code <= 86)) return '/bg_snow.jpg';
+    if ((code >= 71 && code <= 77) || (code >= 85 && code <= 86)) return '/images/weather/bg_snow.webp';
     // Thunderstorm
-    if (code >= 95) return '/bg_thunderstorm.jpg';
+    if (code >= 95) return '/images/weather/bg_thunderstorm.webp';
     
     // Default
-    return '/bg_default.jpg';
+    return '/images/weather/bg_default.webp';
   };
 
   const handleSearch = async (e) => {
@@ -304,40 +312,41 @@ const GeoWeather = () => {
     const query = searchQuery.trim();
     if (!query) return;
     try {
-      const res = await axios.get(
+      const res = await fetch(
         `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(query)}&count=1&language=en&format=json`
       );
-      if (res.data.results && res.data.results.length > 0) {
-        const result = res.data.results[0];
-        const newLocation = { 
-          name: `${result.name}${result.admin1 ? ', ' + result.admin1 : ''}, ${result.country}`, 
-          lat: result.latitude, 
-          lon: result.longitude 
+      if (!res.ok) throw new Error(`Geocoding error (${res.status})`);
+      const data = await res.json();
+      if (data.results && data.results.length > 0) {
+        const result = data.results[0];
+        const newLocation = {
+          name: `${result.name}${result.admin1 ? ', ' + result.admin1 : ''}, ${result.country}`,
+          lat: result.latitude,
+          lon: result.longitude
         };
         setLocation(newLocation);
-        
-        // Add to recent searches dynamically
-        setRecentSearches(prev => {
-          const newItem = { 
-            name: newLocation.name, 
-            lat: newLocation.lat, 
-            lon: newLocation.lon, 
-            temp: weatherData?.current?.temperature_2m != null ? Math.round(weatherData.current.temperature_2m) : 0, 
-            desc: weatherData?.current?.weather_code != null ? getWeatherDesc(weatherData.current.weather_code) : 'Clear', 
-            icon: 'location_on' 
+
+        setRecentSearches((prev) => {
+          const newItem = {
+            name: newLocation.name,
+            lat: newLocation.lat,
+            lon: newLocation.lon,
+            temp: weatherData?.current?.temperature_2m !== null && weatherData?.current?.temperature_2m !== undefined ? Math.round(weatherData.current.temperature_2m) : 0,
+            desc: weatherData?.current?.weather_code !== null && weatherData?.current?.weather_code !== undefined ? getWeatherDesc(weatherData.current.weather_code) : 'Clear',
+            icon: 'location_on'
           };
-          const filtered = prev.filter(item => item.name !== newLocation.name);
+          const filtered = prev.filter((item) => item.name !== newLocation.name);
           return [newItem, ...filtered].slice(0, 10);
         });
 
         setIsSearchOpen(false);
         setSearchQuery('');
       } else {
-        alert("Location not found. Please try a different city name.");
+        showToast('Location not found. Please try a different city name.', 'info');
       }
     } catch (err) {
-      console.error("Geocoding error", err);
-      alert("Error searching location. Please check your internet connection.");
+      console.error('Geocoding error', err);
+      showToast('Error searching location. Please check your internet connection.', 'error');
     }
   };
 
@@ -345,14 +354,17 @@ const GeoWeather = () => {
     const rLat = parseFloat(lat.toFixed(4));
     const rLon = parseFloat(lon.toFixed(4));
     let displayName = `Area (${rLat}, ${rLon})`;
-    
+
     try {
-      const res = await axios.get(`https://nominatim.openstreetmap.org/reverse?lat=${rLat}&lon=${rLon}&format=json`);
-      if (res.data && res.data.address) {
-        const addr = res.data.address;
-        const city = addr.city || addr.town || addr.village || addr.county || 'Custom Area';
-        const country = addr.country || '';
-        displayName = `${city}${country ? ', ' + country : ''}`;
+      const res = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${rLat}&lon=${rLon}&format=json`);
+      if (res.ok) {
+        const data = await res.json();
+        if (data && data.address) {
+          const addr = data.address;
+          const city = addr.city || addr.town || addr.village || addr.county || 'Custom Area';
+          const country = addr.country || '';
+          displayName = `${city}${country ? ', ' + country : ''}`;
+        }
       }
     } catch {
       // Use coordinate string if reverse lookup is rate limited or unavailable
@@ -360,17 +372,17 @@ const GeoWeather = () => {
 
     const newLoc = { name: displayName, lat: rLat, lon: rLon };
     setLocation(newLoc);
-    
-    setRecentSearches(prev => {
+
+    setRecentSearches((prev) => {
       const newItem = {
         name: displayName,
         lat: rLat,
         lon: rLon,
-        temp: weatherData?.current?.temperature_2m != null ? Math.round(weatherData.current.temperature_2m) : 0,
+        temp: weatherData?.current?.temperature_2m !== null && weatherData?.current?.temperature_2m !== undefined ? Math.round(weatherData.current.temperature_2m) : 0,
         desc: 'Selected Pin',
         icon: 'pin_drop'
       };
-      const filtered = prev.filter(item => item.name !== displayName);
+      const filtered = prev.filter((item) => item.name !== displayName);
       return [newItem, ...filtered].slice(0, 10);
     });
   };
@@ -382,31 +394,37 @@ const GeoWeather = () => {
 
   if (loading && !weatherData) {
     return (
-      <div className="geoweather-loading">
-        <span className="material-symbols-rounded" style={{ fontSize: '3rem', animation: 'spin 1.5s linear infinite' }}>
-          progress_activity
-        </span>
-        <span>{t('weather.loadingLive', 'Loading live weather...')}</span>
-      </div>
+      <>
+        <Header />
+        <div className="geoweather-loading">
+          <span className="material-symbols-rounded" style={{ fontSize: '3rem', animation: 'spin 1.5s linear infinite' }}>
+            progress_activity
+          </span>
+          <span>{t('weather.loadingLive', 'Loading live weather...')}</span>
+        </div>
+      </>
     );
   }
 
   if (fetchError && !weatherData) {
     return (
-      <div className="geoweather-error">
-        <span className="material-symbols-rounded" style={{ fontSize: '3rem', color: '#f87171' }}>cloud_off</span>
-        <p>{fetchError}</p>
-        <button className="retry-btn" onClick={() => fetchWeather(location.lat, location.lon)}>
-          {t('weather.tryAgain', 'Try Again')}
-        </button>
-      </div>
+      <>
+        <Header />
+        <div className="geoweather-error">
+          <span className="material-symbols-rounded" style={{ fontSize: '3rem', color: '#f87171' }}>cloud_off</span>
+          <p>{fetchError}</p>
+          <button type="button" className="retry-btn" onClick={() => fetchWeather(location.lat, location.lon)}>
+            {t('weather.tryAgain', 'Try Again')}
+          </button>
+        </div>
+      </>
     );
   }
 
-  const currentTemp = weatherData?.current?.temperature_2m != null ? Math.round(weatherData.current.temperature_2m) : 0;
-  const maxTemp = weatherData?.daily?.temperature_2m_max?.[0] != null ? Math.round(weatherData.daily.temperature_2m_max[0]) : currentTemp;
-  const minTemp = weatherData?.daily?.temperature_2m_min?.[0] != null ? Math.round(weatherData.daily.temperature_2m_min[0]) : currentTemp;
-  const currentCode = weatherData?.current?.weather_code != null ? weatherData.current.weather_code : 0;
+  const currentTemp = weatherData?.current?.temperature_2m !== null && weatherData?.current?.temperature_2m !== undefined ? Math.round(weatherData.current.temperature_2m) : 0;
+  const maxTemp = weatherData?.daily?.temperature_2m_max?.[0] !== null && weatherData?.daily?.temperature_2m_max?.[0] !== undefined ? Math.round(weatherData.daily.temperature_2m_max[0]) : currentTemp;
+  const minTemp = weatherData?.daily?.temperature_2m_min?.[0] !== null && weatherData?.daily?.temperature_2m_min?.[0] !== undefined ? Math.round(weatherData.daily.temperature_2m_min[0]) : currentTemp;
+  const currentCode = weatherData?.current?.weather_code !== null && weatherData?.current?.weather_code !== undefined ? weatherData.current.weather_code : 0;
   const currentDesc = getWeatherDesc(currentCode);
   const isThunderstorm = currentCode >= 95;
   const isRain = (currentCode >= 51 && currentCode <= 67) || (currentCode >= 80 && currentCode <= 82);

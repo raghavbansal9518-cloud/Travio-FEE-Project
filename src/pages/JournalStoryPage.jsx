@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import Header from '../components/Header';
+import Header from '../components/common/Header';
+import { JournalEntryForm } from './JournalPage';
 import { DEMO_JOURNAL_ENTRIES } from '../data/journalEntries';
 import { getJournalStory } from '../data/journalStoryContent';
 import { findLocalDestination } from '../services/destinationService';
@@ -15,11 +16,12 @@ import {
   saveUserEntries,
   toggleJournalCommentLike
 } from '../services/journalService';
+import { getCurrentUser } from '../services/userProfileService';
 import { useTravel } from '../context/TravelContext';
 import { useLanguage } from '../context/LanguageContext';
-import './JournalStoryPage.css';
+import '../styles/JournalStoryPage.css';
 
-const FALLBACK_IMAGE = '/images/hero-bg.jpg';
+const FALLBACK_IMAGE = '/images/hero-bg.webp';
 
 function formatStoryDate(value, options = { day: 'numeric', month: 'long', year: 'numeric' }) {
   if (!value) return 'Date not provided';
@@ -90,7 +92,7 @@ function WriterProfileDialog({ writer, onClose }) {
         <button className="story-icon-button story-dialog__close" type="button" aria-label="Close writer profile" onClick={onClose}>
           <span className="material-symbols-rounded">close</span>
         </button>
-        <img src={writer.avatar || '/images/ai-bot.png'} alt="" />
+        <img src={writer.avatar || '/images/avatars/avatar-maya-terracotta.svg'} alt="" />
         <span className="story-eyebrow">TRAVIO WRITER</span>
         <h2 id="writer-dialog-title">{writer.name}</h2>
         <p>{writer.bio || 'A traveler sharing stories from the road.'}</p>
@@ -177,7 +179,7 @@ function MessageDraftDialog({ entry, writer, onClose }) {
 function CommentBranch({ comment, replies, owner, onLike, onReply }) {
   return (
     <article className="story-comment">
-      <img src={comment.avatar || '/images/ai-bot.png'} alt="" />
+      <img src={comment.avatar || '/images/avatars/avatar-maya-terracotta.svg'} alt="" />
       <div className="story-comment__body">
         <div className="story-comment__heading"><strong>{comment.authorName}</strong><time>{formatStoryDate(comment.createdAt, { day: 'numeric', month: 'short' })}</time></div>
         <p>{comment.content}</p>
@@ -189,7 +191,7 @@ function CommentBranch({ comment, replies, owner, onLike, onReply }) {
         </div>
         {replies.length > 0 && <div className="story-comment__replies">{replies.map((reply) => (
           <div className="story-comment story-comment--reply" key={reply.id}>
-            <img src={reply.avatar || '/images/ai-bot.png'} alt="" />
+            <img src={reply.avatar || '/images/avatars/avatar-maya-terracotta.svg'} alt="" />
             <div className="story-comment__body">
               <div className="story-comment__heading"><strong>{reply.authorName}</strong><time>{formatStoryDate(reply.createdAt, { day: 'numeric', month: 'short' })}</time></div>
               <p>{reply.content}</p>
@@ -251,12 +253,16 @@ export default function JournalStoryPage() {
   const owner = getJournalOwner();
   const isOwner = !!entry && !entry.isDemo && entry.ownerId === owner;
   const writerIsSelf = !!entry && !entry.isDemo && entry.ownerId === owner;
-  const profile = useMemo(() => {
-    try {
-      return JSON.parse(localStorage.getItem('travio_user_profile') || '{}');
-    } catch {
-      return {};
-    }
+  const [profile, setProfile] = useState(() => getCurrentUser() || {});
+
+  useEffect(() => {
+    const syncProfile = () => setProfile(getCurrentUser() || {});
+    window.addEventListener('travio_profile_updated', syncProfile);
+    window.addEventListener('storage', syncProfile);
+    return () => {
+      window.removeEventListener('travio_profile_updated', syncProfile);
+      window.removeEventListener('storage', syncProfile);
+    };
   }, []);
 
   const toggleFavorite = () => {
@@ -399,11 +405,11 @@ export default function JournalStoryPage() {
   };
 
   if (loaded.error) {
-    return <><Header /><main className="journal-story-page"><section className="story-state"><span className="material-symbols-rounded">error</span><h1>Story unavailable</h1><p>{loaded.error}</p><Link className="story-button story-button--primary" to="/journal">Back to Journal</Link></section></main></>;
+    return <><Header /><div className="journal-story-page"><section className="story-state"><span className="material-symbols-rounded">error</span><h1>Story unavailable</h1><p>{loaded.error}</p><Link className="story-button story-button--primary" to="/journal">Back to Journal</Link></section></div></>;
   }
 
   if (!entry || (entry.status === 'draft' && !isOwner) || (entry.visibility === 'private' && !isOwner)) {
-    return <><Header /><main className="journal-story-page"><section className="story-state"><span className="material-symbols-rounded">auto_stories</span><h1>Story not found</h1><p>This story may have been removed, saved as a private draft, or is not available to this profile on this device.</p><Link className="story-button story-button--primary" to="/journal">Back to Journal</Link></section></main></>;
+    return <><Header /><div className="journal-story-page"><section className="story-state"><span className="material-symbols-rounded">auto_stories</span><h1>Story not found</h1><p>This story may have been removed, saved as a private draft, or is not available to this profile on this device.</p><Link className="story-button story-button--primary" to="/journal">Back to Journal</Link></section></div></>;
   }
 
   const destinationInfo = story.destination || findLocalDestination(entry.destinationId || entry.destination);
@@ -418,7 +424,7 @@ export default function JournalStoryPage() {
   return (
     <>
       <Header />
-      <main className="journal-story-page">
+      <div className="journal-story-page">
         <div className="story-topbar">
           <Link className="story-back-link" to="/journal"><span className="material-symbols-rounded">arrow_back</span>{t('phrases.Back to Journal', 'Back to Journal')}</Link>
           <span className="story-reading-type">{entry.status === 'draft' ? t('Private draft', 'Private draft') : entry.isDemo ? t('Sample story', 'Sample story') : t('Travel story', 'Travel story')}</span>
@@ -432,7 +438,7 @@ export default function JournalStoryPage() {
             <h1>{entry.title}</h1>
             <p className="story-hero__destination"><span className="material-symbols-rounded">location_on</span>{entry.destination}</p>
             <div className="story-author-line">
-              <img src={writer.avatar || '/images/ai-bot.png'} alt="" />
+              <img src={writer.avatar || '/images/avatars/avatar-maya-terracotta.svg'} alt="" />
               <span><strong>{writer.name}</strong><small>Story by · {formatStoryDate(entry.date)}</small></span>
             </div>
             <div className="story-hero__actions">
@@ -519,7 +525,7 @@ export default function JournalStoryPage() {
               <div className="story-local-warning story-local-warning--compact" role="note"><span className="material-symbols-rounded">info</span><p>Comments are stored only in this browser. They are not shared with the writer or other Travio users until a community backend is connected.</p></div>
               {commentState.error && <p className="story-error" role="alert">{commentState.error}</p>}
               <form className="story-comment-form" onSubmit={submitComment}>
-                <img src={profile.avatar || '/images/ai-bot.png'} alt="" />
+                <img src={profile.avatar || '/images/avatars/avatar-maya-terracotta.svg'} alt="" />
                 <div><label className="story-comment-label" htmlFor="story-comment">{replyTo ? 'Write a reply' : 'Add a comment'}</label><textarea id="story-comment" value={commentText} maxLength={1000} onChange={(event) => setCommentText(event.target.value)} placeholder="What did this story make you think of?" rows={3} /></div>
                 <div className="story-comment-form__actions">
                   {replyTo && <button className="story-text-button" type="button" onClick={() => setReplyTo(null)}>Cancel reply</button>}
@@ -538,7 +544,7 @@ export default function JournalStoryPage() {
           <aside className="story-sidebar">
             <section className="story-side-card story-writer-card">
               <span className="story-eyebrow">{t('ABOUT THE WRITER', 'ABOUT THE WRITER')}</span>
-              <div className="story-writer-card__profile"><img src={writer.avatar || '/images/ai-bot.png'} alt="" /><div><h2>{writer.name}</h2><span>{writer.bio}</span></div></div>
+              <div className="story-writer-card__profile"><img src={writer.avatar || '/images/avatars/avatar-maya-terracotta.svg'} alt="" /><div><h2>{writer.name}</h2><span>{writer.bio}</span></div></div>
               <div className="story-writer-card__stats"><span><strong>{entry.isDemo ? DEMO_JOURNAL_ENTRIES.filter((item) => item.id.startsWith('demo-')).length : loaded.data.userEntries.filter((item) => item.ownerId === entry.ownerId && item.status !== 'draft').length}</strong> stories</span><span><strong>{writer.interests?.length || 0}</strong> travel interests</span></div>
               {writer.interests?.length > 0 && <div className="story-interests">{writer.interests.map((interest) => <span key={interest}>{interest}</span>)}</div>}
               <button type="button" className="story-button story-button--secondary story-full-width" onClick={() => setIsProfileOpen(true)}><span className="material-symbols-rounded">person</span>{t('View Profile', 'View Profile')}</button>
@@ -565,7 +571,7 @@ export default function JournalStoryPage() {
             </section>
           </aside>
         </div>
-      </main>
+      </div>
 
       {isProfileOpen && <WriterProfileDialog writer={writer} onClose={() => setIsProfileOpen(false)} />}
       {isMessageOpen && <MessageDraftDialog entry={entry} writer={writer} onClose={() => setIsMessageOpen(false)} />}

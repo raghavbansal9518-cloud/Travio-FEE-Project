@@ -1,6 +1,6 @@
 import { useState, useMemo, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import Header from '../components/Header';
+import Header from '../components/common/Header';
 import { useTravel } from '../context/TravelContext';
 import { useLanguage } from '../context/LanguageContext';
 import {
@@ -17,7 +17,7 @@ import FoodTrailWizard from '../components/foodGuide/FoodTrailWizard';
 import SavedTrailsModal from '../components/foodGuide/SavedTrailsModal';
 import FoodTrailView from '../components/foodGuide/FoodTrailView';
 
-import './FoodGuide.css';
+import '../styles/FoodGuide.css';
 
 export default function FoodGuide() {
   const navigate = useNavigate();
@@ -56,16 +56,19 @@ export default function FoodGuide() {
   const [isTrailWizardOpen, setIsTrailWizardOpen] = useState(false);
   const [trailWizardMode, setTrailWizardMode] = useState('templates'); // 'templates' | 'custom'
   const [trailWizardStep, setTrailWizardStep] = useState(1);
+  const [editingSavedTrail, setEditingSavedTrail] = useState(null);
   const [isSavedTrailsOpen, setIsSavedTrailsOpen] = useState(false);
 
   // Distinct Handlers for Trail Planner vs Custom Trail Planner
   const handleOpenCustomTrailPlanner = () => {
+    setEditingSavedTrail(null);
     setTrailWizardMode('custom');
     setTrailWizardStep(1);
     setIsTrailWizardOpen(true);
   };
 
   const handleOpenTrailPlanner = () => {
+    setEditingSavedTrail(null);
     setTrailWizardMode('templates');
     setTrailWizardStep(1);
     setIsTrailWizardOpen(true);
@@ -73,6 +76,7 @@ export default function FoodGuide() {
 
   // Plan & Reorder Trail: Opens directly into Step 3 with active trail stops ready to reorder!
   const handleOpenPlanAndReorder = () => {
+    setEditingSavedTrail(null);
     setTrailWizardMode('custom');
     setTrailWizardStep(3);
     setIsTrailWizardOpen(true);
@@ -80,16 +84,6 @@ export default function FoodGuide() {
 
   // Custom User Trail Dishes
   const [trailDishes, setTrailDishes] = useState([]);
-
-  // Favourites Persistent State
-  const [favouriteDishIds, setFavouriteDishIds] = useState(() => {
-    try {
-      const saved = localStorage.getItem('travio_food_favourites');
-      return saved ? JSON.parse(saved) : ['goa-fish-curry', 'jaipur-dal-baati'];
-    } catch {
-      return ['goa-fish-curry'];
-    }
-  });
 
   // Saved Trails Persistent State
   const [savedTrails, setSavedTrails] = useState(() => {
@@ -100,15 +94,6 @@ export default function FoodGuide() {
       return [];
     }
   });
-
-  // Persist favourites
-  useEffect(() => {
-    try {
-      localStorage.setItem('travio_food_favourites', JSON.stringify(favouriteDishIds));
-    } catch (e) {
-      console.warn('Could not save food favourites', e);
-    }
-  }, [favouriteDishIds]);
 
   // Persist saved trails
   useEffect(() => {
@@ -172,22 +157,16 @@ export default function FoodGuide() {
     setMustTryOnly(false);
   };
 
-    // Toggle favourite and synchronize with global Wishlist
+  // Toggle favourite using global TravelContext wishlist as single source of truth
   const handleToggleFavourite = (dish) => {
-    setFavouriteDishIds((prev) => {
-      const exists = prev.includes(dish.id);
-      if (exists) {
-        return prev.filter((id) => id !== dish.id);
-      } else {
-        return [...prev, dish.id];
-      }
-    });
+    const destInfo = FOOD_DESTINATIONS.find((d) => d.id === dish.destinationId);
+    const countryName = destInfo?.country ? `${dish.destinationName}, ${destInfo.country}` : dish.destinationName;
 
     toggleWishlist({
       id: dish.id,
       name: dish.name,
-      country: `${dish.destinationName}, India`,
-      flag: '🍲',
+      country: countryName,
+      flag: destInfo?.flag || '🍲',
       rating: dish.rating || 4.8,
       reviews: `${dish.reviews || '500+'} foodies`,
       budgetStarting: `₹${dish.minPrice || 250}`,
@@ -204,16 +183,15 @@ export default function FoodGuide() {
 
   // Add / remove dish from active food trail
   const handleToggleDishInTrail = (dish) => {
-    setTrailDishes((prev) => {
-      const exists = prev.some((d) => d.id === dish.id);
-      if (exists) {
-        showToast(`Removed "${dish.name}" from food trail`, 'info');
-        return prev.filter((d) => d.id !== dish.id);
-      } else {
-        showToast(`Added "${dish.name}" to Food Trail! 🗺️`, 'success');
-        return [...prev, dish];
-      }
-    });
+    const exists = trailDishes.some((d) => d.id === dish.id);
+    setTrailDishes((prev) => (
+      exists ? prev.filter((d) => d.id !== dish.id) : [...prev, dish]
+    ));
+    if (exists) {
+      showToast(`Removed "${dish.name}" from food trail`, 'info');
+    } else {
+      showToast(`Added "${dish.name}" to Food Trail! 🗺️`, 'success');
+    }
   };
 
   // Save trail
@@ -411,7 +389,7 @@ export default function FoodGuide() {
               {filteredDishes.length > 0 ? (
                 <div className="fg-dish-grid">
                   {filteredDishes.map((dish) => {
-                    const isFav = favouriteDishIds.includes(dish.id);
+                    const isFav = isWishlisted(dish.id);
                     const isInTrail = trailDishes.some((d) => d.id === dish.id);
                     return (
                       <FoodCard
@@ -584,7 +562,7 @@ export default function FoodGuide() {
         <DishDetailsModal
           dish={selectedDishForModal}
           onClose={() => setSelectedDishForModal(null)}
-          isFavourited={favouriteDishIds.includes(selectedDishForModal.id)}
+          isFavourited={isWishlisted(selectedDishForModal.id)}
           onToggleFavourite={handleToggleFavourite}
           onAddToTrail={handleToggleDishInTrail}
           isInTrail={trailDishes.some((d) => d.id === selectedDishForModal.id)}
@@ -595,17 +573,21 @@ export default function FoodGuide() {
       {/* 6. THREE-STEP FOOD TRAIL WIZARD */}
       {isTrailWizardOpen && (
         <FoodTrailWizard
-        isOpen={isTrailWizardOpen}
-        onClose={() => setIsTrailWizardOpen(false)}
-        currentDestination={currentDestination}
-        trailDishes={trailDishes}
-        onUpdateTrailDishes={(updated) => setTrailDishes(updated)}
-        onRemoveFromTrail={handleToggleDishInTrail}
-        onOpenInMap={handleOpenInMap}
-        onSaveTrail={handleSaveTrail}
-        initialMode={trailWizardMode}
-        initialStep={trailWizardStep}
-      />
+          isOpen={isTrailWizardOpen}
+          onClose={() => {
+            setIsTrailWizardOpen(false);
+            setEditingSavedTrail(null);
+          }}
+          currentDestination={currentDestination}
+          trailDishes={trailDishes}
+          onUpdateTrailDishes={(updated) => setTrailDishes(updated)}
+          onRemoveFromTrail={handleToggleDishInTrail}
+          onOpenInMap={handleOpenInMap}
+          onSaveTrail={handleSaveTrail}
+          initialMode={trailWizardMode}
+          initialStep={trailWizardStep}
+          initialTrail={editingSavedTrail}
+        />
       )}
 
       {/* 7. SAVED TRAILS MODAL */}
@@ -614,6 +596,11 @@ export default function FoodGuide() {
         onClose={() => setIsSavedTrailsOpen(false)}
         savedTrails={savedTrails}
         onOpenTrail={(trail) => {
+          const matchedDest = FOOD_DESTINATIONS.find((d) => d.id === trail.destinationId);
+          if (matchedDest) setCurrentDestination(matchedDest);
+          setEditingSavedTrail(trail);
+          setTrailWizardMode('custom');
+          setTrailWizardStep(3);
           setIsSavedTrailsOpen(false);
           setIsTrailWizardOpen(true);
         }}

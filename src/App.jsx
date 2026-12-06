@@ -1,38 +1,63 @@
-import { BrowserRouter, Routes, Route, Outlet, Navigate, useNavigate, useLocation } from 'react-router-dom';
-import { useState } from 'react';
+import { Suspense, lazy } from 'react';
+import { BrowserRouter, Routes, Route, Outlet, Navigate } from 'react-router-dom';
 
-// Pages
+// Core Entry Pages
 import LandingPage from './pages/LandingPage';
-import AuthPage from './pages/AuthPage';
 import Dashboard from './pages/Dashboard';
-import GeoWeather from './pages/GeoWeather';
-import ExplorePage from './pages/ExplorePage';
-import DestinationDetails from './DestinationDetails';
-import BookingsPage from './pages/BookingsPage';
-import Booking from './Booking';
-import TransportPage from './pages/TransportPage';
-import FoodGuide from './pages/FoodGuide';
-import Activities from './pages/Activities';
-import WishlistPage from './pages/WishlistPage';
-import JournalPage from './pages/JournalPage';
-import JournalStoryPage from './pages/JournalStoryPage';
-import BadgesPage from './pages/BadgesPage';
-import ReviewsPage from './pages/ReviewsPage';
-import SettingsPage from './pages/SettingsPage';
-import ProfilePage from './pages/ProfilePage';
-import NotFoundPage from './pages/NotFoundPage';
 
-// Components
-import Sidebar from './components/Sidebar';
-import ErrorBoundary from './components/ErrorBoundary';
-import ProtectedRoute from './components/ProtectedRoute';
+// Lazy-loaded Route Pages for Code Splitting
+const AuthPage = lazy(() => import('./pages/AuthPage'));
+const GeoWeather = lazy(() => import('./pages/GeoWeather'));
+const Explore = lazy(() => import('./pages/Explore'));
+const DestinationDetails = lazy(() => import('./pages/DestinationDetails'));
+const BookingsPage = lazy(() => import('./pages/BookingsPage'));
+const Booking = lazy(() => import('./pages/Booking'));
+const FoodGuide = lazy(() => import('./pages/FoodGuide'));
+const Activities = lazy(() => import('./pages/Activities'));
+const WishlistPage = lazy(() => import('./pages/WishlistPage'));
+const JournalPage = lazy(() => import('./pages/JournalPage'));
+const JournalStoryPage = lazy(() => import('./pages/JournalStoryPage'));
+const BadgesPage = lazy(() => import('./pages/BadgesPage'));
+const ReviewsPage = lazy(() => import('./pages/ReviewsPage'));
+const SettingsPage = lazy(() => import('./pages/SettingsPage'));
+const ProfilePage = lazy(() => import('./pages/ProfilePage'));
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 
-// Services & Context
-import { getCurrentUser } from './services/userProfileService';
+// Layout & Shell Components
+import Sidebar from './components/common/Sidebar';
+import ErrorBoundary from './components/common/ErrorBoundary';
+import ProtectedRoute from './components/common/ProtectedRoute';
+
+// Context Providers
 import { TravelProvider } from './context/TravelContext';
 import { LanguageProvider } from './context/LanguageContext';
 
-// Main persistent layout with sidebar and main content area
+function RouteLoadingFallback() {
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      style={{
+        minHeight: '100vh',
+        width: '100%',
+        backgroundColor: '#16181D',
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: '12px',
+        color: '#94a3b8',
+        fontSize: '0.95rem'
+      }}
+    >
+      <span className="material-symbols-rounded" style={{ fontSize: '32px', color: '#8b5cf6' }}>
+        flight_takeoff
+      </span>
+      <span>Loading view...</span>
+    </div>
+  );
+}
+
 function MainLayout() {
   return (
     <div className="page-layout home-theme">
@@ -44,89 +69,45 @@ function MainLayout() {
   );
 }
 
-// App routing and initial landing page controller
-function AppRoutes() {
-  // In-memory state: always resets to false on every full browser refresh / reload
-  const [hasEntered, setHasEntered] = useState(false);
-  const location = useLocation();
-  const navigate = useNavigate();
-
-  // If the user has not clicked "Enter Dashboard" on this page load/refresh:
-  // Always present the welcome LandingPage first
-  if (!hasEntered) {
-    return (
-      <LandingPage
-        onComplete={() => {
-          try {
-            sessionStorage.removeItem('travio_logged_out');
-            sessionStorage.removeItem('travio_has_seen_splash');
-            let email = localStorage.getItem('auth_email');
-            if (!email) {
-              localStorage.setItem('auth_email', 'aarav.sharma@example.com');
-              localStorage.setItem('auth_role', 'user');
-              const user = getCurrentUser();
-              localStorage.setItem('travio_user_profile', JSON.stringify(user));
-            }
-          } catch {
-            // ignore
-          }
-          setHasEntered(true);
-          navigate('/dashboard');
-        }}
-      />
-    );
-  }
-
+export function AppRoutes() {
   return (
-    <Routes>
-      {/* Root redirect to dashboard */}
-      <Route path="/" element={<Navigate to="/dashboard" replace />} />
+    <Suspense fallback={<RouteLoadingFallback />}>
+      <Routes>
+        <Route path="/" element={<LandingPage />} />
+        <Route path="/auth" element={<AuthPage />} />
 
-      {/* Auth Page: Only shown when explicitly logged out or routed */}
-      <Route
-        path="/auth"
-        element={
-          <AuthPage
-            onLoginSuccess={() => {
-              setHasEntered(true);
-              navigate('/dashboard');
-            }}
-          />
-        }
-      />
+        {/* Main App Routes with Persistent Sidebar Navigation */}
+        <Route element={<MainLayout />}>
+          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/explore" element={<Explore />} />
+          <Route path="/destination/:id" element={<DestinationDetails />} />
+          <Route path="/booking" element={<Booking />} />
+          <Route path="/hotels" element={<Booking initialCategory="STAY" />} />
+          <Route path="/flights" element={<Booking initialCategory="MOVE" />} />
+          <Route path="/transport" element={<Navigate to="/booking" replace />} />
+          <Route path="/geoweather" element={<GeoWeather />} />
+          <Route path="/food-guide" element={<FoodGuide />} />
+          <Route path="/activities" element={<Activities />} />
+          <Route path="/wishlist" element={<WishlistPage />} />
+          <Route path="/badges" element={<BadgesPage />} />
+          <Route path="/badges/:badgeId" element={<BadgesPage />} />
+          <Route path="/reviews" element={<ReviewsPage />} />
 
-      {/* Main App Routes with Sidebar Navigation */}
-      <Route element={<MainLayout />}>
-        <Route path="/dashboard" element={<Dashboard />} />
-        <Route path="/explore" element={<ExplorePage />} />
-        <Route path="/destination/:id" element={<DestinationDetails />} />
-        <Route path="/booking" element={<Booking />} />
-        <Route path="/transport" element={<TransportPage />} />
-        <Route path="/geoweather" element={<GeoWeather />} />
-        <Route path="/food-guide" element={<FoodGuide />} />
-        <Route path="/activities" element={<Activities />} />
-        <Route path="/wishlist" element={<WishlistPage />} />
-        <Route path="/badges" element={<BadgesPage />} />
-        <Route path="/badges/:badgeId" element={<BadgesPage />} />
-        <Route path="/reviews" element={<ReviewsPage />} />
-        <Route path="/hotels" element={<Booking />} />
-        <Route path="/flights" element={<Booking />} />
-
-        {/* Protected Routes (Authentication Required) */}
-        <Route element={<ProtectedRoute />}>
-          <Route path="/bookings" element={<BookingsPage />} />
-          <Route path="/trips" element={<BookingsPage />} />
-          <Route path="/journal" element={<JournalPage />} />
-          <Route path="/journal/:entryId" element={<JournalStoryPage />} />
-          <Route path="/settings" element={<SettingsPage />} />
-          <Route path="/profile" element={<ProfilePage />} />
-          <Route path="/membership" element={<SettingsPage defaultTab="membership" />} />
+          {/* Protected User Routes */}
+          <Route element={<ProtectedRoute />}>
+            <Route path="/bookings" element={<BookingsPage />} />
+            <Route path="/trips" element={<Navigate to="/bookings" replace />} />
+            <Route path="/journal" element={<JournalPage />} />
+            <Route path="/journal/:entryId" element={<JournalStoryPage />} />
+            <Route path="/settings" element={<SettingsPage />} />
+            <Route path="/profile" element={<ProfilePage />} />
+            <Route path="/membership" element={<SettingsPage defaultTab="membership" />} />
+          </Route>
         </Route>
-      </Route>
 
-      {/* Dedicated 404 Page for Any Unknown Route */}
-      <Route path="*" element={<NotFoundPage />} />
-    </Routes>
+        <Route path="*" element={<NotFoundPage />} />
+      </Routes>
+    </Suspense>
   );
 }
 

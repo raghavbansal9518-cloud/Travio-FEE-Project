@@ -6,7 +6,7 @@ export const DEMO_JOURNAL_ENTRIES = [
     destinationId: 'switzerland',
     date: '2024-07-12',
     description: 'Woke up to the most beautiful lake views. Switzerland never stops amazing me!',
-    image: '/images/swiss_alps_bg.png',
+    image: '/images/swiss_alps_bg.webp',
     tags: ['Nature', 'Mountains', 'Lakes'],
     kind: 'trip'
   },
@@ -17,7 +17,7 @@ export const DEMO_JOURNAL_ENTRIES = [
     destinationId: 'santorini',
     date: '2024-06-28',
     description: "The most magical sunset I've ever seen. Santorini truly feels like a dream.",
-    image: '/images/santorini_bg.png',
+    image: '/images/santorini_bg.webp',
     tags: ['Sunset', 'Culture', 'Architecture'],
     kind: 'trip'
   },
@@ -28,7 +28,7 @@ export const DEMO_JOURNAL_ENTRIES = [
     destinationId: 'tokyo',
     date: '2024-04-15',
     description: 'Explored temples, tried amazing food and witnessed the beautiful sakura season.',
-    image: '/images/japan.jpg',
+    image: '/images/japan.webp',
     tags: ['Temples', 'Food', 'City Life'],
     kind: 'photo'
   },
@@ -50,7 +50,7 @@ export const DEMO_JOURNAL_ENTRIES = [
     destinationId: 'cappadocia',
     date: '2024-02-22',
     description: 'Floating above the fairy chimneys was a once-in-a-lifetime experience!',
-    image: '/images/cappadocia_bg.png',
+    image: '/images/cappadocia_bg.webp',
     tags: ['Adventure', 'Sunrise', 'Unique'],
     kind: 'trip'
   },

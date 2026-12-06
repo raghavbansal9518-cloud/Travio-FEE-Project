@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import Header from '../components/Header';
-import BadgeArtwork from '../components/BadgeArtwork';
+import Header from '../components/common/Header';
+import BadgeArtwork from '../components/common/BadgeArtwork';
 import { useTravel } from '../context/TravelContext';
 import { useLanguage } from '../context/LanguageContext';
 import { DESTINATIONS } from '../data/destinationsData';
@@ -9,7 +9,7 @@ import {
   loadBadgeAchievements,
   mergeBadgesWithAchievements
 } from '../services/badgeService';
-import './BadgesPage.css';
+import '../styles/BadgesPage.css';
 
 const FILTERS = [
   { id: 'all', label: 'All Badges' },
@@ -112,7 +112,7 @@ function BadgeDetail({ badge, achievements, onBack }) {
   ];
 
   return (
-    <main className="badge-detail">
+    <div className="badge-detail">
       <button className="badge-back-button" type="button" onClick={onBack}>
         <span className="material-symbols-rounded" aria-hidden="true">arrow_back</span>
         {t('phrases.Back to Badges', 'Back to Badges')}
@@ -241,7 +241,7 @@ function BadgeDetail({ badge, achievements, onBack }) {
           </div>
         </section>
       )}
-    </main>
+    </div>
   );
 }
 
@@ -377,10 +377,10 @@ export default function BadgesPage() {
               onBack={() => navigate('/badges')}
             />
           ) : (
-            <main className="badge-detail badge-detail--loading" aria-live="polite">
+            <div className="badge-detail badge-detail--loading" aria-live="polite">
               {error ? <p role="alert">{error}</p> : badges.length ? <p>Badge not found.</p> : <p>Loading badge details…</p>}
               <button className="badge-back-button" type="button" onClick={() => navigate('/badges')}>Back to Badges</button>
-            </main>
+            </div>
           )
         ) : (
           <>
@@ -402,7 +402,7 @@ export default function BadgesPage() {
               <p className="badges-hero__script">Collect Memories<br />Earn Badges<br />Explore More <span aria-hidden="true">♥</span></p>
             </section>
 
-            <main className="badges-main">
+            <div className="badges-main">
               <div className="badges-toolbar">
                 <div className="badges-filters" role="group" aria-label="Filter badges by category">
                   {FILTERS.map((filter) => (
@@ -425,7 +425,7 @@ export default function BadgesPage() {
                 <section className="badges-collection" aria-labelledby="badges-collection-title">
                   <div className="badges-section-heading">
                     <div><span className="badges-eyebrow">KEEP EXPLORING</span><h2 id="badges-collection-title">{t('badges.allBadges')}</h2></div>
-                    <span>{filteredBadges.length} {t('phrases.of', 'of')} {totalBadges} {t('phrases.badges earned', 'badges')}</span>
+                    <span>{filteredBadges.length} {t('phrases.of', 'of')} {totalBadges} {t('nav.badges', 'badges').toLowerCase()}</span>
                   </div>
                   {filteredBadges.length ? (
                     <div className="badges-grid">
@@ -479,7 +479,7 @@ export default function BadgesPage() {
                   <p className="badges-data-note">{t('phrases.Progress is based on this browser profile\'s recorded travel data.', 'Progress is based on this browser profile\'s recorded travel data.')}</p>
                 </aside>
               </div>
-            </main>
+            </div>
           </>
         )}
       </div>

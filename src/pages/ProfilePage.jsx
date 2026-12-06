@@ -1,7 +1,10 @@
-import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
+import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import Header from '../components/Header';
-import BadgeArtwork from '../components/BadgeArtwork';
+import Header from '../components/common/Header';
+import BadgeArtwork from '../components/common/BadgeArtwork';
+import EditProfileModal from '../components/profile/EditProfileModal';
+import AvatarPickerModal from '../components/profile/AvatarPickerModal';
+import ProfileBadgesModal from '../components/profile/ProfileBadgesModal';
 import {
   getCurrentUser,
   saveUserProfile,
@@ -15,7 +18,7 @@ import {
   mergeBadgesWithAchievements
 } from '../services/badgeService';
 import { useTravel } from '../context/TravelContext';
-import './ProfilePage.css';
+import '../styles/ProfilePage.css';
 
 const ALLOWED_AVATAR_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
@@ -238,10 +241,11 @@ export default function ProfilePage() {
 
   const profileHighlightBadges = useMemo(() => earnedBadges.slice(0, 5), [earnedBadges]);
 
-  // Compute account-scoped stats with zero hardcoded demo fallbacks
+  // Compute account-scoped active stats (excluding cancelled bookings)
   const normalizedEmail = String(user?.email || '').trim().toLowerCase();
   const userBookings = (bookings || []).filter((b) => {
     if (!b || b.demoRecord) return false;
+    if (String(b.status || '').trim().toLowerCase() === 'cancelled') return false;
     const owner = String(b.ownerEmail || b.userEmail || b.user?.email || b.passenger?.email || b.email || '').trim().toLowerCase();
     return Boolean(owner && normalizedEmail && owner === normalizedEmail);
   });
@@ -378,7 +382,7 @@ export default function ProfilePage() {
       {/* 1. Global Header */}
       <Header />
 
-      <main className="profile-dashboard-content" aria-label="User Profile Dashboard">
+      <div className="profile-dashboard-content" aria-label="User Profile Dashboard">
         {/* ========================================================
             2. HERO PROFILE BANNER
             ======================================================== */}
@@ -776,422 +780,39 @@ export default function ProfilePage() {
             </section>
           </div>
         </div>
-      </main>
+      </div>
 
-      {/* ========================================================
-          EDIT PROFILE MODAL
-          ======================================================== */}
-      {isEditProfileOpen && (
-        <div className="profile-modal-overlay" onClick={handleCancelEdit}>
-          <div 
-            className="profile-modal-box" 
-            onClick={(e) => e.stopPropagation()} 
-            role="dialog" 
-            aria-modal="true"
-          >
-            <div className="profile-modal-header">
-              <h3>
-                <i className="fa-solid fa-pen-to-square" style={{ color: '#a855f7' }}></i>
-                <span>Edit Profile</span>
-              </h3>
-              <button 
-                type="button" 
-                className="profile-modal-close-btn"
-                onClick={handleCancelEdit}
-                aria-label="Close"
-              >
-                ✕
-              </button>
-            </div>
+      <EditProfileModal
+        isOpen={isEditProfileOpen}
+        editForm={editForm}
+        setEditForm={setEditForm}
+        onCancel={handleCancelEdit}
+        onSubmit={handleSaveProfile}
+      />
 
-            <form onSubmit={handleSaveProfile}>
-              <div className="profile-modal-body">
-                <div className="profile-input-group">
-                  <label htmlFor="edit-name">Full Name *</label>
-                  <input
-                    id="edit-name"
-                    type="text"
-                    className="profile-input-field"
-                    value={editForm.name}
-                    onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
-                    placeholder="Enter your name"
-                    required
-                  />
-                </div>
+      <AvatarPickerModal
+        isOpen={isAvatarModalOpen}
+        onClose={closeAvatarModal}
+        avatarCategoryTab={avatarCategoryTab}
+        setAvatarCategoryTab={setAvatarCategoryTab}
+        selectedAvatarUrl={selectedAvatarUrl}
+        setSelectedAvatarUrl={setSelectedAvatarUrl}
+        avatarUploadError={avatarUploadError}
+        setAvatarUploadError={setAvatarUploadError}
+        isProcessingAvatar={isProcessingAvatar}
+        fileInputRef={fileInputRef}
+        onFileUpload={handleFileUpload}
+        onApplyAvatar={handleApplyAvatar}
+        onRemoveAvatar={handleRemoveAvatar}
+        userName={user?.name}
+      />
 
-                <div className="profile-input-group">
-                  <label htmlFor="edit-tagline">Travel Motto / Tagline</label>
-                  <input
-                    id="edit-tagline"
-                    type="text"
-                    className="profile-input-field"
-                    value={editForm.tagline}
-                    onChange={(e) => setEditForm({ ...editForm, tagline: e.target.value })}
-                    placeholder="e.g. New places. Same me, happier. ✈"
-                  />
-                </div>
-
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
-                  <div className="profile-input-group">
-                    <label htmlFor="edit-phone">Phone Number</label>
-                    <input
-                      id="edit-phone"
-                      type="tel"
-                      className="profile-input-field"
-                      value={editForm.phone}
-                      onChange={(e) => setEditForm({ ...editForm, phone: e.target.value })}
-                      placeholder="+91 XXXXX XXXXX"
-                    />
-                  </div>
-
-                  <div className="profile-input-group">
-                    <label htmlFor="edit-location">Location / Home City</label>
-                    <input
-                      id="edit-location"
-                      type="text"
-                      className="profile-input-field"
-                      value={editForm.location}
-                      onChange={(e) => setEditForm({ ...editForm, location: e.target.value })}
-                      placeholder="e.g. Mumbai, India"
-                    />
-                  </div>
-                </div>
-
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
-                  <div className="profile-input-group">
-                    <label htmlFor="edit-seat">Preferred Seat</label>
-                    <div className="profile-select-wrapper">
-                      <select
-                        id="edit-seat"
-                        className="profile-input-field profile-select-custom"
-                        value={editForm.preferredSeat}
-                        onChange={(e) => setEditForm({ ...editForm, preferredSeat: e.target.value })}
-                      >
-                        <option value="Window Seat">🪟 Window Seat</option>
-                        <option value="Aisle Seat">🚶 Aisle Seat</option>
-                        <option value="Extra Legroom">✨ Extra Legroom</option>
-                      </select>
-                      <i className="fa-solid fa-chevron-down profile-select-chevron"></i>
-                    </div>
-                  </div>
-
-                  <div className="profile-input-group">
-                    <label htmlFor="edit-class">Travel Class</label>
-                    <div className="profile-select-wrapper">
-                      <select
-                        id="edit-class"
-                        className="profile-input-field profile-select-custom"
-                        value={editForm.preferredClass}
-                        onChange={(e) => setEditForm({ ...editForm, preferredClass: e.target.value })}
-                      >
-                        <option value="Economy">✈️ Economy</option>
-                        <option value="Economy Prime">⭐ Economy Prime</option>
-                        <option value="Business">💼 Business Class</option>
-                        <option value="First Class">👑 First Class</option>
-                      </select>
-                      <i className="fa-solid fa-chevron-down profile-select-chevron"></i>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="profile-modal-footer">
-                <button
-                  type="button"
-                  className="profile-btn-cancel"
-                  onClick={handleCancelEdit}
-                >
-                  Cancel
-                </button>
-                <button type="submit" className="profile-btn-save">
-                  Save Changes
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* ========================================================
-          AVATAR MANAGEMENT MODAL (Minimal Illustrations, Initials & Upload)
-          ======================================================== */}
-      {isAvatarModalOpen && (
-        <div className="profile-modal-overlay" onClick={closeAvatarModal}>
-          <div
-            className="profile-modal-box avatar-modal-box"
-            onClick={(e) => e.stopPropagation()}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="avatar-modal-title"
-          >
-            <div className="profile-modal-header">
-              <div>
-                <h3 id="avatar-modal-title">Choose Your Avatar</h3>
-                <p className="avatar-modal-subtitle">
-                  Select a minimal illustration, use your initials, or upload a personal photo.
-                </p>
-              </div>
-              <button
-                type="button"
-                className="profile-modal-close-btn"
-                onClick={closeAvatarModal}
-                aria-label="Close"
-              >
-                ✕
-              </button>
-            </div>
-
-            <div className="profile-modal-body">
-              <div className="avatar-category-tabs" role="tablist" aria-label="Avatar options">
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={avatarCategoryTab === 'illustrations'}
-                  className={`avatar-category-tab ${avatarCategoryTab === 'illustrations' ? 'active' : ''}`}
-                  onClick={() => setAvatarCategoryTab('illustrations')}
-                >
-                  Illustrations
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={avatarCategoryTab === 'initials'}
-                  className={`avatar-category-tab ${avatarCategoryTab === 'initials' ? 'active' : ''}`}
-                  onClick={() => setAvatarCategoryTab('initials')}
-                >
-                  Initials
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={avatarCategoryTab === 'upload'}
-                  className={`avatar-category-tab ${avatarCategoryTab === 'upload' ? 'active' : ''}`}
-                  onClick={() => setAvatarCategoryTab('upload')}
-                >
-                  Upload Photo
-                </button>
-              </div>
-
-              {avatarCategoryTab === 'illustrations' && (
-                <div className="avatar-preset-grid" role="radiogroup" aria-label="Minimal avatar illustrations">
-                  {PRESET_AVATARS.map((avatar) => {
-                    const isSelected = selectedAvatarUrl === avatar.url;
-                    return (
-                      <button
-                        key={avatar.id}
-                        type="button"
-                        className={`avatar-preset-item ${isSelected ? 'selected' : ''}`}
-                        onClick={() => {
-                          setAvatarUploadError('');
-                          setSelectedAvatarUrl(avatar.url);
-                        }}
-                        aria-pressed={isSelected}
-                        title={avatar.label}
-                      >
-                        <img src={avatar.url} alt={`${avatar.label} minimal avatar`} />
-                        {isSelected && (
-                          <span className="avatar-preset-check" aria-hidden="true">
-                            <i className="fa-solid fa-check"></i>
-                          </span>
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-
-              {avatarCategoryTab === 'initials' && (
-                <div className="avatar-initials-panel">
-                  <button
-                    type="button"
-                    className={`avatar-initials-preview-card ${selectedAvatarUrl === '' ? 'selected' : ''}`}
-                    onClick={() => {
-                      setAvatarUploadError('');
-                      setSelectedAvatarUrl('');
-                    }}
-                    aria-pressed={selectedAvatarUrl === ''}
-                  >
-                    <div className="avatar-initials-circle">
-                      {getInitials(user?.name)}
-                    </div>
-                    <div className="avatar-initials-meta">
-                      <strong>{user?.name || 'Traveler'}</strong>
-                      <span>Use automatically generated initials as your profile avatar.</span>
-                    </div>
-                    {selectedAvatarUrl === '' && (
-                      <span className="avatar-preset-check" aria-hidden="true">
-                        <i className="fa-solid fa-check"></i>
-                      </span>
-                    )}
-                  </button>
-                </div>
-              )}
-
-              {avatarCategoryTab === 'upload' && (
-                <div className="avatar-upload-panel">
-                  <button
-                    type="button"
-                    className="avatar-upload-zone"
-                    disabled={isProcessingAvatar}
-                    onClick={() => fileInputRef.current?.click()}
-                  >
-                    <i className="fa-solid fa-cloud-arrow-up" style={{ fontSize: '26px', color: '#a855f7', marginBottom: '8px' }}></i>
-                    <span className="avatar-upload-zone-title">
-                      {isProcessingAvatar ? 'Optimizing photo…' : 'Click to upload a personal photo'}
-                    </span>
-                    <span className="avatar-upload-zone-hint">
-                      JPEG, PNG, or WEBP · Automatically resized for reliable saving
-                    </span>
-                  </button>
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp"
-                    style={{ display: 'none' }}
-                    onChange={handleFileUpload}
-                  />
-
-                  {selectedAvatarUrl && !PRESET_AVATARS.some((p) => p.url === selectedAvatarUrl) && (
-                    <div className="avatar-upload-preview-row">
-                      <img src={selectedAvatarUrl} alt="Uploaded avatar preview" className="avatar-upload-preview-img" />
-                      <div className="avatar-upload-preview-info">
-                        <strong>Custom photo ready</strong>
-                        <span>Click Save Changes to update your profile avatar.</span>
-                      </div>
-                      <button
-                        type="button"
-                        className="avatar-upload-clear-btn"
-                        disabled={isProcessingAvatar}
-                        onClick={() => setSelectedAvatarUrl('')}
-                      >
-                        Remove
-                      </button>
-                    </div>
-                  )}
-
-                  {avatarUploadError && (
-                    <p className="avatar-upload-error" role="alert">
-                      {avatarUploadError}
-                    </p>
-                  )}
-                </div>
-              )}
-            </div>
-
-            <div className="profile-modal-footer avatar-modal-footer">
-              <button
-                type="button"
-                className="avatar-reset-link-btn"
-                disabled={isProcessingAvatar}
-                onClick={handleRemoveAvatar}
-              >
-                Reset to Initials
-              </button>
-
-              <div className="avatar-modal-actions">
-                <button
-                  type="button"
-                  className="profile-btn-cancel"
-                  onClick={closeAvatarModal}
-                >
-                  Cancel
-                </button>
-                <button
-                  type="button"
-                  className="profile-btn-save"
-                  disabled={isProcessingAvatar}
-                  onClick={handleApplyAvatar}
-                >
-                  Save Changes
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ========================================================
-          TRAVEL BADGES MODAL (All 10 Badges & Live Progress)
-          ======================================================== */}
-      {isBadgesModalOpen && (
-        <div className="profile-modal-overlay" onClick={() => setIsBadgesModalOpen(false)}>
-          <div
-            className="profile-modal-box"
-            style={{ maxWidth: '660px' }}
-            onClick={(e) => e.stopPropagation()}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="badges-modal-title"
-          >
-            <div className="profile-modal-header">
-              <h3 id="badges-modal-title">
-                <i className="fa-solid fa-award" style={{ color: '#fbbf24' }}></i>
-                <span>All Travel Achievements ({earnedBadges.length}/{allBadges.length})</span>
-              </h3>
-              <button
-                type="button"
-                className="profile-modal-close-btn"
-                onClick={() => setIsBadgesModalOpen(false)}
-                aria-label="Close"
-              >
-                ✕
-              </button>
-            </div>
-
-            <div className="profile-modal-body" style={{ maxHeight: '62vh' }}>
-              <p style={{ color: 'rgba(203, 213, 225, 0.8)', fontSize: '0.85rem', margin: '0 0 8px 0' }}>
-                Earn badges by completing eligible trips, visiting destinations, logging journal photos, and saving dream spots.
-              </p>
-
-              <div className="profile-badges-modal-list">
-                {allBadges.map((badge) => {
-                  const unlockedDate = formatUnlockDate(badge.unlockedAt);
-                  return (
-                    <Link
-                      key={badge.id}
-                      to={`/badges/${badge.id}`}
-                      className={`profile-badges-modal-item ${badge.unlocked ? 'is-unlocked' : 'is-locked'}`}
-                      onClick={() => setIsBadgesModalOpen(false)}
-                    >
-                      <div className="profile-badges-modal-left">
-                        <BadgeArtwork badgeId={badge.id} locked={!badge.unlocked} className="profile-badges-modal-art" />
-                        <div className="profile-badges-modal-copy">
-                          <div className="profile-badges-modal-name">{badge.name}</div>
-                          <div className="profile-badges-modal-req">
-                            {badge.requirement}
-                            {badge.unlocked && unlockedDate ? ` · Unlocked ${unlockedDate}` : ''}
-                          </div>
-                          <div className="profile-badges-modal-progress">
-                            <div className="profile-badges-modal-track">
-                              <span style={{ width: `${badge.percentage}%`, backgroundColor: badge.unlocked ? badge.accent : '#8b5cf6' }} />
-                            </div>
-                            <span>{badge.progress}/{badge.target}</span>
-                          </div>
-                        </div>
-                      </div>
-
-                      <span className={`profile-badges-modal-status ${badge.unlocked ? 'is-unlocked' : ''}`}>
-                        {badge.unlocked ? 'Unlocked' : 'Locked'}
-                      </span>
-                    </Link>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className="profile-modal-footer">
-              <Link
-                to="/badges"
-                className="profile-btn-save"
-                style={{ textDecoration: 'none', display: 'inline-block' }}
-                onClick={() => setIsBadgesModalOpen(false)}
-              >
-                Go to Badges Page →
-              </Link>
-            </div>
-          </div>
-        </div>
-      )}
+      <ProfileBadgesModal
+        isOpen={isBadgesModalOpen}
+        onClose={() => setIsBadgesModalOpen(false)}
+        earnedCount={earnedBadges.length}
+        allBadges={allBadges}
+      />
     </div>
   );
 }

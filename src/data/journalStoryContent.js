@@ -21,7 +21,7 @@ export const JOURNAL_STORY_CONTENT = {
       { title: 'Day 3 · Lauterbrunnen valley', details: ['Ride the regional train to Lauterbrunnen.', 'Explore the village paths and waterfall viewpoints.', 'Return to Interlaken before the evening trains thin out.'] }
     ],
     gallery: [
-      { image: '/images/swiss_alps_bg.png', alt: 'Alpine lake and mountains near Interlaken' },
+      { image: '/images/swiss_alps_bg.webp', alt: 'Alpine lake and mountains near Interlaken' },
       { image: 'https://images.unsplash.com/photo-1531366936337-7c912a4589a7?w=1200&auto=format&fit=crop&q=85', alt: 'Sunrise over the Swiss Alps' }
     ],
     tips: ['Start popular mountain excursions early, especially in summer.', 'Check rail and boat connections before leaving town; some routes run less often in the evening.', 'Pack a light rain layer even when the valley starts sunny.'],
@@ -37,9 +37,9 @@ export const JOURNAL_STORY_CONTENT = {
       safety: 'Use marked trails, check mountain lift status, and follow local weather and avalanche guidance.'
     },
     activities: [
-      { name: 'Harder Kulm viewpoint', description: 'Ride the funicular for a classic view over both lakes and the surrounding peaks.', location: 'Interlaken', duration: '2–3 hours', cost: 'Paid funicular; check current fares', image: '/images/swiss_alps_bg.png', destinationId: 'switzerland' },
-      { name: 'Lake Brienz boat trip', description: 'Explore the turquoise lake and lakeside villages at an easy pace.', location: 'Interlaken Ost', duration: 'Half day', cost: 'Paid boat; check current fares', image: '/images/swiss_alps_bg.png', destinationId: 'switzerland' },
-      { name: 'Lauterbrunnen valley walk', description: 'A gentle valley outing with village paths and waterfall viewpoints.', location: 'Lauterbrunnen', duration: 'Half day', cost: 'Train fare varies', image: '/images/swiss_alps_bg.png', destinationId: 'switzerland' }
+      { name: 'Harder Kulm viewpoint', description: 'Ride the funicular for a classic view over both lakes and the surrounding peaks.', location: 'Interlaken', duration: '2–3 hours', cost: 'Paid funicular; check current fares', image: '/images/swiss_alps_bg.webp', destinationId: 'switzerland' },
+      { name: 'Lake Brienz boat trip', description: 'Explore the turquoise lake and lakeside villages at an easy pace.', location: 'Interlaken Ost', duration: 'Half day', cost: 'Paid boat; check current fares', image: '/images/swiss_alps_bg.webp', destinationId: 'switzerland' },
+      { name: 'Lauterbrunnen valley walk', description: 'A gentle valley outing with village paths and waterfall viewpoints.', location: 'Lauterbrunnen', duration: 'Half day', cost: 'Train fare varies', image: '/images/swiss_alps_bg.webp', destinationId: 'switzerland' }
     ],
     mapQuery: 'Interlaken, Switzerland'
   },
@@ -56,7 +56,7 @@ export const JOURNAL_STORY_CONTENT = {
       { title: 'Day 2 · Villages & sunset', details: ['Visit Pyrgos before midday.', 'Spend the afternoon by the coast.', 'Choose a quieter sunset viewpoint and arrive early.'] }
     ],
     gallery: [
-      { image: '/images/santorini_bg.png', alt: 'Santorini white buildings above the Aegean Sea' },
+      { image: '/images/santorini_bg.webp', alt: 'Santorini white buildings above the Aegean Sea' },
       { image: 'https://images.unsplash.com/photo-1533105079780-92b9be482077?w=1200&auto=format&fit=crop&q=85', alt: 'Santorini coastal village at sunset' }
     ],
     tips: ['Wear shoes with grip on polished stone and steep lanes.', 'Reserve sunset dinners ahead during peak season.', 'Take the local bus for inter-village journeys and confirm the return schedule.'],
@@ -72,8 +72,8 @@ export const JOURNAL_STORY_CONTENT = {
       safety: 'Take care on cliff paths and crowded steps, and use sun protection in summer.'
     },
     activities: [
-      { name: 'Caldera village walk', description: 'Walk the cliffside route between Fira and Imerovigli, stopping at viewpoints.', location: 'Fira–Imerovigli', duration: '2–3 hours', cost: 'Free', image: '/images/santorini_bg.png', destinationId: 'santorini' },
-      { name: 'Akrotiri archaeological site', description: 'Explore the preserved Bronze Age settlement with an on-site guide.', location: 'Akrotiri', duration: '1–2 hours', cost: 'Admission varies', image: '/images/santorini_bg.png', destinationId: 'santorini' }
+      { name: 'Caldera village walk', description: 'Walk the cliffside route between Fira and Imerovigli, stopping at viewpoints.', location: 'Fira–Imerovigli', duration: '2–3 hours', cost: 'Free', image: '/images/santorini_bg.webp', destinationId: 'santorini' },
+      { name: 'Akrotiri archaeological site', description: 'Explore the preserved Bronze Age settlement with an on-site guide.', location: 'Akrotiri', duration: '1–2 hours', cost: 'Admission varies', image: '/images/santorini_bg.webp', destinationId: 'santorini' }
     ],
     mapQuery: 'Santorini, Greece'
   },
@@ -90,7 +90,7 @@ export const JOURNAL_STORY_CONTENT = {
       { title: 'Day 2 · Shinjuku & city lights', details: ['Explore a garden or museum in the morning.', 'Spend the afternoon in Shinjuku.', 'Keep your transit card handy for an easy ride back.'] }
     ],
     gallery: [
-      { image: '/images/japan.jpg', alt: 'Japanese temple and spring blossoms' },
+      { image: '/images/japan.webp', alt: 'Japanese temple and spring blossoms' },
       { image: 'https://images.unsplash.com/photo-1522383225653-ed111181a951?w=1200&auto=format&fit=crop&q=85', alt: 'Cherry blossoms in a Tokyo park' }
     ],
     tips: ['Use an IC transit card for trains and many small purchases.', 'Popular blossom parks are calmer early in the morning.', 'Keep cash for smaller restaurants and neighborhood shops.'],
@@ -106,8 +106,8 @@ export const JOURNAL_STORY_CONTENT = {
       safety: 'Keep station names available in Japanese, follow local queueing customs, and mind the last train.'
     },
     activities: [
-      { name: 'Asakusa & Sensō-ji walk', description: 'Explore temple grounds, Nakamise street, and nearby riverside paths.', location: 'Asakusa', duration: '2–3 hours', cost: 'Temple grounds free', image: '/images/japan.jpg', destinationId: 'tokyo' },
-      { name: 'Ueno Park blossom walk', description: 'Enjoy museum gardens and spring blossoms at a gentle pace.', location: 'Ueno', duration: '1–2 hours', cost: 'Park free; museum admission varies', image: '/images/japan.jpg', destinationId: 'tokyo' }
+      { name: 'Asakusa & Sensō-ji walk', description: 'Explore temple grounds, Nakamise street, and nearby riverside paths.', location: 'Asakusa', duration: '2–3 hours', cost: 'Temple grounds free', image: '/images/japan.webp', destinationId: 'tokyo' },
+      { name: 'Ueno Park blossom walk', description: 'Enjoy museum gardens and spring blossoms at a gentle pace.', location: 'Ueno', duration: '1–2 hours', cost: 'Park free; museum admission varies', image: '/images/japan.webp', destinationId: 'tokyo' }
     ],
     mapQuery: 'Tokyo, Japan'
   },
@@ -158,7 +158,7 @@ export const JOURNAL_STORY_CONTENT = {
       { title: 'Day 2 · Valley walk', details: ['Choose a marked route suitable for your fitness level.', 'Carry water and sun protection.', 'Visit a local pottery workshop or open-air museum.'] }
     ],
     gallery: [
-      { image: '/images/cappadocia_bg.png', alt: 'Hot air balloons over Cappadocia at sunrise' },
+      { image: '/images/cappadocia_bg.webp', alt: 'Hot air balloons over Cappadocia at sunrise' },
       { image: 'https://images.unsplash.com/photo-1570939274717-7eda259b50ed?w=1200&auto=format&fit=crop&q=85', alt: 'Cappadocia rock formations and balloons' }
     ],
     tips: ['Balloon flights depend on aviation and weather approvals; cancellation is possible.', 'Book with a licensed operator and read the safety briefing.', 'Bring layers for the cold pre-dawn start and sturdy shoes for valley paths.'],
@@ -174,8 +174,8 @@ export const JOURNAL_STORY_CONTENT = {
       safety: 'Use marked paths around soft rock formations and follow official balloon operator guidance.'
     },
     activities: [
-      { name: 'Sunrise balloon flight', description: 'A licensed balloon operator may offer a sunrise flight when conditions allow; flights can be cancelled for safety.', location: 'Göreme launch sites', duration: '3–4 hours including transfers', cost: 'Price varies by operator and date', image: '/images/cappadocia_bg.png', destinationId: 'cappadocia' },
-      { name: 'Göreme Open-Air Museum', description: 'Explore rock-cut churches and historic frescoes in a UNESCO-listed landscape.', location: 'Göreme', duration: '2–3 hours', cost: 'Admission varies', image: '/images/cappadocia_bg.png', destinationId: 'cappadocia' }
+      { name: 'Sunrise balloon flight', description: 'A licensed balloon operator may offer a sunrise flight when conditions allow; flights can be cancelled for safety.', location: 'Göreme launch sites', duration: '3–4 hours including transfers', cost: 'Price varies by operator and date', image: '/images/cappadocia_bg.webp', destinationId: 'cappadocia' },
+      { name: 'Göreme Open-Air Museum', description: 'Explore rock-cut churches and historic frescoes in a UNESCO-listed landscape.', location: 'Göreme', duration: '2–3 hours', cost: 'Admission varies', image: '/images/cappadocia_bg.webp', destinationId: 'cappadocia' }
     ],
     mapQuery: 'Cappadocia, Turkey'
   },
@@ -225,7 +225,7 @@ export function getJournalStory(entry) {
       id: entry.ownerId || 'local-writer',
       name: entry.authorName || 'Travio traveler',
       bio: 'Sharing personal moments from the road.',
-      avatar: '/images/ai-bot.png'
+      avatar: '/images/avatars/avatar-maya-terracotta.svg'
     },
     publishedAt: entry.publishedAt || entry.updatedAt || entry.date,
     introduction: entry.introduction || entry.description,

@@ -1,15 +1,40 @@
-import { createContext, useContext, useState, useEffect } from 'react';
+import { createContext, useContext, useState, useMemo, useCallback } from 'react';
 import { SUPPORTED_LANGUAGES, TRANSLATIONS } from './translationsData';
 
 export { SUPPORTED_LANGUAGES, TRANSLATIONS };
 
 const LanguageContext = createContext(null);
 
+// Precompute lowercase phrase map per locale once at startup for O(1) lookups
+const LOWERCASE_PHRASE_MAPS = Object.fromEntries(
+  Object.entries(TRANSLATIONS).map(([code, dict]) => {
+    const map = new Map();
+    if (dict?.phrases) {
+      Object.entries(dict.phrases).forEach(([k, v]) => {
+        map.set(k.toLowerCase(), v);
+      });
+    }
+    return [code, map];
+  })
+);
+
+function resolveDotKey(dict, keyPath) {
+  const parts = keyPath.split('.');
+  let curr = dict;
+  for (const part of parts) {
+    if (curr && typeof curr === 'object' && part in curr) {
+      curr = curr[part];
+    } else {
+      return null;
+    }
+  }
+  return typeof curr === 'string' ? curr : null;
+}
+
 export const LanguageProvider = ({ children }) => {
   const [language, setLanguage] = useState(() => {
     try {
       const saved = localStorage.getItem('travio_language');
-      // Ensure saved language is currently supported (and not deprecated like 'hi')
       if (saved && SUPPORTED_LANGUAGES.some((lang) => lang.code === saved)) {
         return saved;
       }
@@ -19,7 +44,7 @@ export const LanguageProvider = ({ children }) => {
     return 'en';
   });
 
-  const changeLanguage = (langCode) => {
+  const changeLanguage = useCallback((langCode) => {
     if (SUPPORTED_LANGUAGES.some((lang) => lang.code === langCode)) {
       setLanguage(langCode);
       try {
@@ -28,94 +53,58 @@ export const LanguageProvider = ({ children }) => {
         console.error('Failed to save language preference:', err);
       }
     }
-  };
+  }, []);
 
-  /**
-   * Safe universal translation getter function:
-   * 1. Checks dot notation in active language (e.g. 'nav.home', 'dashboard.heroTitle')
-   * 2. Checks phrase mapping in active language (e.g. 'Explore', 'Book Now')
-   * 3. Checks direct top-level dictionary in active language
-   * 4. Falls back to English dictionary (dot notation, phrase, or top-level)
-   * 5. Returns provided fallback string or key itself
-   */
-  const t = (keyOrPhrase, fallback = '') => {
+  const t = useCallback((keyOrPhrase, fallback = '') => {
     if (!keyOrPhrase) return fallback;
 
     const currentLangDict = TRANSLATIONS[language] || TRANSLATIONS.en;
     const fallbackLangDict = TRANSLATIONS.en;
 
-    // 1. Check dot notation in current language
     if (typeof keyOrPhrase === 'string' && keyOrPhrase.includes('.')) {
-      const parts = keyOrPhrase.split('.');
-      let curr = currentLangDict;
-      let found = true;
-      for (const part of parts) {
-        if (curr && typeof curr === 'object' && part in curr) {
-          curr = curr[part];
-        } else {
-          found = false;
-          break;
-        }
-      }
-      if (found && typeof curr === 'string') return curr;
-
-      // Check dot notation in English fallback
-      let eng = fallbackLangDict;
-      let engFound = true;
-      for (const part of parts) {
-        if (eng && typeof eng === 'object' && part in eng) {
-          eng = eng[part];
-        } else {
-          engFound = false;
-          break;
-        }
-      }
-      if (engFound && typeof eng === 'string') return eng;
+      const resolved = resolveDotKey(currentLangDict, keyOrPhrase)
+        ?? resolveDotKey(fallbackLangDict, keyOrPhrase);
+      if (resolved !== null) return resolved;
     }
 
-    // 2. Check phrases dictionary in current language
-    if (currentLangDict?.phrases && currentLangDict.phrases[keyOrPhrase]) {
+    if (currentLangDict?.phrases?.[keyOrPhrase]) {
       return currentLangDict.phrases[keyOrPhrase];
     }
 
-    // 3. Case-insensitive phrase lookup in current language
-    if (currentLangDict?.phrases && typeof keyOrPhrase === 'string') {
+    if (typeof keyOrPhrase === 'string') {
       const lower = keyOrPhrase.toLowerCase().trim();
-      const matchedKey = Object.keys(currentLangDict.phrases).find(
-        (k) => k.toLowerCase() === lower
-      );
-      if (matchedKey) return currentLangDict.phrases[matchedKey];
+      const lowerMatch = LOWERCASE_PHRASE_MAPS[language]?.get(lower);
+      if (lowerMatch) return lowerMatch;
     }
 
-    // 4. Direct top-level key in current language
     if (typeof currentLangDict?.[keyOrPhrase] === 'string') {
       return currentLangDict[keyOrPhrase];
     }
 
-    // 5. English phrase dictionary fallback
-    if (fallbackLangDict?.phrases && fallbackLangDict.phrases[keyOrPhrase]) {
+    if (fallbackLangDict?.phrases?.[keyOrPhrase]) {
       return fallbackLangDict.phrases[keyOrPhrase];
     }
 
-    // 6. Return fallback or original key
     return fallback || keyOrPhrase;
-  };
+  }, [language]);
 
-  const currentLangObj =
-    SUPPORTED_LANGUAGES.find((l) => l.code === language) || SUPPORTED_LANGUAGES[0];
+  const contextValue = useMemo(() => {
+    const currentLangObj =
+      SUPPORTED_LANGUAGES.find((l) => l.code === language) || SUPPORTED_LANGUAGES[0];
+
+    return {
+      language,
+      currentLanguage: language,
+      currentLangObj,
+      changeLanguage,
+      t,
+      languages: SUPPORTED_LANGUAGES,
+      translations: TRANSLATIONS
+    };
+  }, [language, changeLanguage, t]);
 
   return (
-    <LanguageContext.Provider
-      value={{
-        language,
-        currentLanguage: language,
-        currentLangObj,
-        changeLanguage,
-        t,
-        languages: SUPPORTED_LANGUAGES,
-        translations: TRANSLATIONS
-      }}
-    >
+    <LanguageContext.Provider value={contextValue}>
       {children}
     </LanguageContext.Provider>
   );

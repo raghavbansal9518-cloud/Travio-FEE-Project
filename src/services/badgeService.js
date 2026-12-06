@@ -30,7 +30,7 @@ export const BADGE_DEFINITIONS = [
     target: 1,
     metric: 'trips',
     accent: '#ffd451',
-    image: '/images/hero-bg.jpg',
+    image: '/images/hero-bg.webp',
     related: ['adventure']
   },
   {
@@ -43,7 +43,7 @@ export const BADGE_DEFINITIONS = [
     target: 10,
     metric: 'trips',
     accent: '#b68aff',
-    image: '/images/hero-bg.jpg',
+    image: '/images/hero-bg.webp',
     related: ['cities']
   },
   {
@@ -56,7 +56,7 @@ export const BADGE_DEFINITIONS = [
     target: 5,
     metric: 'countries',
     accent: '#4ee5c1',
-    image: '/images/featured-destination.jpg',
+    image: '/images/featured-destination.webp',
     related: ['cities']
   },
   {
@@ -69,7 +69,7 @@ export const BADGE_DEFINITIONS = [
     target: 5,
     metric: 'cities',
     accent: '#ffad55',
-    image: '/images/paris_bg.png',
+    image: '/images/paris_bg.webp',
     related: ['cities']
   },
   {
@@ -82,7 +82,7 @@ export const BADGE_DEFINITIONS = [
     target: 5,
     metric: 'mountains',
     accent: '#48bfff',
-    image: '/images/swiss_alps_bg.png',
+    image: '/images/swiss_alps_bg.webp',
     related: ['mountains']
   },
   {
@@ -95,7 +95,7 @@ export const BADGE_DEFINITIONS = [
     target: 5,
     metric: 'beaches',
     accent: '#28dfd3',
-    image: '/images/beach.jpg',
+    image: '/images/beach.webp',
     related: ['beaches']
   },
   {
@@ -108,7 +108,7 @@ export const BADGE_DEFINITIONS = [
     target: 5,
     metric: 'culture',
     accent: '#ff71cf',
-    image: '/images/japan.jpg',
+    image: '/images/japan.webp',
     related: ['historical']
   },
   {
@@ -121,7 +121,7 @@ export const BADGE_DEFINITIONS = [
     target: 5,
     metric: 'adventures',
     accent: '#ff9a56',
-    image: '/images/adventure.jpg',
+    image: '/images/adventure.webp',
     related: ['adventure']
   },
   {
@@ -134,7 +134,7 @@ export const BADGE_DEFINITIONS = [
     target: 10,
     metric: 'photos',
     accent: '#65c8ff',
-    image: '/images/japan.jpg',
+    image: '/images/japan.webp',
     related: ['nature']
   },
   {
@@ -147,7 +147,7 @@ export const BADGE_DEFINITIONS = [
     target: 3,
     metric: 'wishlist',
     accent: '#f43f5e',
-    image: '/images/featured-destination.jpg',
+    image: '/images/featured-destination.webp',
     related: ['beaches', 'mountains']
   }
 ];

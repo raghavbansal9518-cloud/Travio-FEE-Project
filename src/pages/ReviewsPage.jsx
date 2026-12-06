@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import Header from '../components/Header';
+import Header from '../components/common/Header';
 import { useTravel } from '../context/TravelContext';
 import { useLanguage } from '../context/LanguageContext';
 
@@ -91,7 +91,7 @@ export default function ReviewsPage() {
     setReviews(updated);
     try {
       localStorage.setItem('travio_user_reviews', JSON.stringify(updated));
-    } catch (err) {
+    } catch (_err) {
       // ignore
     }
 
@@ -108,7 +108,7 @@ export default function ReviewsPage() {
     setReviews(updated);
     try {
       localStorage.setItem('travio_user_reviews', JSON.stringify(updated));
-    } catch (err) {
+    } catch (_err) {
       // ignore
     }
     showToast?.('Thanks for your feedback! 👍', 'info');

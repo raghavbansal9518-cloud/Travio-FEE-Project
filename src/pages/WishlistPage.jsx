@@ -1,12 +1,12 @@
 import { useState, useEffect, useMemo } from 'react';
-import Header from '../components/Header';
+import Header from '../components/common/Header';
 import { useNavigate } from 'react-router-dom';
 import { useTravel } from '../context/TravelContext';
 import { useLanguage } from '../context/LanguageContext';
 
 export default function WishlistPage() {
   const navigate = useNavigate();
-  const { wishlist, updateWishlistStatus, removeFromWishlist, showToast } = useTravel();
+  const { wishlist, updateWishlistStatus, removeFromWishlist } = useTravel();
   const { t } = useLanguage();
   
   // Filters: Category & Status

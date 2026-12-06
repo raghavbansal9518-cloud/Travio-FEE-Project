@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import Header from '../components/Header';
+import Header from '../components/common/Header';
 import { useTravel } from '../context/TravelContext';
 import { useLanguage } from '../context/LanguageContext';
 import { DEFAULT_DEMO_FAVORITES, DEMO_JOURNAL_ENTRIES } from '../data/journalEntries';
 import { getJournalOwner, loadJournalData, saveDemoState, saveUserEntries } from '../services/journalService';
-import './JournalPage.css';
+import '../styles/JournalPage.css';
 
 const FILTERS = [
   { id: 'all', label: 'All Entries', icon: 'auto_stories' },
@@ -15,7 +15,7 @@ const FILTERS = [
   { id: 'favorite', label: 'Favorites', icon: 'favorite' }
 ];
 
-const FALLBACK_IMAGE = '/images/hero-bg.jpg';
+const FALLBACK_IMAGE = '/images/hero-bg.webp';
 
 function getToday() {
   const now = new Date();
@@ -675,7 +675,7 @@ export default function JournalPage() {
   return (
     <>
       <Header variant="journal" />
-      <main className="journal-page">
+      <div className="journal-page">
         <section className="journal-hero" aria-labelledby="journal-title">
           <div className="journal-hero__image" aria-hidden="true" />
           <svg className="journal-flight-path" viewBox="0 0 460 115" fill="none" aria-hidden="true">
@@ -794,7 +794,7 @@ export default function JournalPage() {
             </aside>
           </div>
         </div>
-      </main>
+      </div>
 
       {(isCreating || modalEntry) && (
         <JournalEntryForm

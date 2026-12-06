@@ -1,79 +1,71 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { useLanguage } from '../context/LanguageContext';
 import { SLIDES, CAROUSEL_INTERVAL } from '../data/slides';
-import { loginUser, registerUser, resetPassword } from '../services/userProfileService';
+import { loginUser, loginDemoAccount, registerUser, resetPassword } from '../services/userProfileService';
+import '../styles/AuthPage.css';
 
-// ===== ICONS =====
 const CompassLogoIcon = () => (
   <span className="material-symbols-rounded" style={{ fontSize: '24px' }}>flight_takeoff</span>
 );
 
 const ArrowRightIcon = () => (
   <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-    <path d="M2.333 7h9.334M8.167 4.667L10.5 7l-2.333 2.333" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+    <path d="M2.333 7h9.334M8.167 4.667L10.5 7l-2.333 2.333" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 );
 
 const ArrowLeftIcon = () => (
   <svg width="18" height="18" viewBox="0 0 16 16" fill="none">
-    <path d="M10 3L5 8l5 5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+    <path d="M10 3L5 8l5 5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 );
 
 const EyeIcon = ({ open }) => open ? (
   <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
-    <path d="M1.5 9s3-5.25 7.5-5.25S16.5 9 16.5 9s-3 5.25-7.5 5.25S1.5 9 1.5 9z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-    <circle cx="9" cy="9" r="2.25" stroke="currentColor" strokeWidth="1.5"/>
+    <path d="M1.5 9s3-5.25 7.5-5.25S16.5 9 16.5 9s-3 5.25-7.5 5.25S1.5 9 1.5 9z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    <circle cx="9" cy="9" r="2.25" stroke="currentColor" strokeWidth="1.5" />
   </svg>
 ) : (
   <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
-    <path d="M2.25 2.25l13.5 13.5M7.575 7.575A2.25 2.25 0 0011.37 11.37M4.725 4.725C3.097 5.815 1.5 9 1.5 9s3 5.25 7.5 5.25c1.433 0 2.761-.382 3.909-1.045M8.1 3.81C8.39 3.77 8.69 3.75 9 3.75c4.5 0 7.5 5.25 7.5 5.25s-.66 1.154-1.815 2.31" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+    <path d="M2.25 2.25l13.5 13.5M7.575 7.575A2.25 2.25 0 0011.37 11.37M4.725 4.725C3.097 5.815 1.5 9 1.5 9s3 5.25 7.5 5.25c1.433 0 2.761-.382 3.909-1.045M8.1 3.81C8.39 3.77 8.69 3.75 9 3.75c4.5 0 7.5 5.25 7.5 5.25s-.66 1.154-1.815 2.31" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 );
 
 const EmailIcon = () => (
   <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-    <rect x="1.5" y="3.5" width="13" height="9" rx="1.5" stroke="currentColor" strokeWidth="1.4"/>
-    <path d="M1.5 5.5L8 9.5l6.5-4" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round"/>
+    <rect x="1.5" y="3.5" width="13" height="9" rx="1.5" stroke="currentColor" strokeWidth="1.4" />
+    <path d="M1.5 5.5L8 9.5l6.5-4" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
   </svg>
 );
 
 const LockIcon = () => (
   <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-    <rect x="2.5" y="7" width="11" height="8" rx="1.5" stroke="currentColor" strokeWidth="1.4"/>
-    <path d="M4.5 7V5a3.5 3.5 0 017 0v2" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round"/>
+    <rect x="2.5" y="7" width="11" height="8" rx="1.5" stroke="currentColor" strokeWidth="1.4" />
+    <path d="M4.5 7V5a3.5 3.5 0 017 0v2" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
   </svg>
 );
 
 const UserIcon = () => (
   <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-    <circle cx="8" cy="5.5" r="2.5" stroke="currentColor" strokeWidth="1.4"/>
-    <path d="M2 13.5c0-2.485 2.686-4.5 6-4.5s6 2.015 6 4.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round"/>
+    <circle cx="8" cy="5.5" r="2.5" stroke="currentColor" strokeWidth="1.4" />
+    <path d="M2 13.5c0-2.485 2.686-4.5 6-4.5s6 2.015 6 4.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
   </svg>
 );
 
 const ErrorIcon = () => (
   <svg width="13" height="13" viewBox="0 0 12 12" fill="none">
-    <circle cx="6" cy="6" r="5" stroke="currentColor" strokeWidth="1.3"/>
-    <path d="M6 3.5v3M6 8h.005" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round"/>
+    <circle cx="6" cy="6" r="5" stroke="currentColor" strokeWidth="1.3" />
+    <path d="M6 3.5v3M6 8h.005" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
   </svg>
 );
 
-const CheckCircleIcon = () => (
-  <svg width="46" height="46" viewBox="0 0 48 48" fill="none">
-    <circle cx="24" cy="24" r="22" stroke="#8b5cf6" strokeWidth="2.5"/>
-    <path d="M14 24l7 7 13-14" stroke="#a78bfa" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
-  </svg>
-);
-
-// ===== CAROUSEL HOOK =====
 function useCarousel(total, interval) {
   const [current, setCurrent] = useState(0);
   const timerRef = useRef(null);
 
   const next = useCallback(() => {
-    setCurrent(prev => (prev + 1) % total);
+    setCurrent((prev) => (prev + 1) % total);
   }, [total]);
 
   const go = useCallback((idx) => {
@@ -94,30 +86,23 @@ function useCarousel(total, interval) {
   return { current, manualGo };
 }
 
-// ===== INLINE SUCCESS STATE =====
-function SuccessBanner({ type, onProceed }) {
-  const isLogin = type === 'login';
-  return (
-    <div className="success-banner">
-      <CheckCircleIcon />
-      <div className="success-banner__text">
-        <h3 className="success-banner__title">
-          {isLogin ? 'Welcome Back!' : 'Account Created Successfully!'}
-        </h3>
-        <p className="success-banner__desc">
-          {isLogin
-            ? 'Signed in to Travio. Redirecting to your dashboard...'
-            : 'Welcome to Travio! Taking you to the travel portal...'}
-        </p>
-      </div>
-      <button type="button" className="btn-success-action" onClick={onProceed}>
-        Go to Website Now →
-      </button>
-    </div>
-  );
+function useIsMobile(breakpoint = 768) {
+  const [isMobile, setIsMobile] = useState(() => (
+    typeof window !== 'undefined' ? window.innerWidth <= breakpoint : false
+  ));
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return undefined;
+    const mq = window.matchMedia(`(max-width: ${breakpoint}px)`);
+    const update = () => setIsMobile(mq.matches);
+    update();
+    mq.addEventListener('change', update);
+    return () => mq.removeEventListener('change', update);
+  }, [breakpoint]);
+
+  return isMobile;
 }
 
-// ===== INPUT COMPONENT =====
 function InputField({ label, type = 'text', placeholder, value, onChange, error, icon, hasPassword, id, autoComplete }) {
   const [showPw, setShowPw] = useState(false);
   const inputType = hasPassword ? (showPw ? 'text' : 'password') : type;
@@ -142,7 +127,7 @@ function InputField({ label, type = 'text', placeholder, value, onChange, error,
           <button
             type="button"
             className="input-action"
-            onClick={() => setShowPw(s => !s)}
+            onClick={() => setShowPw((s) => !s)}
             aria-label={showPw ? 'Hide password' : 'Show password'}
           >
             <EyeIcon open={showPw} />
@@ -158,16 +143,22 @@ function InputField({ label, type = 'text', placeholder, value, onChange, error,
   );
 }
 
-
-// ===== SIGNUP FORM =====
-function SignUpForm({ onSwitch, onSuccess }) {
+function SignUpForm({ onSwitch, onSuccess, idPrefix = '' }) {
   const { t } = useLanguage();
   const [fields, setFields] = useState({ firstName: '', lastName: '', email: '', password: '' });
   const [errors, setErrors] = useState({});
   const [shake, setShake] = useState(false);
-  const [success, setSuccess] = useState(false);
+  const shakeTimerRef = useRef(null);
 
-  const set = (key) => (e) => setFields(f => ({ ...f, [key]: e.target.value }));
+  useEffect(() => () => clearTimeout(shakeTimerRef.current), []);
+
+  const set = (key) => (e) => setFields((f) => ({ ...f, [key]: e.target.value }));
+
+  const triggerShake = () => {
+    clearTimeout(shakeTimerRef.current);
+    setShake(true);
+    shakeTimerRef.current = setTimeout(() => setShake(false), 500);
+  };
 
   const validate = () => {
     const errs = {};
@@ -183,8 +174,7 @@ function SignUpForm({ onSwitch, onSuccess }) {
     const errs = validate();
     if (Object.keys(errs).length) {
       setErrors(errs);
-      setShake(true);
-      setTimeout(() => setShake(false), 500);
+      triggerShake();
       return;
     }
     setErrors({});
@@ -200,8 +190,7 @@ function SignUpForm({ onSwitch, onSuccess }) {
       onSuccess();
     } else {
       setErrors({ email: result.error || 'Failed to create account.' });
-      setShake(true);
-      setTimeout(() => setShake(false), 500);
+      triggerShake();
     }
   };
 
@@ -219,7 +208,8 @@ function SignUpForm({ onSwitch, onSuccess }) {
         <div className={`form-body${shake ? ' form-shake' : ''}`}>
           <div className="form-row form-field">
             <InputField
-              id="firstName"
+              id={`${idPrefix}firstName`}
+              label="First name"
               placeholder="First name"
               value={fields.firstName}
               onChange={set('firstName')}
@@ -228,7 +218,8 @@ function SignUpForm({ onSwitch, onSuccess }) {
               autoComplete="given-name"
             />
             <InputField
-              id="lastName"
+              id={`${idPrefix}lastName`}
+              label="Last name"
               placeholder="Last name"
               value={fields.lastName}
               onChange={set('lastName')}
@@ -239,7 +230,8 @@ function SignUpForm({ onSwitch, onSuccess }) {
 
           <div className="form-field">
             <InputField
-              id="email"
+              id={`${idPrefix}email`}
+              label="Email address"
               type="email"
               placeholder="Email address"
               value={fields.email}
@@ -252,8 +244,9 @@ function SignUpForm({ onSwitch, onSuccess }) {
 
           <div className="form-field">
             <InputField
-              id="password"
-              placeholder="Create a password"
+              id={`${idPrefix}password`}
+              label="Password"
+              placeholder="Create a password (min 6 characters)"
               value={fields.password}
               onChange={set('password')}
               error={errors.password}
@@ -268,20 +261,30 @@ function SignUpForm({ onSwitch, onSuccess }) {
               {t('auth.signUp')}
             </button>
           </div>
+          <p className="auth-demo-disclaimer">
+            Demo account mode: credentials are stored locally in this browser.
+          </p>
         </div>
       </form>
     </div>
   );
 }
 
-// ===== FORGOT PASSWORD FORM =====
-function ForgotPasswordForm({ onBack, onSuccess }) {
+function ForgotPasswordForm({ onBack, onSuccess, idPrefix = '' }) {
   const [fields, setFields] = useState({ email: '', newPassword: '', confirmPassword: '' });
   const [errors, setErrors] = useState({});
   const [shake, setShake] = useState(false);
   const [successMsg, setSuccessMsg] = useState('');
+  const timersRef = useRef([]);
 
-  const set = (key) => (e) => setFields(f => ({ ...f, [key]: e.target.value }));
+  useEffect(() => () => timersRef.current.forEach(clearTimeout), []);
+
+  const set = (key) => (e) => setFields((f) => ({ ...f, [key]: e.target.value }));
+
+  const triggerShake = () => {
+    setShake(true);
+    timersRef.current.push(setTimeout(() => setShake(false), 500));
+  };
 
   const validate = () => {
     const errs = {};
@@ -296,66 +299,37 @@ function ForgotPasswordForm({ onBack, onSuccess }) {
     const errs = validate();
     if (Object.keys(errs).length) {
       setErrors(errs);
-      setShake(true);
-      setTimeout(() => setShake(false), 500);
+      triggerShake();
       return;
     }
 
     const result = resetPassword(fields.email, fields.newPassword);
     if (!result.success) {
       setErrors({ email: result.error });
-      setShake(true);
-      setTimeout(() => setShake(false), 500);
+      triggerShake();
       return;
     }
 
     setSuccessMsg(result.message || 'Password reset successful! You can now log in.');
-    setTimeout(() => {
+    timersRef.current.push(setTimeout(() => {
       onSuccess();
-    }, 1600);
+    }, 1400));
   };
 
   return (
     <div className="form-view entering">
       <div className="form-header form-field">
-        <button
-          type="button"
-          onClick={onBack}
-          style={{
-            background: 'none',
-            border: 'none',
-            color: 'var(--color-primary-light, #a78bfa)',
-            fontSize: '0.85rem',
-            cursor: 'pointer',
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '6px',
-            marginBottom: '12px',
-            padding: 0
-          }}
-        >
+        <button type="button" onClick={onBack} className="auth-inline-back-btn">
           <ArrowLeftIcon />
           <span>Back to Login</span>
         </button>
         <p className="form-header__label">Account Security</p>
         <h1 className="form-header__title">Reset Password</h1>
-        <p className="form-header__subtitle">Enter your registered email and create a new secure password.</p>
+        <p className="form-header__subtitle">Enter your registered email and create a new password.</p>
       </div>
 
       {successMsg ? (
-        <div
-          style={{
-            background: 'rgba(16, 185, 129, 0.15)',
-            border: '1px solid rgba(16, 185, 129, 0.4)',
-            color: '#34d399',
-            padding: '16px',
-            borderRadius: '12px',
-            textAlign: 'center',
-            fontSize: '0.9rem',
-            fontWeight: 600,
-            marginTop: '12px'
-          }}
-        >
+        <div className="auth-success-alert" role="status">
           {successMsg}
         </div>
       ) : (
@@ -363,7 +337,8 @@ function ForgotPasswordForm({ onBack, onSuccess }) {
           <div className={`form-body${shake ? ' form-shake' : ''}`}>
             <div className="form-field">
               <InputField
-                id="reset-email"
+                id={`${idPrefix}reset-email`}
+                label="Registered email"
                 type="email"
                 placeholder="Registered email address"
                 value={fields.email}
@@ -376,7 +351,8 @@ function ForgotPasswordForm({ onBack, onSuccess }) {
 
             <div className="form-field">
               <InputField
-                id="new-password"
+                id={`${idPrefix}new-password`}
+                label="New password"
                 placeholder="New password (min 6 characters)"
                 value={fields.newPassword}
                 onChange={set('newPassword')}
@@ -389,7 +365,8 @@ function ForgotPasswordForm({ onBack, onSuccess }) {
 
             <div className="form-field">
               <InputField
-                id="confirm-password"
+                id={`${idPrefix}confirm-password`}
+                label="Confirm new password"
                 placeholder="Confirm new password"
                 value={fields.confirmPassword}
                 onChange={set('confirmPassword')}
@@ -402,7 +379,7 @@ function ForgotPasswordForm({ onBack, onSuccess }) {
 
             <div className="form-field" style={{ marginTop: '8px' }}>
               <button type="submit" className="btn-primary">
-                Reset & Save Password
+                Reset &amp; Save Password
               </button>
             </div>
           </div>
@@ -412,23 +389,29 @@ function ForgotPasswordForm({ onBack, onSuccess }) {
   );
 }
 
-// ===== LOGIN FORM =====
-function LoginForm({ onSwitch, onForgotPassword, onSuccess }) {
+function LoginForm({ onSwitch, onForgotPassword, onSuccess, idPrefix = '' }) {
   const { t } = useLanguage();
   const [fields, setFields] = useState({ email: '', password: '' });
   const [errors, setErrors] = useState({});
   const [shake, setShake] = useState(false);
+  const shakeTimerRef = useRef(null);
 
-  const set = (key) => (e) => setFields(f => ({ ...f, [key]: e.target.value }));
+  useEffect(() => () => clearTimeout(shakeTimerRef.current), []);
 
-  const handleDemoAarav = () => {
-    setFields({ email: 'aarav.sharma@example.com', password: 'password123' });
-    setErrors({});
+  const set = (key) => (e) => setFields((f) => ({ ...f, [key]: e.target.value }));
+
+  const triggerShake = () => {
+    clearTimeout(shakeTimerRef.current);
+    setShake(true);
+    shakeTimerRef.current = setTimeout(() => setShake(false), 500);
   };
 
-  const handleDemoRaghav = () => {
-    setFields({ email: 'raghav@travio.io', password: 'password123' });
-    setErrors({});
+  const handleDemoLogin = () => {
+    const result = loginDemoAccount();
+    if (result.success) {
+      setErrors({});
+      onSuccess();
+    }
   };
 
   const validate = () => {
@@ -443,8 +426,7 @@ function LoginForm({ onSwitch, onForgotPassword, onSuccess }) {
     const errs = validate();
     if (Object.keys(errs).length) {
       setErrors(errs);
-      setShake(true);
-      setTimeout(() => setShake(false), 500);
+      triggerShake();
       return;
     }
 
@@ -454,8 +436,7 @@ function LoginForm({ onSwitch, onForgotPassword, onSuccess }) {
       onSuccess();
     } else {
       setErrors({ email: result.error || 'Invalid email or password' });
-      setShake(true);
-      setTimeout(() => setShake(false), 500);
+      triggerShake();
     }
   };
 
@@ -464,14 +445,15 @@ function LoginForm({ onSwitch, onForgotPassword, onSuccess }) {
       <div className="form-header form-field">
         <p className="form-header__label">Log in to Travio</p>
         <h1 className="form-header__title">{t('auth.welcome')}</h1>
-        <p className="form-header__subtitle">Enter your details to plan your next travel experience.</p>
+        <p className="form-header__subtitle">Sign in to manage trips, bookings, and your travel journal.</p>
       </div>
 
       <form onSubmit={handleSubmit} noValidate>
         <div className={`form-body${shake ? ' form-shake' : ''}`}>
           <div className="form-field">
             <InputField
-              id="login-email"
+              id={`${idPrefix}login-email`}
+              label="Email address"
               type="email"
               placeholder="Email address"
               value={fields.email}
@@ -484,7 +466,8 @@ function LoginForm({ onSwitch, onForgotPassword, onSuccess }) {
 
           <div className="form-field">
             <InputField
-              id="login-password"
+              id={`${idPrefix}login-password`}
+              label="Password"
               placeholder="Enter your password"
               value={fields.password}
               onChange={set('password')}
@@ -495,19 +478,8 @@ function LoginForm({ onSwitch, onForgotPassword, onSuccess }) {
             />
           </div>
 
-          <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '-4px', marginBottom: '10px' }}>
-            <button
-              type="button"
-              onClick={onForgotPassword}
-              style={{
-                background: 'none',
-                border: 'none',
-                color: 'var(--color-primary-light, #a78bfa)',
-                fontSize: '0.82rem',
-                cursor: 'pointer',
-                padding: '2px 0'
-              }}
-            >
+          <div className="auth-forgot-row">
+            <button type="button" onClick={onForgotPassword} className="auth-link-btn">
               Forgot Password?
             </button>
           </div>
@@ -516,39 +488,15 @@ function LoginForm({ onSwitch, onForgotPassword, onSuccess }) {
             <button type="submit" className="btn-primary">{t('auth.signIn')}</button>
           </div>
 
-          {/* Quick Demo: Aarav Sharma only */}
-          <div
-            style={{
-              display: 'flex',
-              gap: '8px',
-              marginTop: '14px',
-              padding: '10px 14px',
-              background: 'rgba(255, 255, 255, 0.05)',
-              border: '1px solid rgba(168, 85, 247, 0.25)',
-              borderRadius: '12px',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              fontSize: '0.8rem'
-            }}
-          >
-            <span style={{ color: 'rgba(255, 255, 255, 0.75)' }}>Demo Account:</span>
+          <div className="auth-demo-box">
+            <span>Demo Explorer Account (Aarav Sharma)</span>
             <button
               type="button"
-              onClick={handleDemoAarav}
-              title="Auto-fill Aarav Sharma's credentials"
-              style={{
-                background: 'linear-gradient(135deg, rgba(124, 58, 237, 0.25) 0%, rgba(56, 189, 248, 0.25) 100%)',
-                border: '1px solid rgba(168, 85, 247, 0.5)',
-                color: '#c084fc',
-                borderRadius: '8px',
-                padding: '6px 14px',
-                fontSize: '0.78rem',
-                cursor: 'pointer',
-                fontWeight: 700,
-                transition: 'all 0.2s ease'
-              }}
+              onClick={handleDemoLogin}
+              className="auth-demo-btn"
+              title="Enter using Aarav Sharma's demo explorer account"
             >
-              Fill Aarav Credentials
+              Use Demo Account
             </button>
           </div>
 
@@ -556,14 +504,16 @@ function LoginForm({ onSwitch, onForgotPassword, onSuccess }) {
             Don't have an account?{' '}
             <button type="button" onClick={onSwitch}>Create Account</button>
           </div>
+          <p className="auth-demo-disclaimer">
+            Frontend demo authentication only — accounts are saved locally in this browser.
+          </p>
         </div>
       </form>
     </div>
   );
 }
 
-// ===== DESKTOP CAROUSEL PANEL =====
-function CarouselPanel({ current, onDotClick, onGoHome }) {
+function CarouselPanel({ current, onDotClick }) {
   return (
     <div className="carousel-panel" aria-label="Destinations carousel">
       {SLIDES.map((slide, idx) => (
@@ -586,6 +536,7 @@ function CarouselPanel({ current, onDotClick, onGoHome }) {
               {SLIDES.map((_, dotIdx) => (
                 <button
                   key={dotIdx}
+                  type="button"
                   className={`carousel-dot${current === dotIdx ? ' active' : ''}`}
                   onClick={() => onDotClick(dotIdx)}
                   role="tab"
@@ -597,111 +548,87 @@ function CarouselPanel({ current, onDotClick, onGoHome }) {
           </div>
         </div>
       ))}
-
-
     </div>
   );
 }
 
-// ===== DESKTOP AUTH CONTAINER =====
-function DesktopAuth({ onGoHome }) {
+function DesktopAuth({ onAuthSuccess, onExploreGuest }) {
   const { current, manualGo } = useCarousel(SLIDES.length, CAROUSEL_INTERVAL);
-  // Default to 'login' so user sees login first
   const [view, setView] = useState('login');
   const [transitioning, setTransitioning] = useState(false);
+  const transitionTimerRef = useRef(null);
+
+  useEffect(() => () => clearTimeout(transitionTimerRef.current), []);
 
   const switchTo = (newView) => {
     if (transitioning || newView === view) return;
     setTransitioning(true);
-    setTimeout(() => {
+    transitionTimerRef.current = setTimeout(() => {
       setView(newView);
       setTransitioning(false);
-    }, 280);
+    }, 220);
   };
 
   return (
-    <div className="auth-container" role="main">
-      <CarouselPanel current={current} onDotClick={manualGo} onGoHome={onGoHome} />
-      <div className="form-panel">
-        
-        {/* Logo shifted to the other side (Form Panel) */}
-        <button onClick={onGoHome} className="carousel-logo" style={{ background: 'none', border: 'none', cursor: 'pointer', position: 'absolute', top: '32px', left: '48px' }}>
-          <div className="carousel-logo__icon">
-            <CompassLogoIcon />
+    <div className="auth-page">
+      <div className="auth-container" role="main">
+        <CarouselPanel current={current} onDotClick={manualGo} />
+        <div className="form-panel">
+          <button
+            type="button"
+            onClick={onExploreGuest}
+            className="carousel-logo auth-brand-top-btn"
+          >
+            <div className="carousel-logo__icon">
+              <CompassLogoIcon />
+            </div>
+            <span className="carousel-logo__text">Travio</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onExploreGuest}
+            className="back-to-website-btn auth-skip-btn"
+          >
+            <span>Explore as Guest</span>
+            <ArrowRightIcon />
+          </button>
+
+          <div className="form-wrapper" aria-live="polite" style={{ marginTop: '40px' }}>
+            {!transitioning && (
+              view === 'signup' ? (
+                <SignUpForm onSwitch={() => switchTo('login')} onSuccess={onAuthSuccess} />
+              ) : view === 'forgot' ? (
+                <ForgotPasswordForm onBack={() => switchTo('login')} onSuccess={() => switchTo('login')} />
+              ) : (
+                <LoginForm
+                  onSwitch={() => switchTo('signup')}
+                  onForgotPassword={() => switchTo('forgot')}
+                  onSuccess={onAuthSuccess}
+                />
+              )
+            )}
           </div>
-          <span className="carousel-logo__text">Travio</span>
-        </button>
-
-        {/* Back to Website button on top right */}
-        <button
-          type="button"
-          onClick={onGoHome}
-          className="back-to-website-btn"
-          style={{
-            position: 'absolute',
-            top: '32px',
-            right: '48px',
-            background: 'rgba(255, 255, 255, 0.08)',
-            border: '1px solid rgba(255, 255, 255, 0.15)',
-            color: '#ffffff',
-            padding: '8px 16px',
-            borderRadius: '999px',
-            fontSize: '0.85rem',
-            fontWeight: 500,
-            cursor: 'pointer',
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '8px',
-            backdropFilter: 'blur(8px)',
-            transition: 'all 0.2s ease',
-          }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.background = 'rgba(106, 76, 255, 0.25)';
-            e.currentTarget.style.borderColor = 'rgba(106, 76, 255, 0.5)';
-            e.currentTarget.style.transform = 'translateY(-1px)';
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)';
-            e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.15)';
-            e.currentTarget.style.transform = 'translateY(0)';
-          }}
-        >
-          <span>Skip for now</span>
-          <ArrowRightIcon />
-        </button>
-
-        <div className="form-wrapper" aria-live="polite" style={{ marginTop: '40px' }}>
-          {!transitioning && (
-            view === 'signup' ? (
-              <SignUpForm onSwitch={() => switchTo('login')} onSuccess={onGoHome} />
-            ) : view === 'forgot' ? (
-              <ForgotPasswordForm onBack={() => switchTo('login')} onSuccess={() => switchTo('login')} />
-            ) : (
-              <LoginForm
-                onSwitch={() => switchTo('signup')}
-                onForgotPassword={() => switchTo('forgot')}
-                onSuccess={onGoHome}
-              />
-            )
-          )}
         </div>
       </div>
     </div>
   );
 }
 
-// ===== MOBILE BOTTOM SHEET =====
 function MobileBottomSheet({ type, onClose, onContinue }) {
   const [closing, setClosing] = useState(false);
+  const timerRef = useRef(null);
+
+  useEffect(() => () => clearTimeout(timerRef.current), []);
 
   const handleClose = () => {
     setClosing(true);
-    setTimeout(onClose, 250);
+    timerRef.current = setTimeout(onClose, 220);
   };
 
   const handleContinue = () => {
     setClosing(true);
-    setTimeout(onContinue, 250);
+    timerRef.current = setTimeout(onContinue, 220);
   };
 
   const isLogin = type === 'login';
@@ -716,9 +643,9 @@ function MobileBottomSheet({ type, onClose, onContinue }) {
         <p className="mobile-sheet__desc">
           {isLogin
             ? 'Sign in to access your saved trips and customized itineraries.'
-            : 'Create your free account to unlock premium destination guides.'}
+            : 'Create your free demo account to unlock saved itineraries and journals.'}
         </p>
-        <button className="btn-primary" onClick={handleContinue}>
+        <button type="button" className="btn-primary" onClick={handleContinue}>
           {isLogin ? 'Continue to Login →' : 'Continue to Sign Up →'}
         </button>
       </div>
@@ -726,165 +653,66 @@ function MobileBottomSheet({ type, onClose, onContinue }) {
   );
 }
 
-// ===== MOBILE FULL-SCREEN FORM PAGE =====
-function MobileFormPage({ view, onBack, onSwitch, onGoHome }) {
-  const [fields, setFields] = useState({ firstName: '', lastName: '', email: '', password: '' });
-  const [errors, setErrors] = useState({});
-  const [shake, setShake] = useState(false);
-  const [success, setSuccess] = useState(false);
-  const isLogin = view === 'login';
-
-  const set = (key) => (e) => setFields(f => ({ ...f, [key]: e.target.value }));
-
-  const validate = () => {
-    const errs = {};
-    if (!isLogin) {
-      if (!fields.firstName.trim()) errs.firstName = 'First name is required';
-      if (!fields.lastName.trim()) errs.lastName = 'Last name is required';
-    }
-    if (!fields.email.includes('@')) errs.email = 'Enter a valid email address';
-    if (!fields.password || fields.password.length < 6) errs.password = 'Password must be at least 6 characters';
-    return errs;
-  };
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    const errs = validate();
-    if (Object.keys(errs).length) {
-      setErrors(errs);
-      setShake(true);
-      setTimeout(() => setShake(false), 500);
-      return;
-    }
-    setErrors({});
-    // Redirect immediately without showing success banner
-    onGoHome();
-  };
+function MobileFormPage({ view, onBack, onSwitchView, onAuthSuccess, onExploreGuest }) {
+  const isSignup = view === 'signup';
+  const isForgot = view === 'forgot';
+  const title = isForgot ? 'Reset Password' : isSignup ? 'Create Travio Account' : 'Log In to Travio';
 
   return (
     <div className="mobile-form-page" role="main">
       <header className="mobile-form-page__header">
-        <button className="btn-back-mobile" onClick={onBack} aria-label="Go back to landing">
+        <button type="button" className="btn-back-mobile" onClick={onBack} aria-label="Go back to landing">
           <ArrowLeftIcon />
         </button>
-        <span className="mobile-form-page__header-title">
-          {isLogin ? 'Log In to Travio' : 'Create Travio Account'}
-        </span>
-        <button
-          type="button"
-          onClick={onGoHome}
-          style={{
-            marginLeft: 'auto',
-            background: 'none',
-            border: 'none',
-            color: 'var(--color-primary-light)',
-            fontSize: '0.82rem',
-            cursor: 'pointer',
-            fontWeight: 500,
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '4px'
-          }}
-        >
-          <span>Skip for now</span>
+        <span className="mobile-form-page__header-title">{title}</span>
+        <button type="button" onClick={onExploreGuest} className="auth-mobile-skip-btn">
+          <span>Guest Mode</span>
           <ArrowRightIcon />
         </button>
       </header>
 
       <div className="mobile-form-page__scroll">
         <div className="mobile-form-page__inner">
-          <div className="form-header" style={{ marginBottom: '24px' }}>
-                {isLogin && <p className="form-header__label">Travio Travel Account</p>}
-                <h1 className="form-header__title">{isLogin ? 'Welcome Back!' : 'Create Account'}</h1>
-                <p className="form-header__subtitle">
-                  {isLogin ? 'Log in to continue your travel plans.' : 'Sign up to discover beautiful destinations.'}
-                </p>
-              </div>
-
-              <form onSubmit={handleSubmit} noValidate>
-                <div className={`form-body${shake ? ' form-shake' : ''}`}>
-                  {!isLogin && (
-                    <>
-                      <InputField
-                        id="m-firstName"
-                        placeholder="First name"
-                        value={fields.firstName}
-                        onChange={set('firstName')}
-                        error={errors.firstName}
-                        icon={<UserIcon />}
-                        autoComplete="given-name"
-                      />
-                      <InputField
-                        id="m-lastName"
-                        placeholder="Last name"
-                        value={fields.lastName}
-                        onChange={set('lastName')}
-                        error={errors.lastName}
-                        autoComplete="family-name"
-                      />
-                    </>
-                  )}
-                  <InputField
-                    id="m-email"
-                    type="email"
-                    placeholder="Email address"
-                    value={fields.email}
-                    onChange={set('email')}
-                    error={errors.email}
-                    icon={<EmailIcon />}
-                    autoComplete="email"
-                  />
-                  <InputField
-                    id="m-password"
-                    placeholder="Password"
-                    value={fields.password}
-                    onChange={set('password')}
-                    error={errors.password}
-                    icon={<LockIcon />}
-                    hasPassword
-                    autoComplete={isLogin ? 'current-password' : 'new-password'}
-                  />
-
-
-                  <button type="submit" className="btn-primary" style={{ marginTop: '10px' }}>
-                    {isLogin ? 'Sign In' : 'Create Account'}
-                  </button>
-
-                  <div className="form-footer-switch" style={{ marginTop: '16px', paddingBottom: '24px' }}>
-                    {isLogin ? "Don't have an account? " : 'Already have an account? '}
-                    <button type="button" onClick={onSwitch}>
-                      {isLogin ? 'Create Account' : 'Log in'}
-                    </button>
-                  </div>
-                </div>
-              </form>
+          {isSignup ? (
+            <SignUpForm
+              idPrefix="m-"
+              onSwitch={() => onSwitchView('login')}
+              onSuccess={onAuthSuccess}
+            />
+          ) : isForgot ? (
+            <ForgotPasswordForm
+              idPrefix="m-"
+              onBack={() => onSwitchView('login')}
+              onSuccess={() => onSwitchView('login')}
+            />
+          ) : (
+            <LoginForm
+              idPrefix="m-"
+              onSwitch={() => onSwitchView('signup')}
+              onForgotPassword={() => onSwitchView('forgot')}
+              onSuccess={onAuthSuccess}
+            />
+          )}
         </div>
       </div>
     </div>
   );
 }
 
-// ===== MOBILE LANDING =====
-function MobileLanding({ onGoHome }) {
+function MobileLanding({ onAuthSuccess, onExploreGuest }) {
   const { t } = useLanguage();
   const { current, manualGo } = useCarousel(SLIDES.length, CAROUSEL_INTERVAL);
   const [sheet, setSheet] = useState(null);
-  const [formPage, setFormPage] = useState(null);
+  const [formView, setFormView] = useState(null);
 
-  const openSheet = (type) => setSheet(type);
-  const closeSheet = () => setSheet(null);
-  const goToForm = (type) => {
-    setSheet(null);
-    setFormPage(type);
-  };
-
-  if (formPage) {
+  if (formView) {
     return (
       <MobileFormPage
-        view={formPage}
-        onBack={() => setFormPage(null)}
-        onSwitch={() => setFormPage(formPage === 'login' ? 'signup' : 'login')}
-        onGoHome={onGoHome}
+        view={formView}
+        onBack={() => setFormView(null)}
+        onSwitchView={(nextView) => setFormView(nextView)}
+        onAuthSuccess={onAuthSuccess}
+        onExploreGuest={onExploreGuest}
       />
     );
   }
@@ -910,24 +738,8 @@ function MobileLanding({ onGoHome }) {
                 </div>
                 <span className="mobile-landing__logo-text">Travio</span>
               </div>
-              <button
-                type="button"
-                onClick={onGoHome}
-                style={{
-                  background: 'rgba(255, 255, 255, 0.1)',
-                  border: '1px solid rgba(255, 255, 255, 0.2)',
-                  color: '#fff',
-                  padding: '6px 14px',
-                  borderRadius: '999px',
-                  fontSize: '0.8rem',
-                  fontWeight: 500,
-                  cursor: 'pointer',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '6px'
-                }}
-              >
-                <span>Skip for now</span>
+              <button type="button" onClick={onExploreGuest} className="auth-mobile-pill-skip">
+                <span>Guest Mode</span>
                 <ArrowRightIcon />
               </button>
             </div>
@@ -940,6 +752,7 @@ function MobileLanding({ onGoHome }) {
                 {SLIDES.map((_, dotIdx) => (
                   <button
                     key={dotIdx}
+                    type="button"
                     className={`mobile-landing__dot${current === dotIdx ? ' active' : ''}`}
                     onClick={() => manualGo(dotIdx)}
                     role="tab"
@@ -950,10 +763,10 @@ function MobileLanding({ onGoHome }) {
               </div>
 
               <div className="mobile-landing__actions">
-                <button className="btn-primary" onClick={() => openSheet('login')}>
+                <button type="button" className="btn-primary" onClick={() => setSheet('login')}>
                   Log In
                 </button>
-                <button className="btn-outline" onClick={() => openSheet('signup')}>
+                <button type="button" className="btn-outline" onClick={() => setSheet('signup')}>
                   {t('auth.signUp')}
                 </button>
               </div>
@@ -965,30 +778,39 @@ function MobileLanding({ onGoHome }) {
       {sheet && (
         <MobileBottomSheet
           type={sheet}
-          onClose={closeSheet}
-          onContinue={() => goToForm(sheet)}
+          onClose={() => setSheet(null)}
+          onContinue={() => {
+            const nextView = sheet;
+            setSheet(null);
+            setFormView(nextView);
+          }}
         />
       )}
     </div>
   );
 }
 
-// ===== ROOT COMPONENT =====
 export default function AuthPage({ onLoginSuccess }) {
   const navigate = useNavigate();
+  const location = useLocation();
+  const isMobile = useIsMobile(768);
 
-  // Route to the dashboard instead of home
-  const handleGoHome = () => {
+  const redirectAfterAuth = () => {
     if (onLoginSuccess) onLoginSuccess();
-    navigate('/dashboard');
+    const fromState = location.state?.from;
+    const targetPath = fromState?.pathname
+      ? `${fromState.pathname}${fromState.search || ''}`
+      : '/dashboard';
+    navigate(targetPath, { replace: true });
   };
 
-  return (
-    <>
-      <div className="auth-page">
-        <DesktopAuth onGoHome={handleGoHome} />
-      </div>
-      <MobileLanding onGoHome={handleGoHome} />
-    </>
+  const exploreAsGuest = () => {
+    navigate('/explore');
+  };
+
+  return isMobile ? (
+    <MobileLanding onAuthSuccess={redirectAfterAuth} onExploreGuest={exploreAsGuest} />
+  ) : (
+    <DesktopAuth onAuthSuccess={redirectAfterAuth} onExploreGuest={exploreAsGuest} />
   );
 }

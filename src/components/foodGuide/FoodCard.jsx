@@ -10,7 +10,7 @@ export default function FoodCard({
   isInTrail
 }) {
   const { t } = useLanguage();
-  const isVeg = dish.diet === 'Veg' || dish.diet?.toLowerCase().includes('veg');
+  const isVeg = String(dish.diet || '').trim().toLowerCase() === 'veg';
 
   const handleImgError = (e) => {
     e.currentTarget.onerror = null;

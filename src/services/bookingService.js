@@ -6,18 +6,15 @@
 
 import {
   FLIGHTS_DATA,
-  TRAINS_DATA,
   HOTELS_DATA,
-  BUSES_DATA,
-  CABS_DATA,
   ACTIVITIES_DATA
-} from '../booking/bookingData.js';
+} from '../data/bookingData.js';
 import {
   getTodayDate,
   getFutureDate,
   formatDisplayDate,
   getCurrentTime24,
-  getCurrentTime12,
+  getNearestPickupTime,
   isToday,
   timeToMinutes,
   calculateArrivalTime,
@@ -28,18 +25,14 @@ import {
 const memoryCache = new Map();
 const SESSION_CACHE_PREFIX = 'travio_booking_cache_';
 
-// Gemini model hierarchy with proven quota availability
+// Currently supported Gemini Flash models
 const GEMINI_MODELS = [
-  'gemini-3.5-flash-lite',
-  'gemini-3.5-flash',
-  'gemini-3.6-flash',
-  'gemini-3.7-flash',
-  'gemini-flash-lite-latest'
+  'gemini-3.1-flash-lite',
+  'gemini-3.8-flash',
+  'gemini-2.5-flash-lite'
 ];
 
-/**
- * Check if the Gemini API is configured via the local secure proxy
- */
+let proxyStatusCheckedAt = 0;
 let proxyGeminiAvailable = true;
 export function isBookingApiConfigured() {
   return proxyGeminiAvailable;
@@ -60,7 +53,7 @@ function getCached(key) {
       memoryCache.set(normKey, parsed);
       return parsed;
     }
-  } catch (e) {
+  } catch (_e) {
     // ignore sessionStorage errors
   }
   return null;
@@ -71,7 +64,7 @@ function setCached(key, data) {
   memoryCache.set(normKey, data);
   try {
     sessionStorage.setItem(SESSION_CACHE_PREFIX + normKey, JSON.stringify(data));
-  } catch (e) {
+  } catch (_e) {
     // ignore sessionStorage quota errors
   }
 }
@@ -95,13 +88,13 @@ function cleanAndParseJSON(rawText) {
 
   try {
     return JSON.parse(text);
-  } catch (err) {
+  } catch (_err) {
     // Attempt regex extraction for json array or object
     const match = text.match(/(\[[\s\S]*\]|\{[\s\S]*\})/);
     if (match) {
       try {
         return JSON.parse(match[0]);
-      } catch (e) {
+      } catch (_e) {
         return null;
       }
     }
@@ -112,7 +105,12 @@ function cleanAndParseJSON(rawText) {
 /**
  * Query Gemini with model fallback and strict timeout
  */
-async function queryGemini(prompt, timeoutMs = 2500) {
+async function queryGemini(prompt, timeoutMs = 5000) {
+  // Retry status after 60s if previously reported unavailable
+  if (!proxyGeminiAvailable && Date.now() - proxyStatusCheckedAt < 60000) {
+    return null;
+  }
+
   for (const model of GEMINI_MODELS) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -138,20 +136,21 @@ async function queryGemini(prompt, timeoutMs = 2500) {
       if (!res.ok) {
         if (res.status === 503) {
           proxyGeminiAvailable = false;
+          proxyStatusCheckedAt = Date.now();
           return null;
         }
-        continue; // Try next model on HTTP error
+        continue;
       }
 
+      proxyGeminiAvailable = true;
       const data = await res.json();
       const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text;
       const parsed = cleanAndParseJSON(rawText);
       if (parsed) {
         return parsed;
       }
-    } catch (e) {
+    } catch {
       clearTimeout(timer);
-      // Timeout or network error -> try next model
     }
   }
 
@@ -162,7 +161,6 @@ async function queryGemini(prompt, timeoutMs = 2500) {
 // 1. DYNAMIC ROUTE-SPECIFIC FLIGHT GENERATION
 // ========================================================
 function generateDynamicFallbackFlights(fromCity, fromCode, toCity, toCode, departDate, cabinClass, directOnly) {
-  const isIntl = ['DXB', 'SIN', 'LHR', 'CDG', 'HND', 'NRT', 'BKK'].includes(toCode) || ['DXB', 'SIN', 'LHR', 'CDG'].includes(fromCode);
   const isEurope = ['LHR', 'CDG'].includes(toCode) || ['LHR', 'CDG'].includes(fromCode);
   const isDubai = toCode === 'DXB' || fromCode === 'DXB';
   const isSingapore = toCode === 'SIN' || fromCode === 'SIN';
@@ -247,7 +245,8 @@ function generateDynamicFallbackFlights(fromCity, fromCode, toCity, toCode, depa
       seatsLeft: 3 + idx * 2,
       refundable: idx !== 0,
       aircraft: al.craft,
-      isLive: true,
+      isLive: false,
+      isSampleData: true,
       isTodayUpcoming: isDateToday
     };
   });
@@ -789,7 +788,8 @@ function generateDynamicFallbackTrains(fromStation, toStation, travelDate) {
       classes: t.classes,
       rating: t.rating,
       speed: t.speed,
-      isLive: true,
+      isLive: false,
+      isSampleData: true,
       isTodayUpcoming: isDateToday
     };
   });
@@ -916,18 +916,22 @@ Format:
 }`;
 
   const aiPnr = await queryGemini(prompt);
-  const result = aiPnr || {
-    pnr: pnr,
-    train: '22436 Vande Bharat Express',
-    from: 'NDLS (New Delhi)',
-    to: 'CNB (Kanpur Central)',
-    date: dynamicDate,
-    passenger: 'Passenger 1: ADULT (M, 32)',
-    bookingStatus: 'CONFIRMED',
-    coach: 'C-3',
-    berth: '36 (Window Seat)',
-    chartStatus: 'Chart Not Prepared (Current Status Confirmed)'
-  };
+  const result = aiPnr
+    ? { ...aiPnr, isLive: true, isSampleData: false }
+    : {
+        pnr: pnr,
+        train: '22436 Vande Bharat Express',
+        from: 'NDLS (New Delhi)',
+        to: 'CNB (Kanpur Central)',
+        date: dynamicDate,
+        passenger: 'Passenger 1: ADULT (M, 32)',
+        bookingStatus: 'CONFIRMED (Sample)',
+        coach: 'C-3',
+        berth: '36 (Window Seat)',
+        chartStatus: 'Sample Demo Data — Chart Not Prepared',
+        isLive: false,
+        isSampleData: true
+      };
 
   setCached(cacheKey, result);
   return result;
@@ -952,14 +956,18 @@ Format:
 }`;
 
   const aiTrack = await queryGemini(prompt);
-  const result = aiTrack || {
-    train: `${trainNo} - Vande Bharat Express`,
-    status: 'Running On Time (0 min late)',
-    currentStation: 'Passing Aligarh Junction (125 km/h)',
-    nextStation: 'Kanpur Central (Arrival: 10:08 AM)',
-    delay: '0 min',
-    platform: 'Platform #1'
-  };
+  const result = aiTrack
+    ? { ...aiTrack, isLive: true, isSampleData: false }
+    : {
+        train: `${trainNo} - Vande Bharat Express`,
+        status: 'Simulated On-Time Schedule',
+        currentStation: 'Sample Checkpoint: Aligarh Junction',
+        nextStation: 'Kanpur Central (Scheduled: 10:08 AM)',
+        delay: '0 min',
+        platform: 'Platform #1 (Sample)',
+        isLive: false,
+        isSampleData: true
+      };
 
   setCached(cacheKey, result);
   return result;
@@ -1008,7 +1016,7 @@ export async function searchLiveStays({
   destination = 'Goa',
   checkIn = getTodayDate(),
   checkOut = getFutureDate(4),
-  guests = 2,
+  guests: _guests = 2,
   maxPrice = 150000
 }) {
   const destClean = destination.split(',')[0].trim();
@@ -1046,22 +1054,24 @@ Each object must have:
 
     results = aiHotels.map((h, i) => ({
       id: h.id || `ht-live-${i + 1}`,
-      name: h.name,
+      name: h.name || `${destClean} Stay`,
       destination: destClean,
       location: h.location || `${destClean} Prime Location`,
       image: defaultImages[i % defaultImages.length],
       rating: Number(h.rating) || 4.8,
       reviewsCount: Number(h.reviewsCount) || 1200,
-      tag: h.tag || 'Luxury Verified Resort',
+      tag: h.tag || 'AI Stay Recommendation',
       pricePerNight: Number(h.pricePerNight) || 16500,
       originalPrice: Number(h.originalPrice) || (Number(h.pricePerNight) ? Math.round(h.pricePerNight * 1.25) : 21000),
       amenities: Array.isArray(h.amenities) ? h.amenities : ['Swimming Pool', 'Spa', 'Free WiFi', 'Breakfast Included'],
-      isLive: true
+      isLive: true,
+      isSampleData: false
     }));
-    // Check master verified luxury hotels database first (54 hotels across 9 destinations)
-    const matchedHotels = HOTELS_DATA.filter(h => h.destination.toLowerCase() === destKey);
+  } else {
+    // Fallback to curated local dataset first, otherwise transparent sample estimate stays
+    const matchedHotels = HOTELS_DATA.filter((h) => h.destination.toLowerCase() === destKey);
     if (matchedHotels.length > 0) {
-      results = matchedHotels.map(h => ({ ...h, isLive: true }));
+      results = matchedHotels.map((h) => ({ ...h, isLive: false, isSampleData: true }));
     } else if (DESTINATION_HOTELS_DB[destKey]) {
       results = DESTINATION_HOTELS_DB[destKey].map((h, i) => ({
         id: `ht-${destKey}-${i + 1}`,
@@ -1071,33 +1081,33 @@ Each object must have:
         image: h.img,
         rating: 4.8 + (i % 3) * 0.1,
         reviewsCount: 1450 + i * 380,
-        tag: h.tag,
+        tag: `${h.tag} (Curated Sample)`,
         pricePerNight: h.price,
         originalPrice: h.oldPrice,
         amenities: h.am,
-        isLive: true
+        isLive: false,
+        isSampleData: true
       }));
     } else {
-      // Dynamic generation for any typed destination
-      const generatedNames = [
-        `${destClean} Grand Palace & Luxury Suites`,
-        `The Oberoi Heritage Resort ${destClean}`,
-        `Radisson Blu Hotel & Spa ${destClean}`,
-        `${destClean} Boutique Eco-Haven Villas`
+      const sampleTemplates = [
+        `${destClean} Central Boutique Stay (Sample)`,
+        `${destClean} Riverside Resort (Sample)`,
+        `${destClean} Eco-Haven Villa (Sample)`
       ];
-      results = generatedNames.map((name, i) => ({
-        id: `ht-dyn-${destKey}-${i + 1}`,
+      results = sampleTemplates.map((name, i) => ({
+        id: `ht-sample-${destKey}-${i + 1}`,
         name,
         destination: destClean,
-        location: `${destClean} City Center / Scenic Overlook`,
+        location: `${destClean} City Center (Sample Reference)`,
         image: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=800&auto=format&fit=crop&q=80',
-        rating: 4.7 + i * 0.1,
-        reviewsCount: 890 + i * 220,
-        tag: i === 0 ? '5-Star Luxury Haven' : i === 1 ? 'Palatial Heritage Landmark' : 'Boutique Scenic Escape',
-        pricePerNight: 8500 + i * 4200,
-        originalPrice: 11000 + i * 5500,
-        amenities: ['Swimming Pool', 'Spa & Wellness', 'Complimentary Breakfast', 'Scenic Views', 'High-Speed WiFi'],
-        isLive: true
+        rating: 4.6 + i * 0.1,
+        reviewsCount: 420 + i * 110,
+        tag: 'Estimated Sample Stay',
+        pricePerNight: 6500 + i * 3200,
+        originalPrice: 8500 + i * 4000,
+        amenities: ['Complimentary Breakfast', 'Scenic Views', 'High-Speed WiFi'],
+        isLive: false,
+        isSampleData: true
       }));
     }
   }
@@ -1198,14 +1208,18 @@ export function searchLiveCabs({
   fromCity = 'Delhi NCR',
   toCity = 'Agra',
   serviceType = 'one-way',
-  departDate = getTodayDate(),
+  departDate: _departDate = getTodayDate(),
   returnDate = getFutureDate(2),
-  pickupTime = getNearestPickupTime(15, 15),
+  pickupTime: _pickupTime = getNearestPickupTime(15, 15),
+  dropTime = '21:30',
   hourlyPackage = '8h-80km',
-  airportTerminal = 'Terminal 3'
+  airportTerminal = 'Terminal 3',
+  stops = []
 }) {
+  const cleanStops = Array.isArray(stops) ? stops.map((s) => String(s || '').trim()).filter(Boolean) : [];
+  const stopExtraKm = cleanStops.length * 18;
   const specs = calculateRoadRouteSpecs(fromCity, toCity);
-  const dist = specs.distanceKm;
+  const dist = specs.distanceKm + stopExtraKm;
 
   // Base Pricing Matrix per Service Type
   if (serviceType === 'hourly') {
@@ -1229,7 +1243,8 @@ export function searchLiveCabs({
         basePrice: sel.sedan,
         estHours: sel.time,
         features: [sel.label, 'Multiple Stops Allowed', 'Chauffeur in Uniform', 'Toll/Parking at actuals'],
-        isLive: true
+        isLive: false,
+        isSampleData: true
       },
       {
         id: 'cab-hr-2',
@@ -1243,7 +1258,8 @@ export function searchLiveCabs({
         basePrice: sel.suv,
         estHours: sel.time,
         features: [sel.label, 'Spacious AC Cabin', 'Experienced City Driver', 'Bottled Mineral Water'],
-        isLive: true
+        isLive: false,
+        isSampleData: true
       },
       {
         id: 'cab-hr-3',
@@ -1257,7 +1273,8 @@ export function searchLiveCabs({
         basePrice: sel.ev,
         estHours: sel.time,
         features: [sel.label, 'Zero Emission Quiet Ride', 'Modern Smart Cabin', 'Clean Air Purifier'],
-        isLive: true
+        isLive: false,
+        isSampleData: true
       },
       {
         id: 'cab-hr-4',
@@ -1271,7 +1288,8 @@ export function searchLiveCabs({
         basePrice: sel.lux,
         estHours: sel.time,
         features: [sel.label, 'White Glove VIP Service', 'Leather Reclining Seats', 'WiFi Hotspot & Cold Mints'],
-        isLive: true
+        isLive: false,
+        isSampleData: true
       }
     ];
   }
@@ -1290,7 +1308,8 @@ export function searchLiveCabs({
         basePrice: 1199,
         estHours: `Direct Transfer (${airportTerminal || 'Airport Terminal'})`,
         features: ['Flight Delay Protection', '45 Mins Free Waiting', 'Toll & Parking Included', 'Luggage Assistance'],
-        isLive: true
+        isLive: false,
+        isSampleData: true
       },
       {
         id: 'cab-air-2',
@@ -1304,7 +1323,8 @@ export function searchLiveCabs({
         basePrice: 1799,
         estHours: `Direct Transfer (${airportTerminal || 'Airport Terminal'})`,
         features: ['Large Luggage Carrier', 'Captain Reclining Seats', '45 Mins Free Waiting', 'Airport Toll Included'],
-        isLive: true
+        isLive: false,
+        isSampleData: true
       },
       {
         id: 'cab-air-3',
@@ -1318,7 +1338,8 @@ export function searchLiveCabs({
         basePrice: 1399,
         estHours: `Eco Direct Transfer (${airportTerminal || 'Airport Terminal'})`,
         features: ['Eco-Friendly Airport Ride', 'Flight Tracker Integration', 'Bottled Water Included'],
-        isLive: true
+        isLive: false,
+        isSampleData: true
       },
       {
         id: 'cab-air-4',
@@ -1332,7 +1353,8 @@ export function searchLiveCabs({
         basePrice: 3499,
         estHours: `VIP Terminal Arrival (${airportTerminal || 'Airport Terminal'})`,
         features: ['Nameboard Terminal Pickup', 'VIP Sanitized Cabin', 'High-Speed In-Car WiFi', 'Complimentary Water'],
-        isLive: true
+        isLive: false,
+        isSampleData: true
       }
     ];
   }
@@ -1341,9 +1363,10 @@ export function searchLiveCabs({
   const isRound = serviceType === 'round-trip';
   const multiplier = isRound ? 1.8 : 1.0;
   const effectiveKm = isRound ? dist * 2 : dist;
+  const stopsNote = cleanStops.length > 0 ? ` • Via ${cleanStops.join(', ')}` : '';
   const driveLabel = isRound
-    ? `Round-Trip ${effectiveKm.toLocaleString('en-IN')} km total (Return by ${returnDate || 'drop date'})`
-    : specs.formattedDriveTime;
+    ? `Round-Trip ${effectiveKm.toLocaleString('en-IN')} km (Return ${returnDate || 'drop date'} by ${dropTime})${stopsNote}`
+    : `${specs.formattedDriveTime}${stopsNote}`;
 
   const sedanPrice = Math.max(1499, Math.round(dist * 12.0 * multiplier));
   const suvPrice = Math.max(2299, Math.round(dist * 18.0 * multiplier));
@@ -1363,7 +1386,8 @@ export function searchLiveCabs({
       basePrice: sedanPrice,
       estHours: driveLabel,
       features: ['Top Rated Highway Chauffeur', 'Complimentary Water', isRound ? 'Round Trip Toll Discount' : 'Doorstep Pickup'],
-      isLive: true
+      isLive: false,
+      isSampleData: true
     },
     {
       id: 'cab-live-2',
@@ -1377,7 +1401,8 @@ export function searchLiveCabs({
       basePrice: suvPrice,
       estHours: driveLabel,
       features: ['Captain Seats & Extra Boot Space', 'Comfortable Highway Suspension', 'Experienced Mountain/Highway Driver'],
-      isLive: true
+      isLive: false,
+      isSampleData: true
     },
     {
       id: 'cab-live-3',
@@ -1391,7 +1416,8 @@ export function searchLiveCabs({
       basePrice: evPrice,
       estHours: `${driveLabel} • Fast-Charge Route`,
       features: ['Zero Carbon Emission', 'Whisper-Quiet Cabin', 'Live Battery Route Optimizer'],
-      isLive: true
+      isLive: false,
+      isSampleData: true
     },
     {
       id: 'cab-live-4',
@@ -1405,7 +1431,8 @@ export function searchLiveCabs({
       basePrice: luxPrice,
       estHours: `VIP Express (${driveLabel})`,
       features: ['Suited Professional Chauffeur', 'Leather Reclining Seats', 'WiFi Hotspot & Sanitized Kit'],
-      isLive: true
+      isLive: false,
+      isSampleData: true
     }
   ];
 }
@@ -1417,7 +1444,7 @@ export async function searchLiveBuses({
   fromCity = 'Delhi',
   toCity = 'Kanpur',
   travelDate = getTodayDate(),
-  busType = 'All'
+  busType: _busType = 'All'
 }) {
   const isDateToday = isToday(travelDate);
   const currentHour = new Date().getHours();
@@ -1523,7 +1550,8 @@ Format:
         price: o.price,
         seatsAvailable: 6 + idx * 3,
         amenities: ['Live GPS Tracking', 'Air Purifier', 'In-Seat USB Charging', 'Reading Lamp', 'Water Bottle'],
-        isLive: true,
+        isLive: false,
+        isSampleData: true,
         isTodayUpcoming: isDateToday
       };
     });
@@ -1580,13 +1608,21 @@ Format:
       isLive: true
     }));
   } else {
-    const matched = ACTIVITIES_DATA.filter(a => a.destination.toLowerCase() === destKey);
+    const matched = ACTIVITIES_DATA.filter((a) => a.destination.toLowerCase() === destKey);
     if (matched.length > 0) {
       if (category && category !== 'All') {
-        const catFiltered = matched.filter(a => a.category.toLowerCase() === category.toLowerCase());
-        results = catFiltered.length > 0 ? catFiltered : matched;
+        const catFiltered = matched.filter((a) => a.category.toLowerCase() === category.toLowerCase());
+        results = (catFiltered.length > 0 ? catFiltered : matched).map((a) => ({
+          ...a,
+          isLive: false,
+          isSampleData: true
+        }));
       } else {
-        results = matched;
+        results = matched.map((a) => ({
+          ...a,
+          isLive: false,
+          isSampleData: true
+        }));
       }
     } else {
       results = [
@@ -1603,7 +1639,8 @@ Format:
           originalPrice: 2400,
           badge: 'Bestseller',
           highlights: ['Air-conditioned vehicle transport', 'Expert local historian guide', 'Priority skip-the-line entrance', 'Digital photo package included'],
-          isLive: true
+          isLive: false,
+          isSampleData: true
         },
         {
           id: `act-${destKey}-2`,
@@ -1618,7 +1655,8 @@ Format:
           originalPrice: 1650,
           badge: 'Must Do',
           highlights: ['Panoramic sunset photography spots', 'Local food tasting samples', 'Artisan market discovery', 'Instant mobile ticket'],
-          isLive: true
+          isLive: false,
+          isSampleData: true
         }
       ];
     }
@@ -1626,39 +1664,5 @@ Format:
 
   setCached(cacheKey, results);
   return results;
-}
-
-/**
- * ========================================================
- * 6. ASYNCHRONOUS MASTER INVENTORY FETCHER (FETCH API)
- * Strictly fulfills FEE Course Syllabus:
- * - Weeks 13-18: ES6 Modules, Promises, async/await, Fetch API, JSON
- * - Weeks 19-24: React State Architecture & Lifecycle Hooks
- * ========================================================
- */
-export async function fetchBookingInventory() {
-  const cacheKey = 'travio_master_inventory_v2';
-  const cached = getCached(cacheKey);
-  if (cached) return cached;
-
-  try {
-    const res = await fetch('/data/bookingInventory.json');
-    if (res.ok) {
-      const data = await res.json();
-      setCached(cacheKey, data);
-      return data;
-    }
-  } catch (err) {
-    console.info('Master inventory served from fallback dataset:', err.message);
-  }
-
-  return {
-    flights: FLIGHTS_DATA,
-    trains: TRAINS_DATA,
-    buses: BUSES_DATA,
-    cabs: CABS_DATA,
-    hotels: HOTELS_DATA,
-    experiences: ACTIVITIES_DATA
-  };
 }
 

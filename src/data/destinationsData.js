@@ -3276,14 +3276,3 @@ export const DESTINATIONS = [
     description: 'Six tandem zipline cables flying over desert battlements, moat lakes, and panoramic Blue City views.'
   }
 ];
-
-export const MAP_PINS = [
-  { id: 'ladakh', name: 'Ladakh', country: 'India', flag: '🇮🇳', x: 70, y: 36 },
-  { id: 'goa', name: 'Goa', country: 'India', flag: '🇮🇳', x: 68, y: 50 },
-  { id: 'paris', name: 'Paris', country: 'France', flag: '🇫🇷', x: 47.5, y: 30 },
-  { id: 'bali', name: 'Bali', country: 'Indonesia', flag: '🇮🇩', x: 74, y: 64 },
-  { id: 'japan', name: 'Tokyo', country: 'Japan', flag: '🇯🇵', x: 82, y: 38 },
-  { id: 'dubai', name: 'Dubai', country: 'UAE', flag: '🇦🇪', x: 59, y: 46 },
-  { id: 'switzerland', name: 'Switzerland', country: 'Switzerland', flag: '🇨🇭', x: 49.5, y: 32 },
-  { id: 'maldives', name: 'Maldives', country: 'Maldives', flag: '🇲🇻', x: 67, y: 58 }
-];

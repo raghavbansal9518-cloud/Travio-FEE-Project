@@ -46,11 +46,23 @@ export default function SavedTrailsModal({
                 <div className="fg-saved-trail-meta">
                   <h4>{trail.name}</h4>
                   <p>
-                    {trail.stops ? trail.stops.length : 0} Stops • Est. ₹{trail.summaryBudget || '1,200'} • Saved on {trail.date || 'Recent'}
+                    {trail.stops ? trail.stops.length : 0} Stops • Est. ₹{trail.totalBudget || trail.summaryBudget || '1,200'} • Saved on {trail.date || 'Recent'}
                   </p>
                 </div>
 
                 <div className="fg-saved-trail-actions">
+                  {onOpenTrail && (
+                    <button
+                      type="button"
+                      className="fg-btn-see-map"
+                      onClick={() => onOpenTrail(trail)}
+                      title="Open saved trail in builder"
+                    >
+                      <i className="fa-solid fa-pen-to-square"></i>
+                      <span>Open</span>
+                    </button>
+                  )}
+
                   <button
                     type="button"
                     className="fg-btn-see-map"

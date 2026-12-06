@@ -1,41 +1,37 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import Header from '../components/Header';
-import BadgeArtwork from '../components/BadgeArtwork';
-import { BADGE_DEFINITIONS, loadBadgeAchievements } from '../services/badgeService';
+import Header from '../components/common/Header';
+import BadgeArtwork from '../components/common/BadgeArtwork';
 import { useTravel } from '../context/TravelContext';
 import { useLanguage } from '../context/LanguageContext';
 import { getCurrentTime12 } from '../utils/dateUtils';
 import { getCurrentUser, saveUserProfile, getInitials } from '../services/userProfileService';
 
-const DEFAULT_PROFILE = {
-  name: 'Raghav Bansal',
-  email: 'raghav@travio.io',
-  phone: '+91 98765 43210',
-  homeCity: 'New Delhi (DEL)',
-  passportNumber: 'Z8924018',
-  preferredSeat: 'Window',
-  dietary: 'Vegetarian',
-  currency: 'INR (₹)',
-  preferredClass: 'Economy Prime',
-  liveSyncEnabled: true,
-  notificationsEnabled: true,
-  whatsAppAlerts: true
-};
+function normalizeSettingsProfile(user) {
+  const base = user && typeof user === 'object' ? user : {};
+  const seatMap = { Window: 'Window Seat', Aisle: 'Aisle Seat' };
+  const classMap = { 'Economy Prime': 'Economy', 'Business Class': 'Business' };
+  return {
+    name: base.name || '',
+    email: base.email || '',
+    phone: base.phone || '',
+    homeCity: base.homeCity || base.location || '',
+    passportNumber: base.passportNumber || '',
+    preferredSeat: seatMap[base.preferredSeat] || base.preferredSeat || 'Window Seat',
+    preferredClass: classMap[base.preferredClass] || base.preferredClass || 'Economy',
+    dietary: base.dietary || 'Vegetarian',
+    currency: base.currency || 'INR (₹)',
+    language: base.language || 'English',
+    liveSyncEnabled: base.liveSyncEnabled !== false,
+    notificationsEnabled: base.notificationsEnabled !== false,
+    whatsAppAlerts: Boolean(base.whatsAppAlerts),
+    avatar: base.avatar || ''
+  };
+}
 
 function ProfileBadgesShowcase() {
-  const [earned, setEarned] = useState([]);
-  const [error, setError] = useState('');
-
-  useEffect(() => {
-    try {
-      const achievements = loadBadgeAchievements();
-      setEarned(BADGE_DEFINITIONS.filter((badge) => achievements[badge.id]));
-      setError('');
-    } catch (loadError) {
-      setError(loadError.message || 'Your achievements could not be loaded.');
-    }
-  }, []);
+  const { badges, bookingStorageError } = useTravel();
+  const earned = Array.isArray(badges) ? badges.filter((badge) => badge.unlocked) : [];
 
   return (
     <section className="profile-badges-showcase" aria-labelledby="profile-badges-heading">
@@ -46,7 +42,7 @@ function ProfileBadgesShowcase() {
         </div>
         <Link to="/badges">Explore all badges <span className="material-symbols-rounded" aria-hidden="true">arrow_forward</span></Link>
       </div>
-      {error ? <p className="profile-badges-showcase__message" role="alert">{error}</p> : earned.length ? (
+      {bookingStorageError ? <p className="profile-badges-showcase__message" role="alert">{bookingStorageError}</p> : earned.length ? (
         <div className="profile-badges-showcase__list">
           {earned.slice(0, 5).map((badge) => (
             <Link key={badge.id} to={`/badges/${badge.id}`} aria-label={`View ${badge.name} badge`}>
@@ -68,12 +64,12 @@ export default function SettingsPage({ defaultTab = 'profile' }) {
   const [activeTab, setActiveTab] = useState(defaultTab);
   const [currentTime, setCurrentTime] = useState(getCurrentTime12());
 
-  // Load current user profile dynamically
-  const [profile, setProfile] = useState(() => getCurrentUser());
+  // Load current user profile dynamically with full controlled field defaults
+  const [profile, setProfile] = useState(() => normalizeSettingsProfile(getCurrentUser()));
 
   useEffect(() => {
     const handleProfileUpdate = () => {
-      setProfile(getCurrentUser());
+      setProfile(normalizeSettingsProfile(getCurrentUser()));
     };
     window.addEventListener('travio_profile_updated', handleProfileUpdate);
     window.addEventListener('storage', handleProfileUpdate);
@@ -82,8 +78,6 @@ export default function SettingsPage({ defaultTab = 'profile' }) {
       window.removeEventListener('storage', handleProfileUpdate);
     };
   }, []);
-
-  const [savedSuccess, setSavedSuccess] = useState(false);
 
   useEffect(() => {
     setActiveTab(defaultTab);
@@ -103,11 +97,16 @@ export default function SettingsPage({ defaultTab = 'profile' }) {
   const handleSave = (e) => {
     if (e) e.preventDefault();
     try {
-      saveUserProfile(profile);
-      setSavedSuccess(true);
+      const saved = saveUserProfile({
+        ...profile,
+        location: profile.homeCity
+      });
+      if (!saved) {
+        showToast?.('Could not save settings.', 'error');
+        return;
+      }
       showToast?.('Settings and preferences saved successfully! 💾', 'success');
-      setTimeout(() => setSavedSuccess(false), 3000);
-    } catch (err) {
+    } catch {
       showToast?.('Could not save settings.', 'error');
     }
   };
@@ -115,24 +114,25 @@ export default function SettingsPage({ defaultTab = 'profile' }) {
   return (
     <>
       <Header />
-      <div style={{ padding: '0 0 5rem 0', minHeight: '100vh', background: 'var(--bg-color)', color: 'var(--text-dark)' }}>
+      <div style={{ padding: '0 0 5rem 0', minHeight: '100vh', minWidth: 0, width: '100%', overflowX: 'clip', background: 'var(--bg-color)', color: 'var(--text-dark)' }}>
         
         {/* Hero Section */}
         <div style={{
           background: 'linear-gradient(135deg, rgba(124, 58, 237, 0.15) 0%, rgba(56, 189, 248, 0.1) 50%, rgba(16, 185, 129, 0.08) 100%)',
-          padding: '3.5rem 5%',
+          padding: '2.5rem 5%',
           marginBottom: '2rem',
           borderBottom: '1px solid var(--border-color)',
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
           flexWrap: 'wrap',
-          gap: '2rem'
+          gap: '1.5rem'
         }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '1.8rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '1.25rem', flexWrap: 'wrap', minWidth: 0, maxWidth: '100%' }}>
             <div style={{
               width: '84px',
               height: '84px',
+              flexShrink: 0,
               borderRadius: '50%',
               background: 'linear-gradient(135deg, #7c3aed 0%, #38bdf8 100%)',
               display: 'flex',
@@ -156,9 +156,9 @@ export default function SettingsPage({ defaultTab = 'profile' }) {
                 getInitials(profile?.name)
               )}
             </div>
-            <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                <h1 style={{ fontSize: '2.4rem', fontWeight: '800', margin: 0, color: 'var(--text-dark)', letterSpacing: '-0.02em' }}>
+            <div style={{ minWidth: 0, maxWidth: '100%' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+                <h1 style={{ fontSize: 'clamp(1.5rem, 4vw, 2.4rem)', fontWeight: '800', margin: 0, color: 'var(--text-dark)', letterSpacing: '-0.02em', wordBreak: 'break-word' }}>
                   {profile.name}
                 </h1>
                 <span style={{
@@ -257,12 +257,13 @@ export default function SettingsPage({ defaultTab = 'profile' }) {
                 Personal & Travel Credentials
               </h2>
               
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1.5rem', marginBottom: '2rem' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(260px, 100%), 1fr))', gap: '1.5rem', marginBottom: '2rem' }}>
                 <div>
-                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: '8px' }}>
+                  <label htmlFor="settings-name" style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: '8px' }}>
                     Full Legal Name
                   </label>
                   <input
+                    id="settings-name"
                     type="text"
                     value={profile.name}
                     onChange={(e) => handleInputChange('name', e.target.value)}
@@ -281,32 +282,35 @@ export default function SettingsPage({ defaultTab = 'profile' }) {
                 </div>
 
                 <div>
-                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: '8px' }}>
-                    Email Address
+                  <label htmlFor="settings-email" style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: '8px' }}>
+                    Account Email (Locked to Session)
                   </label>
                   <input
+                    id="settings-email"
                     type="email"
                     value={profile.email}
-                    onChange={(e) => handleInputChange('email', e.target.value)}
+                    readOnly
                     style={{
                       width: '100%',
                       padding: '12px 16px',
                       borderRadius: '12px',
-                      background: 'rgba(255, 255, 255, 0.05)',
+                      background: 'rgba(255, 255, 255, 0.03)',
                       border: '1px solid var(--border-color)',
-                      color: 'var(--text-dark)',
+                      color: 'var(--text-muted)',
                       fontSize: '14px',
                       outline: 'none',
-                      boxSizing: 'border-box'
+                      boxSizing: 'border-box',
+                      cursor: 'not-allowed'
                     }}
                   />
                 </div>
 
                 <div>
-                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: '8px' }}>
+                  <label htmlFor="settings-phone" style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: '8px' }}>
                     Mobile Number
                   </label>
                   <input
+                    id="settings-phone"
                     type="text"
                     value={profile.phone}
                     onChange={(e) => handleInputChange('phone', e.target.value)}
@@ -325,10 +329,11 @@ export default function SettingsPage({ defaultTab = 'profile' }) {
                 </div>
 
                 <div>
-                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: '8px' }}>
+                  <label htmlFor="settings-home-city" style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: '8px' }}>
                     Home Airport / City
                   </label>
                   <input
+                    id="settings-home-city"
                     type="text"
                     value={profile.homeCity}
                     onChange={(e) => handleInputChange('homeCity', e.target.value)}
@@ -347,10 +352,11 @@ export default function SettingsPage({ defaultTab = 'profile' }) {
                 </div>
 
                 <div>
-                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: '8px' }}>
+                  <label htmlFor="settings-passport" style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: '8px' }}>
                     Passport / Govt ID Number
                   </label>
                   <input
+                    id="settings-passport"
                     type="text"
                     value={profile.passportNumber}
                     onChange={(e) => handleInputChange('passportNumber', e.target.value)}
@@ -458,12 +464,13 @@ export default function SettingsPage({ defaultTab = 'profile' }) {
                 Default Travel Preferences
               </h2>
 
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1.5rem', marginBottom: '2rem' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(260px, 100%), 1fr))', gap: '1.5rem', marginBottom: '2rem' }}>
                 <div>
-                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: '8px' }}>
+                  <label htmlFor="settings-seat-pref" style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: '8px' }}>
                     Flight Seating Preference
                   </label>
                   <select
+                    id="settings-seat-pref"
                     value={profile.preferredSeat}
                     onChange={(e) => handleInputChange('preferredSeat', e.target.value)}
                     style={{
@@ -478,17 +485,18 @@ export default function SettingsPage({ defaultTab = 'profile' }) {
                       boxSizing: 'border-box'
                     }}
                   >
-                    <option value="Window">Window Seat Guaranteed</option>
-                    <option value="Aisle">Aisle Seat</option>
+                    <option value="Window Seat">Window Seat Guaranteed</option>
+                    <option value="Aisle Seat">Aisle Seat</option>
                     <option value="Extra Legroom">Extra Legroom (Emergency Exit)</option>
                   </select>
                 </div>
 
                 <div>
-                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: '8px' }}>
+                  <label htmlFor="settings-dietary" style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: '8px' }}>
                     In-Flight Dietary Choice
                   </label>
                   <select
+                    id="settings-dietary"
                     value={profile.dietary}
                     onChange={(e) => handleInputChange('dietary', e.target.value)}
                     style={{
@@ -512,10 +520,11 @@ export default function SettingsPage({ defaultTab = 'profile' }) {
                 </div>
 
                 <div>
-                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: '8px' }}>
+                  <label htmlFor="settings-currency" style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: '8px' }}>
                     Display Currency
                   </label>
                   <select
+                    id="settings-currency"
                     value={profile.currency}
                     onChange={(e) => handleInputChange('currency', e.target.value)}
                     style={{
@@ -537,10 +546,11 @@ export default function SettingsPage({ defaultTab = 'profile' }) {
                 </div>
 
                 <div>
-                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: '8px' }}>
+                  <label htmlFor="settings-language" style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: '8px' }}>
                     {t('settings.interfaceLanguage', 'Interface Language (i18n Context)')}
                   </label>
                   <select
+                    id="settings-language"
                     value={currentLanguage}
                     onChange={(e) => {
                       changeLanguage(e.target.value);
@@ -607,13 +617,14 @@ export default function SettingsPage({ defaultTab = 'profile' }) {
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem', marginBottom: '2rem' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '1.2rem', background: 'rgba(255, 255, 255, 0.03)', borderRadius: '14px', border: '1px solid var(--border-color)' }}>
-                  <div>
-                    <h4 style={{ margin: '0 0 4px 0', fontSize: '15px', color: 'var(--text-dark)' }}>Live Present-Time Transport Anchoring</h4>
-                    <p style={{ margin: 0, fontSize: '12.5px', color: 'var(--text-muted)' }}>
+                  <label htmlFor="settings-sync-live" style={{ cursor: 'pointer', flex: 1 }}>
+                    <span style={{ display: 'block', margin: '0 0 4px 0', fontSize: '15px', fontWeight: 700, color: 'var(--text-dark)' }}>Live Present-Time Transport Anchoring</span>
+                    <span style={{ display: 'block', margin: 0, fontSize: '12.5px', color: 'var(--text-muted)' }}>
                       Automatically purges past expired departures and only displays flights, trains, and buses leaving from {currentTime} onwards.
-                    </p>
-                  </div>
+                    </span>
+                  </label>
                   <input
+                    id="settings-sync-live"
                     type="checkbox"
                     checked={profile.liveSyncEnabled}
                     onChange={(e) => handleInputChange('liveSyncEnabled', e.target.checked)}
@@ -622,13 +633,14 @@ export default function SettingsPage({ defaultTab = 'profile' }) {
                 </div>
 
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '1.2rem', background: 'rgba(255, 255, 255, 0.03)', borderRadius: '14px', border: '1px solid var(--border-color)' }}>
-                  <div>
-                    <h4 style={{ margin: '0 0 4px 0', fontSize: '15px', color: 'var(--text-dark)' }}>WhatsApp Smart Boarding Pass Delivery</h4>
-                    <p style={{ margin: 0, fontSize: '12.5px', color: 'var(--text-muted)' }}>
+                  <label htmlFor="settings-sync-whatsapp" style={{ cursor: 'pointer', flex: 1 }}>
+                    <span style={{ display: 'block', margin: '0 0 4px 0', fontSize: '15px', fontWeight: 700, color: 'var(--text-dark)' }}>WhatsApp Smart Boarding Pass Delivery</span>
+                    <span style={{ display: 'block', margin: 0, fontSize: '12.5px', color: 'var(--text-muted)' }}>
                       Send confirmed PNR tickets, seat passes and driver tracking links straight to {profile.phone}.
-                    </p>
-                  </div>
+                    </span>
+                  </label>
                   <input
+                    id="settings-sync-whatsapp"
                     type="checkbox"
                     checked={profile.whatsAppAlerts}
                     onChange={(e) => handleInputChange('whatsAppAlerts', e.target.checked)}
@@ -637,13 +649,14 @@ export default function SettingsPage({ defaultTab = 'profile' }) {
                 </div>
 
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '1.2rem', background: 'rgba(255, 255, 255, 0.03)', borderRadius: '14px', border: '1px solid var(--border-color)' }}>
-                  <div>
-                    <h4 style={{ margin: '0 0 4px 0', fontSize: '15px', color: 'var(--text-dark)' }}>Gate Change & Flight Delay Radar</h4>
-                    <p style={{ margin: 0, fontSize: '12.5px', color: 'var(--text-muted)' }}>
+                  <label htmlFor="settings-sync-radar" style={{ cursor: 'pointer', flex: 1 }}>
+                    <span style={{ display: 'block', margin: '0 0 4px 0', fontSize: '15px', fontWeight: 700, color: 'var(--text-dark)' }}>Gate Change & Flight Delay Radar</span>
+                    <span style={{ display: 'block', margin: 0, fontSize: '12.5px', color: 'var(--text-muted)' }}>
                       Receive instant push notifications 45 minutes prior to boarding and in case of runway delays.
-                    </p>
-                  </div>
+                    </span>
+                  </label>
                   <input
+                    id="settings-sync-radar"
                     type="checkbox"
                     checked={profile.notificationsEnabled}
                     onChange={(e) => handleInputChange('notificationsEnabled', e.target.checked)}

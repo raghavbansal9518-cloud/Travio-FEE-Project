@@ -1,5 +1,5 @@
 import { Link, useNavigate } from 'react-router-dom';
-import Header from '../components/Header';
+import Header from '../components/common/Header';
 import { useLanguage } from '../context/LanguageContext';
 
 export default function NotFoundPage() {
@@ -7,7 +7,7 @@ export default function NotFoundPage() {
   const { t } = useLanguage();
 
   return (
-    <>
+    <div className="home-theme" style={{ minHeight: '100vh', backgroundColor: 'var(--bg-color)', color: 'var(--text-dark)' }}>
       <Header />
       <div
         style={{
@@ -148,6 +148,6 @@ export default function NotFoundPage() {
           </div>
         </div>
       </div>
-    </>
+    </div>
   );
 }

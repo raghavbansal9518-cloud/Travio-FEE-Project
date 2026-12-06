@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '../context/LanguageContext';
+import '../styles/LandingPage.css';
 
 const LandingPage = ({ onComplete }) => {
   const { t } = useLanguage();

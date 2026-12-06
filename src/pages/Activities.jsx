@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import Header from '../components/Header';
-import BookingCheckoutModal from '../booking/BookingCheckoutModal';
-import { Link, useNavigate } from 'react-router-dom';
+import Header from '../components/common/Header';
+import BookingCheckoutModal from '../components/booking/BookingCheckoutModal';
+import { useNavigate } from 'react-router-dom';
 import { useTravel } from '../context/TravelContext';
 import { useLanguage } from '../context/LanguageContext';
 

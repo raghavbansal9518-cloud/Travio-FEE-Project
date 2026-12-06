@@ -1,10 +1,11 @@
 // ========================================================
-// TRAVIO — USER PROFILE & AUTHENTICATION SERVICE (FRONTEND DEMO)
-// Manages multi-user demo accounts, per-user profiles, minimal avatars,
-// and simulated password reset in localStorage.
+// TRAVIO — PROTOTYPE DEMO AUTH & PROFILE SERVICE
+// NOTE: This module simulates multi-user accounts and profiles
+// in browser localStorage for frontend demonstration only.
+// Client-side storage and hashing do NOT replace secure
+// server-side authentication.
 // ========================================================
 
-// Safe browser / Node localStorage accessor
 const memoryStore = new Map();
 const safeStorage = {
   getItem(key) {
@@ -13,7 +14,7 @@ const safeStorage = {
         let val = window.localStorage.getItem(key);
         if (val && typeof val === 'string' && val.includes('Raghav Verma')) {
           val = val.replace(/Raghav Verma/g, 'Raghav Bansal');
-          try { window.localStorage.setItem(key, val); } catch (e) {}
+          try { window.localStorage.setItem(key, val); } catch { /* ignore */ }
         }
         return val;
       }
@@ -51,11 +52,14 @@ const safeStorage = {
   }
 };
 
-// Auto-migrate legacy stored name
+// Clear any legacy plaintext session password key left by older versions
+safeStorage.removeItem('auth_password');
+
+// Auto-migrate legacy display name if present
 function migrateLegacyStorage() {
   try {
     if (typeof window === 'undefined' || !window.localStorage) return;
-    for (let i = 0; i < window.localStorage.length; i++) {
+    for (let i = 0; i < window.localStorage.length; i += 1) {
       const key = window.localStorage.key(i);
       if (!key) continue;
       const val = window.localStorage.getItem(key);
@@ -63,8 +67,8 @@ function migrateLegacyStorage() {
         window.localStorage.setItem(key, val.replace(/Raghav Verma/g, 'Raghav Bansal'));
       }
     }
-  } catch (e) {
-    // ignore
+  } catch {
+    // ignore storage errors
   }
 }
 migrateLegacyStorage();
@@ -72,50 +76,72 @@ migrateLegacyStorage();
 const ACCOUNTS_STORAGE_KEY = 'travio_accounts';
 const ACTIVE_PROFILE_KEY = 'travio_user_profile';
 const PROFILE_PREFIX = 'travio_profile_';
+const DEMO_HASH_SALT = 'travio_demo_auth_v1';
 
-// Default Demo Accounts
-export const DEFAULT_ACCOUNTS = [
-  {
-    id: 'user_aarav',
-    name: 'Aarav Sharma',
-    email: 'aarav.sharma@example.com',
-    password: 'password123',
-    role: 'user',
-    phone: '+91 98765 43210',
-    location: 'New Delhi, India',
-    memberSince: 'Apr 2025',
-    tagline: 'New places. Same me, happier. ✈',
-    preferredSeat: 'Window Seat',
-    preferredClass: 'Economy',
-    currency: 'INR (₹)',
-    language: 'English',
-    darkMode: true,
-    avatar: '',
-    tripsCount: 0,
-    destinationsCount: 0,
-    badgesCount: 0
-  },
-  {
-    id: 'user_raghav',
-    name: 'Raghav Bansal',
-    email: 'raghav@travio.io',
-    password: 'password123',
-    role: 'user',
-    phone: '',
-    location: '',
-    memberSince: 'Jan 2024',
-    tagline: '',
-    preferredSeat: 'Window Seat',
-    preferredClass: 'Economy',
-    currency: 'INR (₹)',
-    language: 'English',
-    darkMode: true,
-    avatar: '',
-    tripsCount: 0,
-    destinationsCount: 0,
-    badgesCount: 0
+/**
+ * Deterministic digest used solely to avoid storing plaintext passwords
+ * inside localStorage in this frontend prototype.
+ */
+export function hashDemoPassword(password) {
+  const input = `${DEMO_HASH_SALT}:${String(password || '')}`;
+  let h1 = 0x811c9dc5;
+  let h2 = 0x9e3779b9;
+  for (let i = 0; i < input.length; i += 1) {
+    const code = input.charCodeAt(i);
+    h1 ^= code;
+    h1 = Math.imul(h1, 0x01000193);
+    h2 ^= code + i;
+    h2 = Math.imul(h2, 0x85ebca6b);
   }
-];
+  return `demo_h1_${(h1 >>> 0).toString(16)}_${(h2 >>> 0).toString(16)}`;
+}
+
+function buildDefaultAccounts() {
+  return [
+    {
+      id: 'user_aarav',
+      name: 'Aarav Sharma',
+      email: 'aarav.sharma@example.com',
+      passwordHash: hashDemoPassword('password123'),
+      role: 'user',
+      phone: '+91 98765 43210',
+      location: 'New Delhi, India',
+      memberSince: 'Apr 2025',
+      tagline: 'New places. Same me, happier.',
+      preferredSeat: 'Window Seat',
+      preferredClass: 'Economy',
+      currency: 'INR (₹)',
+      language: 'English',
+      darkMode: true,
+      avatar: '',
+      tripsCount: 0,
+      destinationsCount: 0,
+      badgesCount: 0
+    },
+    {
+      id: 'user_raghav',
+      name: 'Raghav Bansal',
+      email: 'raghav@travio.io',
+      passwordHash: hashDemoPassword('password123'),
+      role: 'user',
+      phone: '',
+      location: '',
+      memberSince: 'Jan 2024',
+      tagline: '',
+      preferredSeat: 'Window Seat',
+      preferredClass: 'Economy',
+      currency: 'INR (₹)',
+      language: 'English',
+      darkMode: true,
+      avatar: '',
+      tripsCount: 0,
+      destinationsCount: 0,
+      badgesCount: 0
+    }
+  ];
+}
+
+export const DEFAULT_ACCOUNTS = buildDefaultAccounts();
 
 // Predefined minimal geometric human vector avatars stored locally
 export const PRESET_AVATARS = [
@@ -150,45 +176,60 @@ export function sanitizeAvatarUrl(url) {
   return isApprovedAvatarUrl(value) ? value : '';
 }
 
-/**
- * Normalizes email address for consistent dictionary keys
- */
 export function normalizeEmail(email) {
   return String(email || '').trim().toLowerCase();
 }
 
-/**
- * Loads all stored demo accounts from safeStorage or initial defaults
- */
+function sanitizeStoredAccounts(accounts) {
+  let migrated = false;
+  const cleaned = accounts.map((acc) => {
+    if (!acc || typeof acc !== 'object') return acc;
+    if ('password' in acc) {
+      migrated = true;
+      const { password: legacyPassword, ...rest } = acc;
+      return {
+        ...rest,
+        passwordHash: acc.passwordHash || hashDemoPassword(legacyPassword),
+        role: acc.role === 'user' ? 'user' : 'user'
+      };
+    }
+    return acc;
+  });
+  return { cleaned, migrated };
+}
+
 export function getAllAccounts() {
   try {
     const raw = safeStorage.getItem(ACCOUNTS_STORAGE_KEY);
     if (!raw) {
-      safeStorage.setItem(ACCOUNTS_STORAGE_KEY, JSON.stringify(DEFAULT_ACCOUNTS));
-      return [...DEFAULT_ACCOUNTS];
+      const defaults = buildDefaultAccounts();
+      safeStorage.setItem(ACCOUNTS_STORAGE_KEY, JSON.stringify(defaults));
+      return defaults;
     }
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) && parsed.length > 0 ? parsed : [...DEFAULT_ACCOUNTS];
+    if (!Array.isArray(parsed) || parsed.length === 0) {
+      return buildDefaultAccounts();
+    }
+    const { cleaned, migrated } = sanitizeStoredAccounts(parsed);
+    if (migrated) {
+      safeStorage.setItem(ACCOUNTS_STORAGE_KEY, JSON.stringify(cleaned));
+    }
+    return cleaned;
   } catch {
-    return [...DEFAULT_ACCOUNTS];
+    return buildDefaultAccounts();
   }
 }
 
-/**
- * Saves all accounts list to safeStorage
- */
 function saveAllAccounts(accounts) {
   try {
-    return safeStorage.setItem(ACCOUNTS_STORAGE_KEY, JSON.stringify(accounts));
+    const { cleaned } = sanitizeStoredAccounts(accounts);
+    return safeStorage.setItem(ACCOUNTS_STORAGE_KEY, JSON.stringify(cleaned));
   } catch (err) {
     console.warn('Failed to save accounts:', err);
     return false;
   }
 }
 
-/**
- * Finds an account by email
- */
 export function getAccountByEmail(email) {
   const norm = normalizeEmail(email);
   if (!norm) return null;
@@ -196,9 +237,6 @@ export function getAccountByEmail(email) {
   return accounts.find((a) => normalizeEmail(a.email) === norm) || null;
 }
 
-/**
- * Generates 1-2 uppercase initials from a user's name
- */
 export function getInitials(name) {
   if (!name) return 'TR';
   const parts = name.trim().split(/\s+/);
@@ -208,15 +246,23 @@ export function getInitials(name) {
   return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
 }
 
-/**
- * Loads a user's profile by email
- */
+export function isAuthenticatedSession() {
+  try {
+    if (typeof window !== 'undefined' && window.sessionStorage?.getItem('travio_logged_out') === 'true') {
+      return false;
+    }
+    const authEmail = normalizeEmail(safeStorage.getItem('auth_email'));
+    return Boolean(authEmail);
+  } catch {
+    return false;
+  }
+}
+
 export function getProfileByEmail(email) {
   const norm = normalizeEmail(email);
   if (!norm) return null;
 
   try {
-    // 1. Check user-specific safeStorage key
     const userSpecificKey = `${PROFILE_PREFIX}${norm}`;
     const saved = safeStorage.getItem(userSpecificKey);
     if (saved) {
@@ -234,12 +280,11 @@ export function getProfileByEmail(email) {
         }
       }
       if (modified) {
-        try { safeStorage.setItem(userSpecificKey, JSON.stringify(parsed)); } catch (e) {}
+        try { safeStorage.setItem(userSpecificKey, JSON.stringify(parsed)); } catch { /* ignore */ }
       }
       return parsed;
     }
 
-    // 2. Fall back to account data
     const account = getAccountByEmail(norm);
     if (account) {
       const initialProfile = {
@@ -259,7 +304,7 @@ export function getProfileByEmail(email) {
         destinationsCount: 0,
         badgesCount: 0
       };
-      try { safeStorage.setItem(userSpecificKey, JSON.stringify(initialProfile)); } catch (e) {}
+      try { safeStorage.setItem(userSpecificKey, JSON.stringify(initialProfile)); } catch { /* ignore */ }
       return initialProfile;
     }
   } catch (err) {
@@ -270,10 +315,14 @@ export function getProfileByEmail(email) {
 }
 
 /**
- * Gets the currently logged-in user profile
+ * Gets the currently authenticated user profile, or null when logged out.
  */
 export function getCurrentUser() {
   try {
+    if (!isAuthenticatedSession()) {
+      return null;
+    }
+
     const authEmail = safeStorage.getItem('auth_email');
     if (authEmail) {
       const profile = getProfileByEmail(authEmail);
@@ -285,33 +334,25 @@ export function getCurrentUser() {
       }
     }
 
-    // Check fallback active profile
     const rawActive = safeStorage.getItem(ACTIVE_PROFILE_KEY);
     if (rawActive) {
       const parsed = JSON.parse(rawActive);
       if (parsed && parsed.email) {
-        if (parsed.name === 'Raghav Verma' || (parsed.email && parsed.email.toLowerCase() === 'raghav@travio.io')) {
-          parsed.name = 'Raghav Bansal';
-        }
         parsed.avatar = sanitizeAvatarUrl(parsed.avatar);
         return parsed;
       }
     }
 
-    // Default to Aarav if none logged in yet
-    return getProfileByEmail('aarav.sharma@example.com') || DEFAULT_ACCOUNTS[0];
+    return null;
   } catch {
-    return DEFAULT_ACCOUNTS[0];
+    return null;
   }
 }
 
-/**
- * Saves profile changes for the active or given user without overwriting other users
- */
 export function saveUserProfile(updatedFields) {
   try {
     const current = getCurrentUser();
-    const email = normalizeEmail(updatedFields.email || current?.email);
+    const email = normalizeEmail(current?.email || updatedFields?.email);
     if (!email) return false;
 
     if ('avatar' in updatedFields && !isApprovedAvatarUrl(updatedFields.avatar)) {
@@ -327,14 +368,12 @@ export function saveUserProfile(updatedFields) {
     const merged = { ...existing, ...updatedFields, avatar: nextAvatar, email };
     const serialized = JSON.stringify(merged);
 
-    // 1. Save to user-specific profile key and active profile key
     const savedProfile = safeStorage.setItem(userSpecificKey, serialized);
     const savedActive = safeStorage.setItem(ACTIVE_PROFILE_KEY, serialized);
     if (!savedProfile || !savedActive) {
       return false;
     }
 
-    // 2. Update account record if name, phone, location, or avatar changed
     const accounts = getAllAccounts();
     const accIndex = accounts.findIndex((a) => normalizeEmail(a.email) === email);
     if (accIndex !== -1) {
@@ -348,7 +387,6 @@ export function saveUserProfile(updatedFields) {
       saveAllAccounts(accounts);
     }
 
-    // 3. Notify app of profile update
     notifyProfileChanged(merged);
     return true;
   } catch (err) {
@@ -357,45 +395,35 @@ export function saveUserProfile(updatedFields) {
   }
 }
 
+function verifyPasswordHash(account, password) {
+  if (!account || !password) return false;
+  if (account.passwordHash) {
+    return account.passwordHash === hashDemoPassword(password);
+  }
+  return account.password === password;
+}
+
 /**
- * Logs in a user, setting active session and loading their profile
+ * Signs in an existing registered user account (no automatic account creation).
  */
 export function loginUser(email, password) {
   const norm = normalizeEmail(email);
-  const account = getAccountByEmail(norm);
-
-  if (!account) {
-    // Dynamic login for user-entered details: If email is valid and password length >= 4
-    if (norm.includes('@') && password && password.length >= 4) {
-      const newAccount = {
-        id: `user_${Date.now()}`,
-        name: email.split('@')[0].replace(/[._]/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()),
-        email: norm,
-        password,
-        role: norm.includes('admin') ? 'admin' : 'user',
-        phone: '', // Clean: only user can fill this
-        location: '', // Clean: only user can fill this
-        memberSince: new Date().toLocaleDateString('en-US', { month: 'short', year: 'numeric' }),
-        tagline: '', // Clean: only user can fill this
-        preferredSeat: 'Window Seat',
-        preferredClass: 'Economy',
-        currency: 'INR (₹)',
-        language: 'English',
-        darkMode: true,
-        avatar: '',
-        tripsCount: 0,
-        destinationsCount: 0,
-        badgesCount: 0
-      };
-      const accounts = getAllAccounts();
-      accounts.push(newAccount);
-      saveAllAccounts(accounts);
-      return activateUserSession(newAccount);
-    }
-    return { success: false, error: 'No account found with this email. Please check or sign up.' };
+  if (!norm || !norm.includes('@')) {
+    return { success: false, error: 'Please enter a valid email address.' };
+  }
+  if (!password) {
+    return { success: false, error: 'Password is required.' };
   }
 
-  if (account.password !== password) {
+  const account = getAccountByEmail(norm);
+  if (!account) {
+    return {
+      success: false,
+      error: 'No account found with this email. Please create an account or use the Demo Account.'
+    };
+  }
+
+  if (!verifyPasswordHash(account, password)) {
     return { success: false, error: 'Incorrect password. Please try again.' };
   }
 
@@ -403,8 +431,14 @@ export function loginUser(email, password) {
 }
 
 /**
- * Activates session for user account
+ * Explicitly activates the pre-configured demo explorer account.
  */
+export function loginDemoAccount() {
+  const demoEmail = 'aarav.sharma@example.com';
+  const demoAccount = getAccountByEmail(demoEmail) || buildDefaultAccounts()[0];
+  return activateUserSession(demoAccount);
+}
+
 function activateUserSession(account) {
   try {
     if (typeof window !== 'undefined' && window.sessionStorage) {
@@ -412,26 +446,25 @@ function activateUserSession(account) {
     }
     safeStorage.setItem('auth_email', account.email);
     safeStorage.setItem('auth_role', account.role || 'user');
-    safeStorage.setItem('auth_password', account.password);
+    safeStorage.removeItem('auth_password');
 
-    // Load or initialize their profile
     const profile = getProfileByEmail(account.email);
     safeStorage.setItem(ACTIVE_PROFILE_KEY, JSON.stringify(profile));
 
     notifyProfileChanged(profile);
     return { success: true, user: profile };
-  } catch (err) {
+  } catch {
     return { success: false, error: 'Failed to initialize session in browser.' };
   }
 }
 
-/**
- * Registers a new demo account with its own independent profile
- */
 export function registerUser({ firstName, lastName, email, password }) {
   const norm = normalizeEmail(email);
   if (!norm || !norm.includes('@')) {
     return { success: false, error: 'A valid email address is required.' };
+  }
+  if (!password || String(password).length < 6) {
+    return { success: false, error: 'Password must be at least 6 characters long.' };
   }
 
   const existing = getAccountByEmail(norm);
@@ -439,17 +472,21 @@ export function registerUser({ firstName, lastName, email, password }) {
     return { success: false, error: 'An account with this email already exists. Please log in.' };
   }
 
-  const fullName = `${firstName.trim()} ${lastName.trim()}`.trim();
+  const fullName = `${String(firstName || '').trim()} ${String(lastName || '').trim()}`.trim();
+  if (!fullName) {
+    return { success: false, error: 'First and last name are required.' };
+  }
+
   const newAccount = {
     id: `user_${Date.now()}`,
     name: fullName,
     email: norm,
-    password,
-    role: norm.includes('admin') ? 'admin' : 'user',
-    phone: '', // Clean: user enters in profile
-    location: '', // Clean: user enters in profile
+    passwordHash: hashDemoPassword(password),
+    role: 'user',
+    phone: '',
+    location: '',
     memberSince: new Date().toLocaleDateString('en-US', { month: 'short', year: 'numeric' }),
-    tagline: '', // Clean: user enters in profile
+    tagline: '',
     preferredSeat: 'Window Seat',
     preferredClass: 'Economy',
     currency: 'INR (₹)',
@@ -468,9 +505,6 @@ export function registerUser({ firstName, lastName, email, password }) {
   return activateUserSession(newAccount);
 }
 
-/**
- * Resets a user password (demo simulated flow)
- */
 export function resetPassword(email, newPassword) {
   const norm = normalizeEmail(email);
   if (!norm) return { success: false, error: 'Please enter your registered email address.' };
@@ -485,29 +519,24 @@ export function resetPassword(email, newPassword) {
     };
   }
 
-  if (!newPassword || newPassword.length < 6) {
+  if (!newPassword || String(newPassword).length < 6) {
     return { success: false, error: 'Password must be at least 6 characters long.' };
   }
 
-  // Update account password
-  accounts[accIndex].password = newPassword;
+  accounts[accIndex] = {
+    ...accounts[accIndex],
+    passwordHash: hashDemoPassword(newPassword)
+  };
+  delete accounts[accIndex].password;
   saveAllAccounts(accounts);
-
-  // If this user was logged in, update auth_password
-  const currentEmail = normalizeEmail(safeStorage.getItem('auth_email'));
-  if (currentEmail === norm) {
-    safeStorage.setItem('auth_password', newPassword);
-  }
+  safeStorage.removeItem('auth_password');
 
   return {
     success: true,
-    message: `Password updated successfully for ${accounts[accIndex].name}! You can now log in.`
+    message: `Password updated successfully for ${accounts[accIndex].name}. You can now log in.`
   };
 }
 
-/**
- * Logs out the current user and clears active session
- */
 export function logoutCurrentUser() {
   try {
     if (typeof window !== 'undefined' && window.sessionStorage) {
@@ -523,9 +552,6 @@ export function logoutCurrentUser() {
   }
 }
 
-/**
- * Emits custom event to notify all components of profile or auth changes
- */
 function notifyProfileChanged(profile) {
   try {
     window.dispatchEvent(new CustomEvent('travio_profile_updated', { detail: profile }));

@@ -26,8 +26,8 @@ function loadEnvLocal() {
           }
         }
       });
-    } catch (e) {
-      // ignore
+    } catch (_e) {
+      // ignore invalid .env line
     }
   }
 }

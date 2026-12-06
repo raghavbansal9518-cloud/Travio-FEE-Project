@@ -1,0 +1,141 @@
+export default function EditProfileModal({
+  isOpen,
+  editForm,
+  setEditForm,
+  onCancel,
+  onSubmit
+}) {
+  if (!isOpen) return null;
+
+  return (
+    <div className="profile-modal-overlay" onClick={onCancel}>
+      <div
+        className="profile-modal-box"
+        onClick={(e) => e.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Edit Profile"
+      >
+        <div className="profile-modal-header">
+          <h3>
+            <i className="fa-solid fa-pen-to-square" style={{ color: '#a855f7' }}></i>
+            <span>Edit Profile</span>
+          </h3>
+          <button
+            type="button"
+            className="profile-modal-close-btn"
+            onClick={onCancel}
+            aria-label="Close"
+          >
+            ✕
+          </button>
+        </div>
+
+        <form onSubmit={onSubmit}>
+          <div className="profile-modal-body">
+            <div className="profile-input-group">
+              <label htmlFor="edit-name">Full Name *</label>
+              <input
+                id="edit-name"
+                type="text"
+                className="profile-input-field"
+                value={editForm.name}
+                onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
+                placeholder="Enter your name"
+                required
+              />
+            </div>
+
+            <div className="profile-input-group">
+              <label htmlFor="edit-tagline">Travel Motto / Tagline</label>
+              <input
+                id="edit-tagline"
+                type="text"
+                className="profile-input-field"
+                value={editForm.tagline}
+                onChange={(e) => setEditForm({ ...editForm, tagline: e.target.value })}
+                placeholder="e.g. New places. Same me, happier. ✈"
+              />
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
+              <div className="profile-input-group">
+                <label htmlFor="edit-phone">Phone Number</label>
+                <input
+                  id="edit-phone"
+                  type="tel"
+                  className="profile-input-field"
+                  value={editForm.phone}
+                  onChange={(e) => setEditForm({ ...editForm, phone: e.target.value })}
+                  placeholder="+91 XXXXX XXXXX"
+                />
+              </div>
+
+              <div className="profile-input-group">
+                <label htmlFor="edit-location">Location / Home City</label>
+                <input
+                  id="edit-location"
+                  type="text"
+                  className="profile-input-field"
+                  value={editForm.location}
+                  onChange={(e) => setEditForm({ ...editForm, location: e.target.value })}
+                  placeholder="e.g. Mumbai, India"
+                />
+              </div>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
+              <div className="profile-input-group">
+                <label htmlFor="edit-seat">Preferred Seat</label>
+                <div className="profile-select-wrapper">
+                  <select
+                    id="edit-seat"
+                    className="profile-input-field profile-select-custom"
+                    value={editForm.preferredSeat}
+                    onChange={(e) => setEditForm({ ...editForm, preferredSeat: e.target.value })}
+                  >
+                    <option value="Window Seat">🪟 Window Seat</option>
+                    <option value="Aisle Seat">🚶 Aisle Seat</option>
+                    <option value="Extra Legroom">✨ Extra Legroom</option>
+                  </select>
+                  <i className="fa-solid fa-chevron-down profile-select-chevron"></i>
+                </div>
+              </div>
+
+              <div className="profile-input-group">
+                <label htmlFor="edit-class">Travel Class</label>
+                <div className="profile-select-wrapper">
+                  <select
+                    id="edit-class"
+                    className="profile-input-field profile-select-custom"
+                    value={editForm.preferredClass}
+                    onChange={(e) => setEditForm({ ...editForm, preferredClass: e.target.value })}
+                  >
+                    <option value="Economy">✈️ Economy</option>
+                    <option value="Economy Prime">⭐ Economy Prime</option>
+                    <option value="Business">💼 Business Class</option>
+                    <option value="First Class">👑 First Class</option>
+                  </select>
+                  <i className="fa-solid fa-chevron-down profile-select-chevron"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="profile-modal-footer">
+            <button
+              type="button"
+              className="profile-btn-cancel"
+              onClick={onCancel}
+            >
+              Cancel
+            </button>
+            <button type="submit" className="profile-btn-save">
+              Save Changes
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}

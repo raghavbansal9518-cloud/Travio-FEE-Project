@@ -1,0 +1,127 @@
+import { NavLink } from 'react-router-dom';
+import { useState } from 'react';
+import { useLanguage } from '../../context/LanguageContext';
+
+const Sidebar = () => {
+  const [isMobileExpanded, setIsMobileExpanded] = useState(false);
+  const { t } = useLanguage();
+
+  const handleBrandClick = () => {
+    setIsMobileExpanded(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const closeMobileMenu = () => {
+    setIsMobileExpanded(false);
+  };
+
+  return (
+    <aside className={`sidebar ${isMobileExpanded ? 'mobile-expanded' : ''}`}>
+      {/* Branding & Mobile Expand Button */}
+      <div className="sidebar-brand">
+        <NavLink to="/dashboard" className="logo-link" onClick={handleBrandClick}>
+          <span className="material-symbols-rounded logo-icon">flight_takeoff</span>
+          <div className="logo-text">
+            <h1>Travio</h1>
+            <p>Explore. Plan. Travel.</p>
+          </div>
+        </NavLink>
+
+        <button
+          type="button"
+          className="sidebar-mobile-toggle"
+          onClick={() => setIsMobileExpanded((prev) => !prev)}
+          aria-expanded={isMobileExpanded}
+          aria-label={isMobileExpanded ? 'Collapse navigation menu' : 'Expand navigation menu'}
+        >
+          <span className="material-symbols-rounded">
+            {isMobileExpanded ? 'chevron_left' : 'menu'}
+          </span>
+        </button>
+      </div>
+
+      {/* Main Navigation Links */}
+      <nav className="sidebar-nav" aria-label="Main navigation">
+        <ul className="nav-list">
+          <li>
+            <NavLink to="/dashboard" onClick={closeMobileMenu}>
+              <span className="material-symbols-rounded">home</span>
+              <span className="nav-text">{t('nav.home', 'Home')}</span>
+            </NavLink>
+          </li>
+          <li>
+            <NavLink to="/explore" onClick={closeMobileMenu}>
+              <span className="material-symbols-rounded">explore</span>
+              <span className="nav-text">{t('nav.explore', 'Explore')}</span>
+            </NavLink>
+          </li>
+
+          <li className="nav-divider" role="separator" aria-hidden="true" />
+
+          <li>
+            <NavLink to="/booking" onClick={closeMobileMenu}>
+              <span className="material-symbols-rounded">airplane_ticket</span>
+              <span className="nav-text">{t('nav.bookTrip', 'Book a Trip')}</span>
+            </NavLink>
+          </li>
+          <li>
+            <NavLink to="/geoweather" onClick={closeMobileMenu}>
+              <span className="material-symbols-rounded">travel_explore</span>
+              <span className="nav-text">{t('nav.geoWeather', 'GeoWeather')}</span>
+            </NavLink>
+          </li>
+          <li>
+            <NavLink to="/food-guide" onClick={closeMobileMenu}>
+              <span className="material-symbols-rounded">restaurant</span>
+              <span className="nav-text">{t('nav.foodGuide', 'Food Guide')}</span>
+            </NavLink>
+          </li>
+          <li>
+            <NavLink to="/journal" onClick={closeMobileMenu}>
+              <span className="material-symbols-rounded">menu_book</span>
+              <span className="nav-text">{t('nav.journal', 'Journal')}</span>
+            </NavLink>
+          </li>
+          <li>
+            <NavLink to="/badges" onClick={closeMobileMenu}>
+              <span className="material-symbols-rounded">workspace_premium</span>
+              <span className="nav-text">{t('nav.badges', 'Badges')}</span>
+            </NavLink>
+          </li>
+          <li>
+            <NavLink to="/reviews" onClick={closeMobileMenu}>
+              <span className="material-symbols-rounded">rate_review</span>
+              <span className="nav-text">{t('nav.reviews', 'Reviews')}</span>
+            </NavLink>
+          </li>
+          <li>
+            <NavLink to="/settings" onClick={closeMobileMenu}>
+              <span className="material-symbols-rounded">settings</span>
+              <span className="nav-text">{t('nav.settings', 'Settings')}</span>
+            </NavLink>
+          </li>
+        </ul>
+
+        <div className="sidebar-bottom">
+          <div className="premium-section">
+            <NavLink to="/membership" className="premium-btn" onClick={closeMobileMenu}>
+              <span className="material-symbols-rounded">workspace_premium</span>
+              <span className="nav-text">{t('nav.getPremium', 'Get Premium')}</span>
+            </NavLink>
+          </div>
+
+          <div className="support-card">
+            <h4>{t('nav.needHelp', 'Need Help?')}</h4>
+            <p>{t('nav.support', '24/7 Travel Support')}</p>
+            <a href="tel:+910000000000" className="support-link">
+              <span className="material-symbols-rounded">support_agent</span>
+              <span>+91 XXXXX XXXXX</span>
+            </a>
+          </div>
+        </div>
+      </nav>
+    </aside>
+  );
+};
+
+export default Sidebar;

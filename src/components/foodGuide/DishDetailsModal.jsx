@@ -23,7 +23,7 @@ export default function DishDetailsModal({
 
   if (!dish) return null;
 
-  const isVeg = dish.diet === 'Veg' || dish.diet?.toLowerCase().includes('veg');
+  const isVeg = String(dish.diet || '').trim().toLowerCase() === 'veg';
   const spiceRating = dish.spiceLevel === 'Fiery' ? 3 : dish.spiceLevel === 'Medium' ? 2 : 1;
   const destFlag = dish.flag || FOOD_DESTINATIONS.find(d => d.id === dish.destinationId)?.flag || '📍';
 

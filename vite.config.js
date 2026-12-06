@@ -31,6 +31,16 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: [react(), travioLocalProxy()],
+    build: {
+      rollupOptions: {
+        output: {
+          manualChunks: {
+            'react-vendor': ['react', 'react-dom', 'react-router-dom'],
+            'leaflet-vendor': ['leaflet', 'react-leaflet']
+          }
+        }
+      }
+    },
     server: {
       port: 5173,
       host: true

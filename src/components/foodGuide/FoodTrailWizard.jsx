@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect } from 'react';
-import { getTrailTemplates, FOOD_DISHES, FOOD_DESTINATIONS, FALLBACK_FOOD_IMG } from '../../data/foodGuideData';
+import { getTrailTemplates, FOOD_DISHES, FALLBACK_FOOD_IMG } from '../../data/foodGuideData';
 
 export default function FoodTrailWizard({
   isOpen,
@@ -7,18 +7,17 @@ export default function FoodTrailWizard({
   currentDestination,
   trailDishes = [],
   onUpdateTrailDishes,
-  onRemoveFromTrail,
   onOpenInMap,
   onSaveTrail,
   initialMode = 'templates',
-  initialStep = 1
+  initialStep = 1,
+  initialTrail = null
 }) {
   const [step, setStep] = useState(initialStep);
   const [activeTab, setActiveTab] = useState(initialMode === 'custom' ? 'custom' : 'templates');
   const [selectedTemplateId, setSelectedTemplateId] = useState(null);
   const [validationError, setValidationError] = useState('');
   const [isSavedSuccess, setIsSavedSuccess] = useState(false);
-  const [customSearchQuery, setCustomSearchQuery] = useState('');
   const [customDietFilter, setCustomDietFilter] = useState('all'); // 'all', 'Veg', 'Non-Veg'
 
   const [customSelectedDishIds, setCustomSelectedDishIds] = useState(() =>
@@ -42,6 +41,14 @@ export default function FoodTrailWizard({
       setStep(initialStep || 1);
       setValidationError('');
       setIsSavedSuccess(false);
+
+      if (initialTrail && Array.isArray(initialTrail.stops) && initialTrail.stops.length > 0) {
+        setActiveTab('custom');
+        setStops(initialTrail.stops);
+        setCustomSelectedDishIds(initialTrail.stops.map((s) => s.dishId).filter(Boolean));
+        setStep(3);
+        return;
+      }
 
       if (initialMode === 'custom') {
         setActiveTab('custom');
@@ -94,7 +101,7 @@ export default function FoodTrailWizard({
         }
       }
     }
-  }, [isOpen, initialMode, initialStep, currentDestination]);
+  }, [isOpen, initialMode, initialStep, currentDestination, initialTrail, availableTemplates, trailDishes]);
 
   // Step 2 Preferences
   const [preferences, setPreferences] = useState({
@@ -200,27 +207,47 @@ export default function FoodTrailWizard({
     setStep(2);
   };
 
-  // Build / update itinerary for Step 3
+  // Build / update itinerary for Step 3 applying diet, meal period, and budget preferences
   const handleBuildTrailItinerary = () => {
+    const parsePrice = (val) => Number.parseInt(String(val || '').replace(/[^\d]/g, ''), 10) || 250;
+    const matchesMealPeriod = (mealText = '') => {
+      const m = mealText.toLowerCase();
+      if (preferences.mealPeriod === 'Morning') return /breakfast|morning|brunch|tea|snack/.test(m);
+      if (preferences.mealPeriod === 'Lunch') return /lunch|midday|all day/.test(m);
+      if (preferences.mealPeriod === 'Late Night') return /dinner|night|evening|dessert|snack/.test(m);
+      return true; // 'Lunch & Dinner'
+    };
+    const fitWithinBudget = (items, getCost) => {
+      let runningTotal = 0;
+      const picked = [];
+      for (const item of items) {
+        const cost = getCost(item);
+        if (picked.length === 0 || runningTotal + cost <= preferences.maxBudget) {
+          picked.push(item);
+          runningTotal += cost;
+        }
+      }
+      return picked;
+    };
+
     // If a template was selected and stops exist, apply preferences to refine
     if (activeTab === 'templates' && selectedTemplateId) {
       const template = availableTemplates.find((t) => t.id === selectedTemplateId);
       if (template && template.stops.length > 0) {
         let refinedStops = [...template.stops];
-        if (preferences.diet === 'Veg') {
+        if (preferences.diet !== 'all') {
           refinedStops = refinedStops.filter((s) => {
             const dish = FOOD_DISHES.find((d) => d.id === s.dishId);
-            return dish ? dish.diet === 'Veg' : true;
+            return dish ? dish.diet.toLowerCase() === preferences.diet.toLowerCase() : true;
           });
         }
-        if (refinedStops.length === 0) {
-          refinedStops = [...template.stops];
-        }
-        // Slice according to desired stop count
-        refinedStops = refinedStops.slice(0, preferences.stopCount).map((s, idx) => ({
-          ...s,
-          stopNumber: idx + 1
-        }));
+        const mealMatched = refinedStops.filter((s) => matchesMealPeriod(s.mealType));
+        if (mealMatched.length > 0) refinedStops = mealMatched;
+        if (refinedStops.length === 0) refinedStops = [...template.stops];
+
+        refinedStops = fitWithinBudget(refinedStops, (s) => parsePrice(s.priceEstimate))
+          .slice(0, preferences.stopCount)
+          .map((s, idx) => ({ ...s, stopNumber: idx + 1 }));
         setStops(refinedStops);
         setStep(3);
         return;
@@ -232,11 +259,28 @@ export default function FoodTrailWizard({
       .map((id) => FOOD_DISHES.find((d) => d.id === id))
       .filter(Boolean);
 
-    // Fallback if none picked
-    const dishesToUse = chosenDishes.length > 0 ? chosenDishes : destinationDishes.slice(0, preferences.stopCount || 4);
+    let dishesToUse = chosenDishes.length > 0 ? chosenDishes : destinationDishes;
+    if (chosenDishes.length === 0) {
+      if (preferences.diet !== 'all') {
+        const dietMatched = dishesToUse.filter((d) => d.diet.toLowerCase() === preferences.diet.toLowerCase());
+        if (dietMatched.length > 0) dishesToUse = dietMatched;
+      }
+      const periodMatched = dishesToUse.filter((d) => matchesMealPeriod(d.meal));
+      if (periodMatched.length > 0) dishesToUse = periodMatched;
+      dishesToUse = fitWithinBudget(dishesToUse, (d) => (d.minPrice || 250) + 50);
+    }
+
     const stopLimit = activeTab === 'custom' && chosenDishes.length > 0
       ? chosenDishes.length
       : Math.min(preferences.stopCount || 4, dishesToUse.length);
+
+    const periodTimesMap = {
+      Morning: ['08:30 AM', '10:00 AM', '11:30 AM', '01:00 PM', '03:00 PM'],
+      Lunch: ['12:00 PM', '01:15 PM', '02:30 PM', '04:00 PM', '05:30 PM'],
+      'Lunch & Dinner': ['12:30 PM', '04:00 PM', '07:00 PM', '08:30 PM', '09:45 PM'],
+      'Late Night': ['07:30 PM', '08:45 PM', '10:00 PM', '11:15 PM', '12:15 AM']
+    };
+    const mealTimes = periodTimesMap[preferences.mealPeriod] || periodTimesMap['Lunch & Dinner'];
 
     const generatedStops = dishesToUse.slice(0, stopLimit).map((dish, index) => {
       const place = dish.recommendedPlaces && dish.recommendedPlaces[0]
@@ -250,8 +294,6 @@ export default function FoodTrailWizard({
             lng: currentDestination?.coordinates?.lng || 74.1240
           };
 
-      const mealTimes = ['10:00 AM', '1:00 PM', '4:30 PM', '7:30 PM', '9:45 PM'];
-
       return {
         stopNumber: index + 1,
         dishName: dish.name,
@@ -263,7 +305,7 @@ export default function FoodTrailWizard({
         mealType: dish.meal,
         suggestedTime: mealTimes[index % mealTimes.length],
         priceEstimate: `₹${dish.minPrice + 50}`,
-        distanceToNext: index < dishesToUse.length - 1 ? `${(1.2 + index * 0.8).toFixed(1)} km (${10 + index * 5} min ${preferences.transport})` : 'End of Trail',
+        distanceToNext: index < Math.min(stopLimit, dishesToUse.length) - 1 ? `${(1.2 + index * 0.8).toFixed(1)} km (${10 + index * 5} min ${preferences.transport})` : 'End of Trail',
         lat: place.lat,
         lng: place.lng,
         notes: place.highlight || `Famous for authentic ${dish.name}`
@@ -848,6 +890,7 @@ export default function FoodTrailWizard({
                       date: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }),
                       stops,
                       summaryBudget,
+                      totalBudget: summaryBudget,
                       summaryDistance
                     };
                     onSaveTrail(trailObj);

@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react';
-import { getTrailTemplates, FOOD_DESTINATIONS, FOOD_DISHES, FALLBACK_FOOD_IMG } from '../../data/foodGuideData';
+import { getTrailTemplates, FALLBACK_FOOD_IMG } from '../../data/foodGuideData';
 
 export default function FoodTrailView({
   currentDestination,
@@ -64,6 +64,22 @@ export default function FoodTrailView({
       list = list.filter((t) => t.totalBudget > 1400);
     }
 
+    if (mealTypeFilter !== 'all') {
+      const m = mealTypeFilter.toLowerCase();
+      list = list.filter((t) =>
+        (t.stops || []).some((s) => {
+          const meal = (s.mealType || '').toLowerCase();
+          const suggested = (s.suggestedTime || '').toLowerCase();
+          if (meal.includes(m)) return true;
+          if (m === 'morning') return /breakfast|morning|brunch|am/.test(meal) || /\b(7|8|9|10|11):\d{2}\s*am/.test(suggested);
+          if (m === 'lunch') return /lunch|midday|afternoon/.test(meal) || /\b(12|1|2|3):\d{2}\s*pm/.test(suggested);
+          if (m === 'evening') return /evening|snack|tea|high tea/.test(meal) || /\b(4|5|6):\d{2}\s*pm/.test(suggested);
+          if (m === 'night') return /dinner|night|supper|late/.test(meal) || /\b(7|8|9|10|11):\d{2}\s*pm/.test(suggested);
+          return false;
+        })
+      );
+    }
+
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase().trim();
       list = list.filter((t) => {
@@ -80,7 +96,7 @@ export default function FoodTrailView({
     }
 
     return list;
-  }, [destinationTemplates, categoryFilter, budgetFilter, searchQuery]);
+  }, [destinationTemplates, categoryFilter, budgetFilter, mealTypeFilter, searchQuery]);
 
   const isAnyFilterActive = Boolean(searchQuery.trim()) || categoryFilter !== 'all' || budgetFilter !== 'all' || mealTypeFilter !== 'all';
 
@@ -156,7 +172,7 @@ export default function FoodTrailView({
           </div>
           <div className="fg-hero-stat-sep" />
           <div className="fg-hero-stat-item">
-            <strong>Leaflet</strong>
+            <strong>Interactive</strong>
             <small>Live Map Ready</small>
           </div>
         </div>

@@ -326,8 +326,6 @@ export function getDestinationDetails(destination) {
   const name = destination.name;
   const country = destination.country;
   const category = destination.category || 'nature';
-  const flag = destination.flag || '🌍';
-  const budget = destination.budgetStarting || '₹25,000';
   const budgetNum = destination.budgetNum || 25000;
   const weather = destination.weather || { temp: '24°C', condition: 'Pleasant', icon: 'fa-sun', bestSeason: 'Oct – Mar' };
 
@@ -346,13 +344,13 @@ export function getDestinationDetails(destination) {
   const topPlaces = curated.topPlaces || destination.topPlaces || generatePlacesForCategory(name, country, category, destination.cardImage, destination.heroImage);
 
   // 4. Generate Activities & Sports
-  const activities = curated.activities || destination.activities || generateActivitiesForCategory(name, category, budgetNum, destination.heroImage);
+  const activities = curated.activities || destination.activities || generateActivitiesForCategory(name, category, budgetNum);
 
   // 5. Generate Where to Stay
   const stays = curated.stays || destination.stays || generateStaysForCategory(name, country, budgetNum, destination.cardImage);
 
   // 6. Generate Curated Itinerary
-  const itinerary = curated.itinerary || destination.itinerary || generateItineraryForCategory(name, category, destination.duration || '3–5 Days');
+  const itinerary = curated.itinerary || destination.itinerary || generateItineraryForCategory(name);
 
   // 7. Generate Food & Culture
   const foodCulture = curated.foodCulture || destination.foodCulture || generateFoodCultureForDestination(name, country);
@@ -483,7 +481,7 @@ function generatePlacesForCategory(name, country, category, img1, img2) {
 }
 
 // Category-Specific Activities Generator with distinct photos
-function generateActivitiesForCategory(name, category, budgetNum, heroImg) {
+function generateActivitiesForCategory(name, category, budgetNum) {
   const basePrice = Math.round(budgetNum * 0.08);
   const cat = (category || 'nature').toLowerCase();
 
@@ -576,7 +574,7 @@ function generateStaysForCategory(name, country, budgetNum, cardImg) {
 }
 
 // Category-Specific Itinerary Generator
-function generateItineraryForCategory(name, category, duration) {
+function generateItineraryForCategory(name) {
   return [
     {
       day: 'Day 1',

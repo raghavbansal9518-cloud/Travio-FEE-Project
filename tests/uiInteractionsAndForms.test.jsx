@@ -1,0 +1,138 @@
+import { useState } from 'react';
+import { describe, it, expect, vi } from 'vitest';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { LanguageProvider } from '../src/context/LanguageContext';
+import { TravelProvider } from '../src/context/TravelContext';
+import PassengerForm from '../src/components/booking/PassengerForm';
+import FilterModal from '../src/components/explore/FilterModal';
+import CancelBookingModal from '../src/components/booking/CancelBookingModal';
+import AuthPage from '../src/pages/AuthPage';
+
+function PassengerFormWrapper() {
+  const [formData, setFormData] = useState({
+    fullName: '',
+    email: '',
+    phone: '',
+    age: '',
+    gender: 'Male',
+    hasInsurance: true,
+    hasCarbonOffset: true,
+    specialRequests: ''
+  });
+  const [errors, setErrors] = useState({});
+  const [appliedPromo, setAppliedPromo] = useState('');
+  const [promoDiscount, setPromoDiscount] = useState(0);
+
+  return (
+    <LanguageProvider>
+      <PassengerForm
+        formData={formData}
+        setFormData={setFormData}
+        errors={errors}
+        setErrors={setErrors}
+        appliedPromo={appliedPromo}
+        setAppliedPromo={setAppliedPromo}
+        promoDiscount={promoDiscount}
+        setPromoDiscount={setPromoDiscount}
+      />
+      <div data-testid="promo-val">{promoDiscount}</div>
+    </LanguageProvider>
+  );
+}
+
+describe('Interactive UI Forms & Modals', () => {
+  it('validates passenger contact fields on blur and applies promo code TRAVIO500', () => {
+    render(<PassengerFormWrapper />);
+
+    const emailInput = screen.getByLabelText(/Email Address/i);
+    fireEvent.change(emailInput, { target: { name: 'email', value: 'invalid-email' } });
+    fireEvent.blur(emailInput);
+    expect(screen.getByText(/Please enter a valid email address/i)).toBeInTheDocument();
+
+    fireEvent.change(emailInput, { target: { name: 'email', value: 'valid@example.com' } });
+    fireEvent.blur(emailInput);
+    expect(screen.queryByText(/Please enter a valid email address/i)).not.toBeInTheDocument();
+
+    const promoInput = screen.getByPlaceholderText(/TRAVIO500/i);
+    fireEvent.change(promoInput, { target: { value: 'TRAVIO500' } });
+    fireEvent.click(screen.getByRole('button', { name: /Apply Code/i }));
+    expect(screen.getByTestId('promo-val')).toHaveTextContent('500');
+  });
+
+  it('syncs FilterModal state when filters prop resets externally', () => {
+    const empty = { country: null, maxBudget: 100000, weather: [], travelTypes: [], duration: [] };
+    const filtered = { country: 'India', maxBudget: 40000, weather: ['sunny'], travelTypes: [], duration: [] };
+    const onApplyFilters = vi.fn();
+
+    const { rerender } = render(
+      <FilterModal
+        isOpen={true}
+        onClose={vi.fn()}
+        filters={filtered}
+        onApplyFilters={onApplyFilters}
+        onResetFilters={vi.fn()}
+        matchingCount={3}
+      />
+    );
+
+    expect(screen.getByText(/40,000/)).toBeInTheDocument();
+
+    rerender(
+      <FilterModal
+        isOpen={true}
+        onClose={vi.fn()}
+        filters={empty}
+        onApplyFilters={onApplyFilters}
+        onResetFilters={vi.fn()}
+        matchingCount={15}
+      />
+    );
+
+    expect(screen.getByText(/1,00,000/)).toBeInTheDocument();
+  });
+
+  it('computes statutory cancellation fee and confirms cancellation via CancelBookingModal', async () => {
+    const onConfirm = vi.fn().mockResolvedValue(true);
+    const onClose = vi.fn();
+
+    render(
+      <CancelBookingModal
+        booking={{
+          id: 'TRV-101',
+          title: 'IndiGo DEL -> GOI',
+          departureDate: '2026-12-22',
+          totalCost: 10000
+        }}
+        onClose={onClose}
+        onConfirm={onConfirm}
+        showToast={vi.fn()}
+      />
+    );
+
+    expect(screen.getByText(/- ₹1,500/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Confirm & Refund ₹8,500/i })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Confirm & Refund ₹8,500/i }));
+    await waitFor(() => {
+      expect(onConfirm).toHaveBeenCalledWith('TRV-101');
+      expect(onClose).toHaveBeenCalled();
+    });
+  });
+
+  it('renders AuthPage with explicit demo disclaimer and triggers login validation on empty submit', () => {
+    render(
+      <LanguageProvider>
+        <TravelProvider>
+          <MemoryRouter>
+            <AuthPage />
+          </MemoryRouter>
+        </TravelProvider>
+      </LanguageProvider>
+    );
+
+    expect(screen.getByText(/Frontend demo authentication only/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /^Sign In$/i }));
+    expect(screen.getByText(/Enter a valid email address/i)).toBeInTheDocument();
+  });
+});

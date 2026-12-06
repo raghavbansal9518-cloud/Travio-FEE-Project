@@ -59,27 +59,33 @@ export const KNOWN_GLOBAL_CITY_ALIASES = {
   portblair: 'andaman'
 };
 
-// Cached API configuration status to avoid repetitive network calls
+// Cached API configuration status with short TTL so server changes take effect without reload
 let apiConfigStatusCache = null;
+let apiConfigCachedAt = 0;
+const API_STATUS_TTL_MS = 60 * 1000;
 
 /**
- * Check if external APIs are configured via the local secure proxy
+ * Check if external APIs are configured via the local or serverless proxy
  */
 export async function isApiConfigured() {
-  if (apiConfigStatusCache !== null) return apiConfigStatusCache;
+  if (apiConfigStatusCache !== null && Date.now() - apiConfigCachedAt < API_STATUS_TTL_MS) {
+    return apiConfigStatusCache;
+  }
   try {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 1200);
+    const timer = setTimeout(() => controller.abort(), 2000);
     const res = await fetch('/api/status', { signal: controller.signal });
     clearTimeout(timer);
     if (res.ok) {
       apiConfigStatusCache = await res.json();
+      apiConfigCachedAt = Date.now();
       return apiConfigStatusCache;
     }
   } catch {
     // fallback
   }
   apiConfigStatusCache = { googlePlaces: false, gemini: false };
+  apiConfigCachedAt = Date.now();
   return apiConfigStatusCache;
 }
 
@@ -99,7 +105,7 @@ function getCachedDestination(key) {
       memoryCache.set(normalizedKey, parsed);
       return parsed;
     }
-  } catch (e) {
+  } catch (_e) {
     // SessionStorage may fail in restricted/incognito environments
   }
 
@@ -121,7 +127,7 @@ function setCachedDestination(key, destination) {
     if (destination.id) {
       sessionStorage.setItem(SESSION_CACHE_PREFIX + destination.id.toLowerCase().trim(), JSON.stringify(destination));
     }
-  } catch (e) {
+  } catch (_e) {
     // Quota exceeded or restricted mode
   }
 }
@@ -200,7 +206,7 @@ async function fetchGooglePlace(query) {
     }
 
     return data.places[0];
-  } catch (error) {
+  } catch (_error) {
     return null;
   }
 }
@@ -245,7 +251,7 @@ function extractPlacePhotos(place) {
 /**
  * Use Gemini API via local secure proxy to generate concise destination descriptions
  */
-async function generateGeminiContent(placeName, address, rating, types) {
+async function generateGeminiContent(placeName, address) {
   const status = await isApiConfigured();
   if (!status.gemini) {
     return null;
@@ -275,13 +281,13 @@ Return ONLY valid JSON matching this schema:
 
   try {
     const controller = new AbortController();
-    const timeoutTimer = setTimeout(() => controller.abort(), 2000);
+    const timeoutTimer = setTimeout(() => controller.abort(), 5000);
 
     const response = await fetch('/api/gemini', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        model: 'gemini-3.8-flash',
+        model: 'gemini-3.1-flash-lite',
         prompt,
         generationConfig: {
           temperature: 0.2,
@@ -303,7 +309,7 @@ Return ONLY valid JSON matching this schema:
     // Clean potential markdown fences (```json ... ```)
     const cleaned = rawText.replace(/```json/gi, '').replace(/```/g, '').trim();
     return JSON.parse(cleaned);
-  } catch (error) {
+  } catch (_error) {
     // Fail fast to instant synthesized fallback
     return null;
   }
@@ -419,7 +425,7 @@ function buildDynamicDestination(query, place, geminiData) {
     isTrending: true,
     isRecommended: true,
     photoAttribution: photos.photoAttribution,
-    aiTag: place ? 'Google Places Verified' : 'AI Verified',
+    aiTag: place ? 'Google Places' : (geminiData ? 'AI Guide' : 'Curated Guide'),
     highlights: geminiData?.highlights,
     topPlaces: geminiData?.topPlaces && geminiData.topPlaces.length > 0
       ? geminiData.topPlaces.map((tp, idx) => ({
@@ -480,8 +486,8 @@ export async function searchDestination(query) {
   if (cleanQuery.length >= 2) {
     let geminiData = null;
     try {
-      geminiData = await generateGeminiContent(cleanQuery, 'Worldwide', 4.8, ['tourist_attraction']);
-    } catch (e) {
+      geminiData = await generateGeminiContent(cleanQuery, 'Worldwide');
+    } catch (_e) {
       // Seamless fallback to intelligent helper
     }
     const dynamicDest = buildDynamicDestination(cleanQuery, null, geminiData);

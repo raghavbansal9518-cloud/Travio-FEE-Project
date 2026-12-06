@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
+import { createContext, useContext, useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { getTodayDate, getFutureDate } from '../utils/dateUtils';
 import {
   calculateBadgeProgress,
@@ -15,7 +15,8 @@ const STORAGE_KEYS = {
   WISHLIST_LEGACY: 'wishlist_destinations',
   WISHLIST_IDS: 'wishlist_ids',
   BOOKINGS: 'travio_bookings',
-  BOOKINGS_LEGACY: 'travio_user_bookings'
+  BOOKINGS_LEGACY: 'travio_user_bookings',
+  BOOKINGS_SCOPED_PREFIX: 'travio_bookings_v2:'
 };
 const SAMPLE_BOOKING_IDS = new Set([
   'booking-seed-1',
@@ -106,6 +107,11 @@ function loadWishlistForOwner(ownerEmail) {
   }
 }
 
+function bookingStorageKey(ownerEmail) {
+  const owner = String(ownerEmail || '').trim().toLowerCase() || 'guest';
+  return `${STORAGE_KEYS.BOOKINGS_SCOPED_PREFIX}${encodeURIComponent(owner)}`;
+}
+
 // Parse one persisted booking list and surface invalid storage instead of hiding it.
 function readStoredBookings(key) {
   try {
@@ -120,39 +126,69 @@ function readStoredBookings(key) {
   }
 }
 
-// Treat the canonical list as authoritative; use the legacy key only for migration.
-function loadBookingsFromStorage() {
-  const canonicalExists = localStorage.getItem(STORAGE_KEYS.BOOKINGS) !== null;
-  const stored = canonicalExists
-    ? readStoredBookings(STORAGE_KEYS.BOOKINGS) || []
-    : readStoredBookings(STORAGE_KEYS.BOOKINGS_LEGACY) || [];
-  const bookingsById = new Map();
+function getBookingOwner(booking) {
+  return String(
+    booking?.ownerEmail
+    || booking?.userEmail
+    || booking?.user?.email
+    || booking?.passenger?.email
+    || booking?.email
+    || ''
+  ).trim().toLowerCase();
+}
 
+// Load bookings scoped strictly to the active owner, safely migrating legacy records once.
+function loadBookingsFromStorage(ownerEmail = getActiveUserEmail()) {
+  const owner = String(ownerEmail || '').trim().toLowerCase() || 'guest';
+  const scopedKey = bookingStorageKey(owner);
+  const scopedExists = localStorage.getItem(scopedKey) !== null;
+
+  let stored;
+  if (scopedExists) {
+    stored = readStoredBookings(scopedKey) || [];
+  } else {
+    const canonicalExists = localStorage.getItem(STORAGE_KEYS.BOOKINGS) !== null;
+    const legacyList = canonicalExists
+      ? readStoredBookings(STORAGE_KEYS.BOOKINGS) || []
+      : readStoredBookings(STORAGE_KEYS.BOOKINGS_LEGACY) || [];
+
+    stored = legacyList.filter((booking) => {
+      if (!booking || booking.demoRecord === true) return false;
+      const recOwner = getBookingOwner(booking);
+      if (recOwner) return recOwner === owner;
+      // Preserve legacy unowned records on Aarav's default demo account cleanly
+      return owner === 'aarav.sharma@example.com' || owner === 'guest';
+    });
+  }
+
+  const bookingsById = new Map();
   stored.forEach((booking) => {
     const id = String(booking?.id || booking?.bookingRef || '').trim();
     if (!id || bookingsById.has(id) || booking.demoRecord === true || SAMPLE_BOOKING_IDS.has(id)) return;
-    const normalized = normalizeBooking(booking);
+    const normalized = normalizeBooking({
+      ...booking,
+      ownerEmail: getBookingOwner(booking) || (owner === 'guest' ? '' : owner)
+    });
     if (normalized) bookingsById.set(id, normalized);
   });
 
   return [...bookingsById.values()];
 }
 
-// Persist one canonical snapshot to both keys and roll back partial writes.
-function persistBookings(bookings) {
+// Persist one canonical snapshot for the active owner safely with rollback.
+function persistBookings(bookings, ownerEmail = getActiveUserEmail()) {
+  const scopedKey = bookingStorageKey(ownerEmail);
   const serialized = JSON.stringify(bookings);
-  const previousCanonical = localStorage.getItem(STORAGE_KEYS.BOOKINGS);
-  const previousLegacy = localStorage.getItem(STORAGE_KEYS.BOOKINGS_LEGACY);
+  const previousScoped = localStorage.getItem(scopedKey);
 
   try {
-    if (previousCanonical !== serialized) localStorage.setItem(STORAGE_KEYS.BOOKINGS, serialized);
-    if (previousLegacy !== serialized) localStorage.setItem(STORAGE_KEYS.BOOKINGS_LEGACY, serialized);
+    if (previousScoped !== serialized) {
+      localStorage.setItem(scopedKey, serialized);
+    }
   } catch (error) {
     try {
-      if (previousCanonical === null) localStorage.removeItem(STORAGE_KEYS.BOOKINGS);
-      else localStorage.setItem(STORAGE_KEYS.BOOKINGS, previousCanonical);
-      if (previousLegacy === null) localStorage.removeItem(STORAGE_KEYS.BOOKINGS_LEGACY);
-      else localStorage.setItem(STORAGE_KEYS.BOOKINGS_LEGACY, previousLegacy);
+      if (previousScoped === null) localStorage.removeItem(scopedKey);
+      else localStorage.setItem(scopedKey, previousScoped);
     } catch (rollbackError) {
       console.error('Failed to restore booking storage after a persistence error:', rollbackError);
     }
@@ -440,52 +476,64 @@ export const TravelProvider = ({ children }) => {
     });
   }, []);
 
-  // --- Bookings State ---
-  // Normalize stored bookings so pages can use one consistent record shape.
-  const [initialBookingState] = useState(() => {
+  // --- Bookings State (scoped per active account) ---
+  const [bookingsState, setBookingsState] = useState(() => {
+    const owner = getActiveUserEmail();
     try {
-      return { bookings: loadBookingsFromStorage(), error: '' };
+      return { owner, bookings: loadBookingsFromStorage(owner), error: '' };
     } catch (e) {
       console.error('Error loading bookings from storage:', e);
-      return { bookings: [], error: e.message || 'Booking storage could not be read.' };
+      return { owner, bookings: [], error: e.message || 'Booking storage could not be read.' };
     }
   });
-  const [bookings, setBookings] = useState(initialBookingState.bookings);
-  const [bookingStorageError, setBookingStorageError] = useState(initialBookingState.error);
+  const bookings = bookingsState.bookings;
+  const bookingStorageError = bookingsState.error;
 
-  // Reload the authoritative list when another tab changes either storage key.
+  const setBookings = useCallback((updater, ownerOverride) => {
+    const currentOwner = ownerOverride !== undefined ? ownerOverride : getActiveUserEmail();
+    setBookingsState((prev) => {
+      const base = prev.owner === currentOwner ? prev.bookings : loadBookingsFromStorage(currentOwner);
+      const next = typeof updater === 'function' ? updater(base) : updater;
+      return { owner: currentOwner, bookings: Array.isArray(next) ? next : base, error: '' };
+    });
+  }, []);
+
+  const setBookingStorageError = useCallback((msg) => {
+    setBookingsState((prev) => ({ ...prev, error: msg }));
+  }, []);
+
+  // Reload the authoritative list when another tab changes this account's key.
   useEffect(() => {
+    const scopedKey = bookingStorageKey(activeUserEmail);
     const syncBookings = (event) => {
-      if (event.key !== null && event.key !== STORAGE_KEYS.BOOKINGS && event.key !== STORAGE_KEYS.BOOKINGS_LEGACY) return;
+      if (event.key !== null && event.key !== scopedKey && event.key !== 'auth_email') return;
+      const owner = getActiveUserEmail();
       try {
-        setBookings(loadBookingsFromStorage());
-        setBookingStorageError('');
+        setBookingsState({ owner, bookings: loadBookingsFromStorage(owner), error: '' });
       } catch (error) {
-        setBookingStorageError(error.message || 'Booking storage could not be read.');
+        setBookingsState({ owner, bookings: [], error: error.message || 'Booking storage could not be read.' });
         console.error('Failed to synchronize bookings from browser storage:', error);
       }
     };
 
     window.addEventListener('storage', syncBookings);
     return () => window.removeEventListener('storage', syncBookings);
-  }, []);
+  }, [activeUserEmail]);
 
-  // Expose an explicit refresh for route entry and window focus.
   const refreshBookings = useCallback(() => {
+    const owner = getActiveUserEmail();
     try {
-      const latest = loadBookingsFromStorage();
-      setBookings(latest);
-      setBookingStorageError('');
+      const latest = loadBookingsFromStorage(owner);
+      setBookingsState({ owner, bookings: latest, error: '' });
       return latest;
     } catch (error) {
-      setBookingStorageError(error.message || 'Booking storage could not be read.');
+      setBookingsState((prev) => ({ ...prev, error: error.message || 'Booking storage could not be read.' }));
       console.error('Failed to refresh bookings from browser storage:', error);
       throw error;
     }
   }, []);
 
   useEffect(() => {
-    // Keep account-scoped metrics in sync with profile and storage changes.
     const updateActiveUser = (event) => {
       if (event.type === 'travio_profile_updated') {
         setActiveUserEmail(String(event.detail?.email || '').trim().toLowerCase());
@@ -504,23 +552,34 @@ export const TravelProvider = ({ children }) => {
 
   // --- Toast Notification State ---
   const [toast, setToast] = useState(null);
+  const toastTimerRef = useRef(null);
 
-  // Publish a short-lived app-wide status message.
+  useEffect(() => () => clearTimeout(toastTimerRef.current), []);
+
   const showToast = useCallback((message, type = 'info') => {
     const id = Date.now() + Math.random();
     setToast({ message, type, id });
-    setTimeout(() => {
+    clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = setTimeout(() => {
       setToast((current) => current?.id === id ? null : current);
     }, 3200);
   }, []);
 
-  // Reload account-scoped wishlist whenever the active user switches.
+  // Reload account-scoped wishlist & bookings whenever active user switches.
   useEffect(() => {
     setWishlistState((prev) => (
       prev.owner === activeUserEmail
         ? prev
         : { owner: activeUserEmail, items: loadWishlistForOwner(activeUserEmail) }
     ));
+    setBookingsState((prev) => {
+      if (prev.owner === activeUserEmail) return prev;
+      try {
+        return { owner: activeUserEmail, bookings: loadBookingsFromStorage(activeUserEmail), error: '' };
+      } catch (err) {
+        return { owner: activeUserEmail, bookings: [], error: err.message || 'Booking storage could not be read.' };
+      }
+    });
   }, [activeUserEmail]);
 
   // Sync wishlist to the owning account's localStorage key whenever it changes
@@ -539,17 +598,16 @@ export const TravelProvider = ({ children }) => {
     }
   }, [wishlistState]);
 
-  // Sync bookings to localStorage whenever they change
+  // Sync bookings to the active owner's localStorage key whenever they change
   useEffect(() => {
-    if (bookingStorageError) return;
+    if (bookingsState.error) return;
     try {
-      persistBookings(bookings);
-      setBookingStorageError('');
+      persistBookings(bookingsState.bookings, bookingsState.owner);
     } catch (e) {
       setBookingStorageError(e.message || 'Booking storage could not be saved.');
       console.error('Failed to sync bookings to storage:', e);
     }
-  }, [bookings, bookingStorageError]);
+  }, [bookingsState, setBookingStorageError]);
 
   // --- Live Badges & Journal Synchronization ---
   // Recompute achievements from travel activity and refresh the journal count on cross-page updates.
@@ -626,7 +684,9 @@ export const TravelProvider = ({ children }) => {
       try {
         const jData = loadJournalData();
         setJournalCount((jData.userEntries || []).length);
-      } catch {}
+      } catch (_err) {
+        // Ignore unavailable journal entries during badge calculation
+      }
 
       return merged;
     } catch (err) {
@@ -665,16 +725,16 @@ export const TravelProvider = ({ children }) => {
 
   // Wishlist Helpers
   // Check destination membership using the same normalized IDs as toggleWishlist.
-  const isWishlisted = (id) => {
+  const isWishlisted = useCallback((id) => {
     if (!id) return false;
     const cleanId = String(id).toLowerCase().trim();
     return wishlist.some(
       (item) => String(item.id).toLowerCase() === cleanId || String(item.name || '').toLowerCase().includes(cleanId)
     );
-  };
+  }, [wishlist]);
 
   // Add or remove a destination while preserving existing wishlist metadata.
-  const toggleWishlist = (destination) => {
+  const toggleWishlist = useCallback((destination) => {
     if (!destination || !destination.id) return;
     const cleanId = String(destination.id).toLowerCase().trim();
     const alreadySaved = isWishlisted(cleanId);
@@ -689,16 +749,14 @@ export const TravelProvider = ({ children }) => {
       );
       showToast(`Removed "${destination.name || destination.title}" from your Wishlist`, 'info');
     } else {
-      // Current date formatted e.g. "15 Oct 2026"
       const now = new Date();
       const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
       const todayFormatted = `${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`;
 
-      // Normalize category: detect beaches, mountains, heritage, wildlife, adventure, activity, food, or general
       let rawCategory = String(destination.category || destination.itemType || destination.travelType || destination.location || destination.country || '').toLowerCase();
       let tagsStr = Array.isArray(destination.tags) ? destination.tags.join(' ').toLowerCase() : '';
       let combined = `${rawCategory} ${tagsStr} ${String(destination.name || '').toLowerCase()}`;
-      
+
       let category = 'destinations';
       if (combined.includes('beach') || combined.includes('coastal') || combined.includes('goa') || combined.includes('maldives') || combined.includes('bali')) category = 'beaches';
       else if (combined.includes('mountain') || combined.includes('hill') || combined.includes('alps') || combined.includes('manali') || combined.includes('ladakh') || combined.includes('himalaya')) category = 'mountains';
@@ -707,7 +765,6 @@ export const TravelProvider = ({ children }) => {
       else if (combined.includes('food') || combined.includes('dining') || combined.includes('culinary') || destination.itemType === 'food') category = 'food';
       else if (destination.category) category = destination.category.toLowerCase();
 
-      // Normalize destination schema for consistent card rendering
       const normalizedItem = {
         id: destination.id,
         name: destination.name || destination.title,
@@ -723,7 +780,7 @@ export const TravelProvider = ({ children }) => {
         tagline: destination.tagline || destination.description || destination.desc || 'Experience the wonder',
         bestTime: destination.bestTime || destination.weather?.bestSeason || 'Year-round',
         travelType: destination.travelType || category,
-        category: category,
+        category,
         itemType: destination.itemType || (category === 'activities' ? 'activity' : category === 'food' ? 'food' : 'destination'),
         tags: Array.isArray(destination.tags) && destination.tags.length > 0 ? destination.tags : [category.charAt(0).toUpperCase() + category.slice(1)],
         addedDate: destination.addedDate || todayFormatted,
@@ -737,10 +794,10 @@ export const TravelProvider = ({ children }) => {
       }, ...prev]);
       showToast(`Added "${normalizedItem.name}" to your Wishlist! ❤️`, 'success');
     }
-  };
+  }, [isWishlisted, setWishlist, showToast]);
 
   // Update a saved destination's visit state and clear its demo-only marker.
-  const updateWishlistStatus = (id, newStatus) => {
+  const updateWishlistStatus = useCallback((id, newStatus) => {
     if (!id) return;
     const cleanId = String(id).toLowerCase().trim();
     const ownerEmail = getActiveUserEmail();
@@ -755,10 +812,10 @@ export const TravelProvider = ({ children }) => {
     );
     const label = newStatus.charAt(0).toUpperCase() + newStatus.slice(1);
     showToast(`Marked destination as ${label}! ✨`, 'success');
-  };
+  }, [setWishlist, showToast]);
 
   // Remove a destination by its normalized ID.
-  const removeFromWishlist = (id) => {
+  const removeFromWishlist = useCallback((id) => {
     if (!id) return;
     const cleanId = String(id).toLowerCase().trim();
     const found = wishlist.find((i) => String(i.id).toLowerCase() === cleanId);
@@ -766,17 +823,17 @@ export const TravelProvider = ({ children }) => {
     if (found) {
       showToast(`Removed "${found.name}" from Wishlist`, 'info');
     }
-  };
+  }, [wishlist, setWishlist, showToast]);
 
   // Clear only wishlist records, leaving bookings and other user data intact.
-  const clearWishlist = () => {
+  const clearWishlist = useCallback(() => {
     setWishlist([]);
     showToast('Wishlist cleared', 'info');
-  };
+  }, [setWishlist, showToast]);
 
   // Booking Helpers
   // Persist a newly confirmed booking before publishing it to React state.
-  const addBooking = (bookingData = {}) => {
+  const addBooking = useCallback((bookingData = {}) => {
     const raw = {
       ...bookingData,
       demoRecord: false,
@@ -807,10 +864,10 @@ export const TravelProvider = ({ children }) => {
     setBookings(updated);
     showToast(`Reservation confirmed! Ref: ${newBooking.id} 🎉`, 'success');
     return newBooking;
-  };
+  }, [setBookings, setBookingStorageError, showToast]);
 
   // Update passenger details on the authoritative stored booking record.
-  const updateBooking = (bookingId, updatedDetails) => {
+  const updateBooking = useCallback((bookingId, updatedDetails) => {
     const id = String(bookingId || '').trim();
     let current;
     try {
@@ -836,10 +893,10 @@ export const TravelProvider = ({ children }) => {
     }
     setBookings(updated);
     return true;
-  };
+  }, [setBookings, setBookingStorageError]);
 
   // Persist a reversible status transition before callers report cancellation.
-  const cancelBooking = (bookingId) => {
+  const cancelBooking = useCallback((bookingId) => {
     const cleanId = String(bookingId || '').trim();
     if (!cleanId) throw new Error('A valid booking ID is required.');
 
@@ -871,10 +928,10 @@ export const TravelProvider = ({ children }) => {
     }
     setBookings(updated);
     return true;
-  };
+  }, [setBookings, setBookingStorageError]);
 
   // Permanently remove one booking without reseeding or replacing other records.
-  const deleteBooking = (bookingId) => {
+  const deleteBooking = useCallback((bookingId) => {
     const id = String(bookingId || '').trim();
     if (!id) {
       showToast('Could not delete booking record: invalid booking ID', 'error');
@@ -910,37 +967,58 @@ export const TravelProvider = ({ children }) => {
       showToast(`Could not delete booking record: ${error.message || 'storage is unavailable'}`, 'error');
       return false;
     }
-  };
+  }, [setBookings, setBookingStorageError, showToast]);
+
+  const contextValue = useMemo(() => ({
+    wishlist,
+    wishlistCount: wishlist.length,
+    isWishlisted,
+    toggleWishlist,
+    updateWishlistStatus,
+    removeFromWishlist,
+    clearWishlist,
+    bookings,
+    bookingStorageError,
+    refreshBookings,
+    bookingsCount: bookings.filter((b) => b.status === 'Confirmed').length,
+    confirmedFlightBookingsCount: countConfirmedUserFlights(bookings, activeUserEmail),
+    addBooking,
+    updateBooking,
+    cancelBooking,
+    deleteBooking,
+    badges: badgeState,
+    badgeUnlockQueue,
+    dismissBadgeUnlock,
+    unlockedBadgesCount: badgeState.filter((b) => b.unlocked).length,
+    journalCount,
+    checkBadgeUnlocks,
+    refreshBadges: checkBadgeUnlocks,
+    showToast
+  }), [
+    wishlist,
+    isWishlisted,
+    toggleWishlist,
+    updateWishlistStatus,
+    removeFromWishlist,
+    clearWishlist,
+    bookings,
+    bookingStorageError,
+    refreshBookings,
+    activeUserEmail,
+    addBooking,
+    updateBooking,
+    cancelBooking,
+    deleteBooking,
+    badgeState,
+    badgeUnlockQueue,
+    dismissBadgeUnlock,
+    journalCount,
+    checkBadgeUnlocks,
+    showToast
+  ]);
 
   return (
-    <TravelContext.Provider
-      value={{
-        wishlist,
-        wishlistCount: wishlist.length,
-        isWishlisted,
-        toggleWishlist,
-        updateWishlistStatus,
-        removeFromWishlist,
-        clearWishlist,
-        bookings,
-        bookingStorageError,
-        refreshBookings,
-        bookingsCount: bookings.filter((b) => b.status === 'Confirmed').length,
-        confirmedFlightBookingsCount: countConfirmedUserFlights(bookings, activeUserEmail),
-        addBooking,
-        updateBooking,
-        cancelBooking,
-        deleteBooking,
-        badges: badgeState,
-        badgeUnlockQueue,
-        dismissBadgeUnlock,
-        unlockedBadgesCount: badgeState.filter((b) => b.unlocked).length,
-        journalCount,
-        checkBadgeUnlocks,
-        refreshBadges: checkBadgeUnlocks,
-        showToast
-      }}
-    >
+    <TravelContext.Provider value={contextValue}>
       {children}
 
       {/* Global Glass Toast Notification */}

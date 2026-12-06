@@ -1,83 +1,83 @@
 import { useState, useEffect, useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 
-import Header from '../components/Header';
-import TravelCalendar from '../components/TravelCalendar';
-import WeatherCard from '../components/WeatherCard';
+import Header from '../components/common/Header';
+import TravelCalendar from '../components/dashboard/TravelCalendar';
+import WeatherCard from '../components/dashboard/WeatherCard';
 import { useTravel } from '../context/TravelContext';
 import { useLanguage } from '../context/LanguageContext';
 import { getCurrentUser } from '../services/userProfileService';
-import './Dashboard.css';
+import '../styles/Dashboard.css';
 
 // Slideshow items for the Travel Highlights hero card
 const HIGHLIGHT_SLIDES = [
   {
     id: 'switzerland',
     name: 'Switzerland',
-    image: '/images/swiss_alps_bg.png',
+    image: '/images/swiss_alps_bg.webp',
     description: "Snowy peaks, crystal lakes and a journey you'll never forget.",
     route: '/destination/switzerland'
   },
   {
     id: 'cappadocia',
     name: 'Cappadocia',
-    image: '/images/cappadocia_bg.png',
+    image: '/images/cappadocia_bg.webp',
     description: 'Golden sunrises and hot air balloons drifting over fairy valleys.',
     route: '/explore?search=Cappadocia'
   },
   {
     id: 'maldives',
     name: 'Maldives',
-    image: '/images/maldives_bg.png',
+    image: '/images/maldives_bg.webp',
     description: 'Turquoise lagoons, coral reefs and serene overwater villas.',
     route: '/destination/maldives'
   },
   {
     id: 'santorini',
     name: 'Santorini',
-    image: '/images/santorini_bg.png',
+    image: '/images/santorini_bg.webp',
     description: 'Iconic whitewashed cliffs overlooking sparkling Aegean sunsets.',
     route: '/destination/santorini'
   },
   {
     id: 'bali',
     name: 'Bali',
-    image: '/images/bali_bg.png',
+    image: '/images/bali_bg.webp',
     description: 'Emerald rice terraces, sacred temples and ocean cliffs.',
     route: '/destination/bali'
   },
   {
     id: 'iceland',
     name: 'Iceland',
-    image: '/images/iceland_bg.png',
+    image: '/images/iceland_bg.webp',
     description: 'Northern lights, volcanic glaciers and thundering waterfalls.',
     route: '/explore?search=Iceland'
   },
   {
     id: 'dubai',
     name: 'Dubai',
-    image: '/images/dubai_bg.png',
+    image: '/images/dubai_bg.webp',
     description: 'Futuristic skylines, golden desert dunes and luxury retreats.',
     route: '/destination/dubai'
   },
   {
     id: 'paris',
     name: 'Paris',
-    image: '/images/paris_bg.png',
+    image: '/images/paris_bg.webp',
     description: 'Timeless boulevards, riverside cafés and iconic landmarks.',
     route: '/destination/paris'
   },
   {
     id: 'norway',
     name: 'Norway',
-    image: '/images/norway_bg.png',
+    image: '/images/norway_bg.webp',
     description: 'Dramatic deep fjords and serene Nordic mountain horizons.',
     route: '/explore?search=Norway'
   },
   {
     id: 'new-zealand',
     name: 'New Zealand',
-    image: '/images/new_zealand_bg.png',
+    image: '/images/new_zealand_bg.webp',
     description: 'Mirror alpine lakes, lush valleys and pure outdoor adventure.',
     route: '/explore?search=New%20Zealand'
   }
@@ -111,16 +111,16 @@ const QUICK_ACTIONS = [
 ];
 
 const DESTINATION_IMAGE_FALLBACKS = {
-  paris: '/images/paris_bg.png',
-  switzerland: '/images/swiss_alps_bg.png',
-  bali: '/images/bali_bg.png',
-  maldives: '/images/maldives_bg.png',
-  santorini: '/images/santorini_bg.png',
-  dubai: '/images/dubai_bg.png',
-  iceland: '/images/iceland_bg.png',
-  norway: '/images/norway_bg.png',
-  japan: '/images/japan.jpg',
-  tokyo: '/images/japan.jpg'
+  paris: '/images/paris_bg.webp',
+  switzerland: '/images/swiss_alps_bg.webp',
+  bali: '/images/bali_bg.webp',
+  maldives: '/images/maldives_bg.webp',
+  santorini: '/images/santorini_bg.webp',
+  dubai: '/images/dubai_bg.webp',
+  iceland: '/images/iceland_bg.webp',
+  norway: '/images/norway_bg.webp',
+  japan: '/images/japan.webp',
+  tokyo: '/images/japan.webp'
 };
 
 function getTripImage(booking) {
@@ -129,7 +129,7 @@ function getTripImage(booking) {
   for (const [key, src] of Object.entries(DESTINATION_IMAGE_FALLBACKS)) {
     if (text.includes(key)) return src;
   }
-  return '/images/featured-destination.jpg';
+  return '/images/featured-destination.webp';
 }
 
 function formatShortDate(dateStr) {
