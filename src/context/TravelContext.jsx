@@ -31,6 +31,81 @@ function getActiveUserEmail() {
   return email === 'guest' ? '' : email;
 }
 
+function wishlistStorageKey(ownerEmail) {
+  const owner = String(ownerEmail || '').trim().toLowerCase() || 'guest';
+  return `${STORAGE_KEYS.WISHLIST}:${encodeURIComponent(owner)}`;
+}
+
+function normalizeStoredWishlistItems(parsed, ownerEmail) {
+  return parsed.map((item) => {
+    const defaultMatch = DEFAULT_WISHLIST.find(
+      (d) =>
+        String(d.id).toLowerCase() === String(item.id || '').toLowerCase() ||
+        String(d.name || '').toLowerCase() === String(item.name || '').toLowerCase()
+    );
+    const status = item.status || defaultMatch?.status || 'saved';
+    let category = item.category || defaultMatch?.category;
+    if (!category || category === 'destinations') {
+      const str = String(item.tags?.join(' ') || item.travelType || item.name || item.country || item.category || '').toLowerCase();
+      if (str.includes('beach') || str.includes('coastal') || str.includes('goa') || str.includes('maldives') || str.includes('bali')) category = 'beaches';
+      else if (str.includes('mountain') || str.includes('hill') || str.includes('alps') || str.includes('manali') || str.includes('ladakh')) category = 'mountains';
+      else if (str.includes('heritage') || str.includes('culture') || str.includes('history') || str.includes('city') || str.includes('cities') || str.includes('jaipur') || str.includes('delhi') || str.includes('paris')) category = 'heritage';
+      else if (str.includes('activit') || str.includes('adventure') || str.includes('sport') || str.includes('trek') || item.itemType === 'activity') category = 'activities';
+      else if (str.includes('food') || str.includes('culinary') || str.includes('dining') || item.itemType === 'food') category = 'food';
+      else category = 'destinations';
+    }
+
+    const isSeededDemo = item.demoRecord === true || (
+      item.demoRecord !== false
+      && defaultMatch
+      && item.addedDate === defaultMatch.addedDate
+      && item.description === defaultMatch.description
+      && item.cardImage === defaultMatch.cardImage
+    );
+
+    const itemOwner = String(item.ownerEmail || item.userEmail || item.email || '').trim().toLowerCase();
+    const resolvedOwner = !isSeededDemo ? (itemOwner || ownerEmail || '') : '';
+
+    return {
+      ...item,
+      ...(resolvedOwner ? { ownerEmail: resolvedOwner } : {}),
+      category,
+      tags: item.tags || defaultMatch?.tags || [category.charAt(0).toUpperCase() + category.slice(1)],
+      itemType: item.itemType || (category === 'activities' ? 'activity' : category === 'food' ? 'food' : 'destination'),
+      addedDate: item.addedDate ? item.addedDate.replace('2025', '2026') : '15 Oct 2026',
+      status,
+      demoRecord: !!isSeededDemo
+    };
+  });
+}
+
+function loadWishlistForOwner(ownerEmail) {
+  try {
+    const scopedKey = wishlistStorageKey(ownerEmail);
+    const scopedRaw = localStorage.getItem(scopedKey);
+    if (scopedRaw !== null) {
+      const parsed = JSON.parse(scopedRaw);
+      if (!Array.isArray(parsed)) throw new Error('Saved wishlist data is not a list.');
+      return normalizeStoredWishlistItems(parsed, ownerEmail);
+    }
+
+    if (!ownerEmail) {
+      const canonical = localStorage.getItem(STORAGE_KEYS.WISHLIST);
+      const saved = canonical !== null ? canonical : localStorage.getItem(STORAGE_KEYS.WISHLIST_LEGACY);
+      if (saved !== null) {
+        const parsed = JSON.parse(saved);
+        if (!Array.isArray(parsed)) throw new Error('Saved wishlist data is not a list.');
+        return normalizeStoredWishlistItems(parsed, '');
+      }
+    }
+
+    return DEFAULT_WISHLIST.map((item) => ({ ...item, demoRecord: true }));
+  } catch (e) {
+    console.error('Error loading wishlist from storage:', e);
+    return [];
+  }
+}
+
 // Parse one persisted booking list and surface invalid storage instead of hiding it.
 function readStoredBookings(key) {
   try {
@@ -348,64 +423,22 @@ export const normalizeBooking = (b) => {
 
 // Own persistent travel state and derive badge, booking, and wishlist views.
 export const TravelProvider = ({ children }) => {
-  // --- Wishlist State ---
-  // Restore older wishlist formats and enrich saved items with current category metadata.
-  const [wishlist, setWishlist] = useState(() => {
-    try {
-      // An explicitly stored [] is an intentional empty wishlist, not a missing value.
-      const canonical = localStorage.getItem(STORAGE_KEYS.WISHLIST);
-      const saved = canonical !== null
-        ? canonical
-        : localStorage.getItem(STORAGE_KEYS.WISHLIST_LEGACY);
-      if (saved !== null) {
-        const parsed = JSON.parse(saved);
-        if (!Array.isArray(parsed)) {
-          throw new Error('Saved wishlist data is not a list.');
-        }
-        const items = parsed.map((item) => {
-          const defaultMatch = DEFAULT_WISHLIST.find(
-            (d) =>
-              String(d.id).toLowerCase() === String(item.id || '').toLowerCase() ||
-              String(d.name || '').toLowerCase() === String(item.name || '').toLowerCase()
-          );
-          const status = item.status || defaultMatch?.status || 'saved';
-          let category = item.category || defaultMatch?.category;
-          if (!category || category === 'destinations') {
-            const str = String(item.tags?.join(' ') || item.travelType || item.name || item.country || item.category || '').toLowerCase();
-            if (str.includes('beach') || str.includes('coastal') || str.includes('goa') || str.includes('maldives') || str.includes('bali')) category = 'beaches';
-            else if (str.includes('mountain') || str.includes('hill') || str.includes('alps') || str.includes('manali') || str.includes('ladakh')) category = 'mountains';
-            else if (str.includes('heritage') || str.includes('culture') || str.includes('history') || str.includes('city') || str.includes('cities') || str.includes('jaipur') || str.includes('delhi') || str.includes('paris')) category = 'heritage';
-            else if (str.includes('activit') || str.includes('adventure') || str.includes('sport') || str.includes('trek') || item.itemType === 'activity') category = 'activities';
-            else if (str.includes('food') || str.includes('culinary') || str.includes('dining') || item.itemType === 'food') category = 'food';
-            else category = 'destinations';
-          }
+  const [activeUserEmail, setActiveUserEmail] = useState(getActiveUserEmail);
 
-          const isSeededDemo = item.demoRecord === true || (
-            item.demoRecord !== false
-            && defaultMatch
-            && item.addedDate === defaultMatch.addedDate
-            && item.description === defaultMatch.description
-            && item.cardImage === defaultMatch.cardImage
-          );
-          return {
-            ...item,
-            category,
-            tags: item.tags || defaultMatch?.tags || [category.charAt(0).toUpperCase() + category.slice(1)],
-            itemType: item.itemType || (category === 'activities' ? 'activity' : category === 'food' ? 'food' : 'destination'),
-            addedDate: item.addedDate ? item.addedDate.replace('2025', '2026') : '15 Oct 2026',
-            status,
-            demoRecord: !!isSeededDemo
-          };
-        });
-        return items;
-      }
-      // Keep the initial demo list only for a genuinely new browser profile.
-      return DEFAULT_WISHLIST.map((item) => ({ ...item, demoRecord: true }));
-    } catch (e) {
-      console.error('Error loading wishlist from storage:', e);
-      return [];
-    }
+  // --- Wishlist State (scoped per active account) ---
+  const [wishlistState, setWishlistState] = useState(() => {
+    const owner = getActiveUserEmail();
+    return { owner, items: loadWishlistForOwner(owner) };
   });
+  const wishlist = wishlistState.items;
+  const setWishlist = useCallback((updater) => {
+    const currentOwner = getActiveUserEmail();
+    setWishlistState((prev) => {
+      const baseItems = prev.owner === currentOwner ? prev.items : loadWishlistForOwner(currentOwner);
+      const nextItems = typeof updater === 'function' ? updater(baseItems) : updater;
+      return { owner: currentOwner, items: Array.isArray(nextItems) ? nextItems : baseItems };
+    });
+  }, []);
 
   // --- Bookings State ---
   // Normalize stored bookings so pages can use one consistent record shape.
@@ -419,8 +452,6 @@ export const TravelProvider = ({ children }) => {
   });
   const [bookings, setBookings] = useState(initialBookingState.bookings);
   const [bookingStorageError, setBookingStorageError] = useState(initialBookingState.error);
-
-  const [activeUserEmail, setActiveUserEmail] = useState(getActiveUserEmail);
 
   // Reload the authoritative list when another tab changes either storage key.
   useEffect(() => {
@@ -483,17 +514,30 @@ export const TravelProvider = ({ children }) => {
     }, 3200);
   }, []);
 
-  // Sync wishlist to localStorage whenever it changes
+  // Reload account-scoped wishlist whenever the active user switches.
+  useEffect(() => {
+    setWishlistState((prev) => (
+      prev.owner === activeUserEmail
+        ? prev
+        : { owner: activeUserEmail, items: loadWishlistForOwner(activeUserEmail) }
+    ));
+  }, [activeUserEmail]);
+
+  // Sync wishlist to the owning account's localStorage key whenever it changes
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEYS.WISHLIST, JSON.stringify(wishlist));
-      localStorage.setItem(STORAGE_KEYS.WISHLIST_LEGACY, JSON.stringify(wishlist));
-      const ids = wishlist.map((item) => item.id);
+      const serialized = JSON.stringify(wishlistState.items);
+      localStorage.setItem(wishlistStorageKey(wishlistState.owner), serialized);
+      if (!wishlistState.owner) {
+        localStorage.setItem(STORAGE_KEYS.WISHLIST, serialized);
+        localStorage.setItem(STORAGE_KEYS.WISHLIST_LEGACY, serialized);
+      }
+      const ids = wishlistState.items.map((item) => item.id);
       localStorage.setItem(STORAGE_KEYS.WISHLIST_IDS, JSON.stringify(ids));
     } catch (e) {
       console.error('Failed to sync wishlist to storage:', e);
     }
-  }, [wishlist]);
+  }, [wishlistState]);
 
   // Sync bookings to localStorage whenever they change
   useEffect(() => {
@@ -541,7 +585,9 @@ export const TravelProvider = ({ children }) => {
         setBadgeUnlockQueue([]);
       }
 
-      const activeWishlist = customWishlist || wishlist;
+      const activeWishlist = customWishlist || (
+        wishlistState.owner === currentOwner ? wishlistState.items : loadWishlistForOwner(currentOwner)
+      );
       const activeBookings = customBookings || bookings;
       const computed = calculateBadgeProgress(activeWishlist, activeBookings);
       const { achievements } = recordBadgeUnlocks(computed);
@@ -586,7 +632,7 @@ export const TravelProvider = ({ children }) => {
     } catch (err) {
       console.error('Error recalculating badges:', err);
     }
-  }, [wishlist, bookings, showToast]);
+  }, [wishlistState, bookings, showToast]);
 
   const dismissBadgeUnlock = useCallback((badgeId) => {
     setBadgeUnlockQueue((queue) => queue.filter((id) => id !== badgeId));
@@ -600,8 +646,8 @@ export const TravelProvider = ({ children }) => {
       previousBadgeUnlocks.current = null;
       setBadgeUnlockQueue([]);
     }
-    checkBadgeUnlocks(wishlist, bookings);
-  }, [wishlist, bookings, activeUserEmail, checkBadgeUnlocks]);
+    checkBadgeUnlocks(undefined, bookings);
+  }, [wishlistState, bookings, activeUserEmail, checkBadgeUnlocks]);
 
   // Listen to cross-feature storage or custom update events (e.g. from Journal)
   useEffect(() => {
@@ -684,7 +730,11 @@ export const TravelProvider = ({ children }) => {
         status: destination.status || 'saved'
       };
 
-      setWishlist((prev) => [{ ...normalizedItem, demoRecord: false }, ...prev]);
+      setWishlist((prev) => [{
+        ...normalizedItem,
+        ownerEmail: getActiveUserEmail(),
+        demoRecord: false
+      }, ...prev]);
       showToast(`Added "${normalizedItem.name}" to your Wishlist! ❤️`, 'success');
     }
   };
@@ -693,11 +743,14 @@ export const TravelProvider = ({ children }) => {
   const updateWishlistStatus = (id, newStatus) => {
     if (!id) return;
     const cleanId = String(id).toLowerCase().trim();
+    const ownerEmail = getActiveUserEmail();
     setWishlist((prev) =>
       prev.map((item) => {
         const matchId = String(item.id || '').toLowerCase().trim() === cleanId;
         const matchName = String(item.name || '').toLowerCase().trim() === cleanId;
-        return matchId || matchName ? { ...item, status: newStatus, demoRecord: false } : item;
+        return matchId || matchName
+          ? { ...item, status: newStatus, ownerEmail, demoRecord: false }
+          : item;
       })
     );
     const label = newStatus.charAt(0).toUpperCase() + newStatus.slice(1);
