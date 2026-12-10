@@ -63,7 +63,7 @@ export default function LanguageSelector() {
           e.currentTarget.style.transform = 'translateY(0)';
         }}
       >
-        <FlagIcon code={currentLangObj.code} width={20} height={14} title={currentLangObj.name} />
+        <FlagIcon code={currentLangObj.code} width={20} height={15} title={currentLangObj.name} />
         <span style={{ letterSpacing: '0.5px' }}>{currentLanguage.toUpperCase()}</span>
         <span
           className="material-symbols-rounded"
@@ -147,7 +147,7 @@ export default function LanguageSelector() {
                   }}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                    <FlagIcon code={lang.code} width={22} height={15} title={lang.name} />
+                    <FlagIcon code={lang.code} width={22} height={16} title={lang.name} />
                     <div>
                       <div style={{ color: '#fff' }}>{lang.name}</div>
                       <div style={{ fontSize: '11px', color: 'rgba(255, 255, 255, 0.5)' }}>
