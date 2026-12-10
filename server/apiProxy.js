@@ -56,6 +56,7 @@ export async function handleApiProxy(req, res, env = {}) {
       sendJson(res, 405, { error: 'Method not allowed' });
       return true;
     }
+    res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=300, stale-while-revalidate=600');
     sendJson(res, 200, {
       ok: true,
       gemini: Boolean(geminiKey),

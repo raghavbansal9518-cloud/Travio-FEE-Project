@@ -65,6 +65,12 @@ const Sidebar = () => {
             </NavLink>
           </li>
           <li>
+            <NavLink to="/trip-planner" onClick={closeMobileMenu}>
+              <span className="material-symbols-rounded">luggage</span>
+              <span className="nav-text">Trip Planner</span>
+            </NavLink>
+          </li>
+          <li>
             <NavLink to="/geoweather" onClick={closeMobileMenu}>
               <span className="material-symbols-rounded">travel_explore</span>
               <span className="nav-text">{t('nav.geoWeather', 'GeoWeather')}</span>
@@ -86,12 +92,6 @@ const Sidebar = () => {
             <NavLink to="/badges" onClick={closeMobileMenu}>
               <span className="material-symbols-rounded">workspace_premium</span>
               <span className="nav-text">{t('nav.badges', 'Badges')}</span>
-            </NavLink>
-          </li>
-          <li>
-            <NavLink to="/reviews" onClick={closeMobileMenu}>
-              <span className="material-symbols-rounded">rate_review</span>
-              <span className="nav-text">{t('nav.reviews', 'Reviews')}</span>
             </NavLink>
           </li>
           <li>

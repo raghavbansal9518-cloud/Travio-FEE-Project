@@ -25,6 +25,7 @@ export default function FoodCard({
           alt={dish.name}
           className="fg-card-img"
           loading="lazy"
+          decoding="async"
           onError={handleImgError}
         />
 

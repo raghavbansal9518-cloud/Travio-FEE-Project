@@ -48,6 +48,7 @@ export default function DestinationCard({ destination, isGem = false, aiTag = nu
           alt={`${destination.name}, ${destination.country}`}
           className="card-image"
           loading="lazy"
+          decoding="async"
           onError={handleImgError}
         />
 

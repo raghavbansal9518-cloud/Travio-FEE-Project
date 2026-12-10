@@ -138,7 +138,7 @@ const ACTIVITIES_DATA = [
 
 export default function Activities() {
   const navigate = useNavigate();
-  const { addBooking, showToast, isWishlisted, toggleWishlist } = useTravel();
+  const { addBooking, showToast, isWishlisted, toggleWishlist, addToTripPlan, isInTripPlan } = useTravel();
   const { t } = useLanguage();
   const [activeCategory, setActiveCategory] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -347,8 +347,14 @@ export default function Activities() {
                     {/* Media Thumbnail */}
                     <div style={{ position: 'relative', height: '200px', overflow: 'hidden' }}>
                       <img
-                        src={act.image}
+                        src={act.image || 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800&auto=format&fit=crop&q=80'}
                         alt={act.title}
+                        loading="lazy"
+                        decoding="async"
+                        onError={(e) => {
+                          e.currentTarget.onerror = null;
+                          e.currentTarget.src = 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800&auto=format&fit=crop&q=80';
+                        }}
                         style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                       />
                       <div style={{ position: 'absolute', top: '12px', left: '12px', display: 'flex', gap: '8px' }}>
@@ -460,7 +466,7 @@ export default function Activities() {
                           </div>
                         </div>
 
-                        <div style={{ display: 'flex', gap: '8px' }}>
+                        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
                           <button
                             type="button"
                             onClick={() => navigate(`/destination/${act.destinationId}`)}
@@ -476,6 +482,42 @@ export default function Activities() {
                             title="View Destination Details"
                           >
                             <i className="fa-solid fa-arrow-up-right-from-square"></i>
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => addToTripPlan({
+                              id: act.id,
+                              category: 'ACTIVITY',
+                              title: act.title,
+                              provider: act.destinationName,
+                              location: act.destinationName,
+                              unitPrice: act.price,
+                              duration: act.duration,
+                              image: act.image
+                            }, {
+                              id: act.destinationId,
+                              name: act.destinationName,
+                              country: act.country,
+                              flag: act.flag || '🌍',
+                              heroImage: act.image
+                            })}
+                            style={{
+                              background: 'rgba(124, 58, 237, 0.2)',
+                              color: '#e9d5ff',
+                              border: '1px solid rgba(168, 85, 247, 0.45)',
+                              padding: '8px 12px',
+                              borderRadius: '10px',
+                              fontSize: '12px',
+                              fontWeight: 700,
+                              cursor: 'pointer',
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: '5px'
+                            }}
+                          >
+                            <i className={`fa-solid ${isInTripPlan('ACTIVITY', act.id) ? 'fa-check' : 'fa-plus'}`}></i>
+                            <span>{isInTripPlan('ACTIVITY', act.id) ? 'In Trip' : 'Trip'}</span>
                           </button>
 
                           <button

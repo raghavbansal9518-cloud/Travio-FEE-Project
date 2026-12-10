@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import Header from '../components/common/Header';
 import BadgeArtwork from '../components/common/BadgeArtwork';
+import FlagIcon from '../components/common/FlagIcon';
 import { useTravel } from '../context/TravelContext';
 import { useLanguage } from '../context/LanguageContext';
 import { getCurrentTime12 } from '../utils/dateUtils';
@@ -546,8 +547,12 @@ export default function SettingsPage({ defaultTab = 'profile' }) {
                 </div>
 
                 <div>
-                  <label htmlFor="settings-language" style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: '8px' }}>
-                    {t('settings.interfaceLanguage', 'Interface Language (i18n Context)')}
+                  <label
+                    htmlFor="settings-language"
+                    style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12px', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: '8px' }}
+                  >
+                    <FlagIcon code={currentLanguage} width={20} height={14} />
+                    <span>{t('settings.interfaceLanguage', 'Interface Language (i18n Context)')}</span>
                   </label>
                   <select
                     id="settings-language"
@@ -570,7 +575,7 @@ export default function SettingsPage({ defaultTab = 'profile' }) {
                   >
                     {languages.map((l) => (
                       <option key={l.code} value={l.code} style={{ background: '#1e293b', color: '#fff' }}>
-                        {l.flag} {l.name} ({l.nativeName})
+                        {l.code.toUpperCase()} — {l.name} ({l.nativeName})
                       </option>
                     ))}
                   </select>

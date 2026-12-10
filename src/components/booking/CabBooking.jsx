@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
+import { useTravel } from '../../context/TravelContext';
 import { searchLiveCabs } from '../../services/bookingService';
 import { getTodayDate, getFutureDate, getCurrentTime12, getNearestPickupTime, isToday, timeToMinutes, getCurrentTime24 } from '../../utils/dateUtils';
 
@@ -61,6 +62,7 @@ const AIRPORTS_DATA = [
 
 export default function CabBooking({ onSelectBookingItem }) {
   const { t } = useLanguage();
+  const { addToTripPlan } = useTravel();
   const [serviceType, setServiceType] = useState('one-way'); // 'one-way', 'round-trip', 'airport', 'hourly'
   const [fromCity, setFromCity] = useState('Delhi NCR');
   const [toCity, setToCity] = useState('Agra');
@@ -540,32 +542,53 @@ export default function CabBooking({ onSelectBookingItem }) {
                   </span>
                 </div>
 
-                <button
-                  type="button"
-                  className="btn-glowing-cyan btn-cab-book"
-                  onClick={() => onSelectBookingItem({
-                    type: 'CAB',
-                    title: `${cab.category} — ${cab.model}`,
-                    carrier: cab.model,
-                    from: fromCity,
-                    to: destinationDisplay(),
-                    fromCity: fromCity,
-                    toCity: destinationDisplay(),
-                    date: departDate,
-                    departureDate: departDate,
-                    returnDate: serviceType === 'round-trip' ? returnDate : departDate,
-                    time: `Pickup: ${pickupTime}`,
-                    duration: cab.estHours,
-                    price: cab.basePrice,
-                    seats: cab.capacity,
-                    extra: `Service: ${serviceType.toUpperCase()} • Rate: ${cab.ratePerKm} • ${cab.fuel}${activeStops.length > 0 ? ` • Via: ${activeStops.join(', ')}` : ''}`,
-                    bookingRef: `TRV-CB-${Math.floor(100000 + Math.random() * 900000)}`,
-                    image: 'https://images.unsplash.com/photo-1549399542-7e3f8b79c341?w=800&auto=format&fit=crop&q=80',
-                  })}
-                >
-                  <span>Book Cab</span>
-                  <span className="material-symbols-rounded">chevron_right</span>
-                </button>
+                <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                  <button
+                    type="button"
+                    className="btn-glass"
+                    style={{ padding: '8px 12px', fontSize: '12px' }}
+                    onClick={() => addToTripPlan({
+                      id: `cab-${cab.id || cab.category}-${fromCity}`,
+                      category: 'TRANSPORT',
+                      title: `${cab.category} (${fromCity} -> ${destinationDisplay()})`,
+                      provider: cab.model,
+                      location: `${fromCity} → ${destinationDisplay()}`,
+                      destinationName: destinationDisplay(),
+                      unitPrice: cab.basePrice,
+                      duration: cab.estHours,
+                      image: 'https://images.unsplash.com/photo-1549399542-7e3f8b79c341?w=800&auto=format&fit=crop&q=80'
+                    }, { name: destinationDisplay() })}
+                  >
+                    + Add to Trip
+                  </button>
+
+                  <button
+                    type="button"
+                    className="btn-glowing-cyan btn-cab-book"
+                    onClick={() => onSelectBookingItem({
+                      type: 'CAB',
+                      title: `${cab.category} — ${cab.model}`,
+                      carrier: cab.model,
+                      from: fromCity,
+                      to: destinationDisplay(),
+                      fromCity: fromCity,
+                      toCity: destinationDisplay(),
+                      date: departDate,
+                      departureDate: departDate,
+                      returnDate: serviceType === 'round-trip' ? returnDate : departDate,
+                      time: `Pickup: ${pickupTime}`,
+                      duration: cab.estHours,
+                      price: cab.basePrice,
+                      seats: cab.capacity,
+                      extra: `Service: ${serviceType.toUpperCase()} • Rate: ${cab.ratePerKm} • ${cab.fuel}${activeStops.length > 0 ? ` • Via: ${activeStops.join(', ')}` : ''}`,
+                      bookingRef: `TRV-CB-${Math.floor(100000 + Math.random() * 900000)}`,
+                      image: 'https://images.unsplash.com/photo-1549399542-7e3f8b79c341?w=800&auto=format&fit=crop&q=80',
+                    })}
+                  >
+                    <span>Book Cab</span>
+                    <span className="material-symbols-rounded">chevron_right</span>
+                  </button>
+                </div>
               </div>
             </div>
           ))}

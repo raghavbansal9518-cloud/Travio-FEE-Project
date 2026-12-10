@@ -135,6 +135,22 @@ describe('Auth Service & Protected Routing', () => {
     render(
       <LanguageProvider>
         <TravelProvider>
+          <MemoryRouter initialEntries={['/reviews']}>
+            <AppRoutes />
+          </MemoryRouter>
+        </TravelProvider>
+      </LanguageProvider>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText(/404/)).toBeInTheDocument();
+    });
+  });
+
+  it('renders NotFoundPage on unknown deep routes', async () => {
+    render(
+      <LanguageProvider>
+        <TravelProvider>
           <MemoryRouter initialEntries={['/does-not-exist-xyz']}>
             <AppRoutes />
           </MemoryRouter>

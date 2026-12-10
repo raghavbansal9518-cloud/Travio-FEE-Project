@@ -152,6 +152,30 @@ export default function BookingTicketModal({
             </div>
           </div>
 
+          {Array.isArray(ticket.itineraryItems) && ticket.itineraryItems.length > 0 && (
+            <div
+              style={{
+                marginTop: '14px',
+                padding: '12px 14px',
+                borderRadius: '12px',
+                background: 'rgba(124, 58, 237, 0.09)',
+                border: '1px solid rgba(168, 85, 247, 0.28)'
+              }}
+            >
+              <div style={{ fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: '#c4b5fd', marginBottom: '8px' }}>
+                Included Services ({ticket.itineraryItems.length})
+              </div>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                {ticket.itineraryItems.map((svc, idx) => (
+                  <div key={svc.uid || idx} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12.5px', color: '#e2e8f0', gap: '8px' }}>
+                    <span>[{svc.category}] {svc.title}</span>
+                    <strong>₹{Number(svc.lineTotal || svc.unitPrice || 0).toLocaleString('en-IN')}</strong>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
           {ticket.specialNotes && (
             <div className="ticket-inclusions-bar">
               <span className="material-symbols-rounded">verified</span>

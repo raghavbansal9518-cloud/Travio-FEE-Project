@@ -8,6 +8,7 @@ import PassengerForm from '../src/components/booking/PassengerForm';
 import FilterModal from '../src/components/explore/FilterModal';
 import CancelBookingModal from '../src/components/booking/CancelBookingModal';
 import AuthPage from '../src/pages/AuthPage';
+import LanguageSelector from '../src/components/common/LanguageSelector';
 
 function PassengerFormWrapper() {
   const [formData, setFormData] = useState({
@@ -134,5 +135,25 @@ describe('Interactive UI Forms & Modals', () => {
     expect(screen.getByText(/Frontend demo authentication only/i)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /^Sign In$/i }));
     expect(screen.getByText(/Enter a valid email address/i)).toBeInTheDocument();
+  });
+
+  it('renders inline SVG flags in LanguageSelector across browsers and switches languages', async () => {
+    const { container } = render(
+      <LanguageProvider>
+        <LanguageSelector />
+      </LanguageProvider>
+    );
+
+    const toggle = screen.getByRole('button', { name: /Change language/i });
+    expect(container.querySelector('[data-flag-code="en"] svg')).not.toBeNull();
+
+    fireEvent.click(toggle);
+    const frOption = screen.getByText(/French/i);
+    expect(container.querySelector('[data-flag-code="fr"] svg')).not.toBeNull();
+    fireEvent.click(frOption);
+
+    await waitFor(() => {
+      expect(container.querySelector('[data-flag-code="fr"] svg')).not.toBeNull();
+    });
   });
 });

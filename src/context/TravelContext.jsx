@@ -7,6 +7,11 @@ import {
   recordBadgeUnlocks
 } from '../services/badgeService';
 import { getJournalOwner, loadJournalData } from '../services/journalService';
+import {
+  buildTripItemPayload,
+  createEmptyTripPlan,
+  normalizeTripItemKey
+} from '../utils/tripPlanUtils';
 
 const TravelContext = createContext(null);
 
@@ -16,7 +21,8 @@ const STORAGE_KEYS = {
   WISHLIST_IDS: 'wishlist_ids',
   BOOKINGS: 'travio_bookings',
   BOOKINGS_LEGACY: 'travio_user_bookings',
-  BOOKINGS_SCOPED_PREFIX: 'travio_bookings_v2:'
+  BOOKINGS_SCOPED_PREFIX: 'travio_bookings_v2:',
+  TRIP_PLAN_SCOPED_PREFIX: 'travio_trip_plan_v1:'
 };
 const SAMPLE_BOOKING_IDS = new Set([
   'booking-seed-1',
@@ -110,6 +116,27 @@ function loadWishlistForOwner(ownerEmail) {
 function bookingStorageKey(ownerEmail) {
   const owner = String(ownerEmail || '').trim().toLowerCase() || 'guest';
   return `${STORAGE_KEYS.BOOKINGS_SCOPED_PREFIX}${encodeURIComponent(owner)}`;
+}
+
+function tripPlanStorageKey(ownerEmail) {
+  const owner = String(ownerEmail || '').trim().toLowerCase() || 'guest';
+  return `${STORAGE_KEYS.TRIP_PLAN_SCOPED_PREFIX}${encodeURIComponent(owner)}`;
+}
+
+function loadTripPlanForOwner(ownerEmail) {
+  try {
+    const raw = localStorage.getItem(tripPlanStorageKey(ownerEmail));
+    if (!raw) return createEmptyTripPlan();
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return createEmptyTripPlan();
+    return {
+      ...createEmptyTripPlan(),
+      ...parsed,
+      items: Array.isArray(parsed.items) ? parsed.items : []
+    };
+  } catch {
+    return createEmptyTripPlan();
+  }
 }
 
 // Parse one persisted booking list and surface invalid storage instead of hiding it.
@@ -410,6 +437,7 @@ export const normalizeBooking = (b) => {
   else if (type === 'BUS') defaultSeats = 'Seat 18 • Window (AC Sleeper)';
   else if (type === 'CAB') defaultSeats = '4 Seater Sedan • AC Express';
   else if (type === 'EXPERIENCE') defaultSeats = `${travelers} Verified VIP Pass(es)`;
+  else if (type === 'PACKAGE') defaultSeats = `${travelers} Traveler(s) • Unified Trip Pass`;
 
   const seats = b.seats || defaultSeats;
 
@@ -420,9 +448,10 @@ export const normalizeBooking = (b) => {
   else if (type === 'BUS') defaultTime = '21:00 - 06:30 (9h 30m)';
   else if (type === 'CAB') defaultTime = 'Pickup: 09:00 AM (Chauffeur Dedicated)';
   else if (type === 'EXPERIENCE') defaultTime = 'Slot: 10:00 AM - 01:00 PM';
+  else if (type === 'PACKAGE') defaultTime = 'Unified Multi-Service Itinerary';
 
   const time = (b.time && b.time !== 'Scheduled') ? b.time : defaultTime;
-  const flag = b.destinationFlag || (type === 'FLIGHT' ? '✈️' : type === 'TRAIN' ? '🚆' : type === 'HOTEL' ? '🏨' : type === 'BUS' ? '🚌' : type === 'CAB' ? '🚕' : '🎟️');
+  const flag = b.destinationFlag || (type === 'FLIGHT' ? '✈️' : type === 'TRAIN' ? '🚆' : type === 'HOTEL' ? '🏨' : type === 'BUS' ? '🚌' : type === 'CAB' ? '🚕' : type === 'PACKAGE' ? '🗺️' : '🎟️');
   const country = b.destinationCountry || `${origin} → ${destName}`;
 
   let defaultNotes = `${title} (${seats})`;
@@ -488,6 +517,22 @@ export const TravelProvider = ({ children }) => {
   });
   const bookings = bookingsState.bookings;
   const bookingStorageError = bookingsState.error;
+
+  // --- Unified Trip Planner State (scoped per active account) ---
+  const [tripPlanState, setTripPlanState] = useState(() => {
+    const owner = getActiveUserEmail();
+    return { owner, plan: loadTripPlanForOwner(owner) };
+  });
+  const tripPlan = tripPlanState.plan;
+
+  const setTripPlan = useCallback((updater) => {
+    const currentOwner = getActiveUserEmail();
+    setTripPlanState((prev) => {
+      const basePlan = prev.owner === currentOwner ? prev.plan : loadTripPlanForOwner(currentOwner);
+      const nextPlan = typeof updater === 'function' ? updater(basePlan) : updater;
+      return { owner: currentOwner, plan: nextPlan && typeof nextPlan === 'object' ? nextPlan : basePlan };
+    });
+  }, []);
 
   const setBookings = useCallback((updater, ownerOverride) => {
     const currentOwner = ownerOverride !== undefined ? ownerOverride : getActiveUserEmail();
@@ -580,7 +625,21 @@ export const TravelProvider = ({ children }) => {
         return { owner: activeUserEmail, bookings: [], error: err.message || 'Booking storage could not be read.' };
       }
     });
+    setTripPlanState((prev) => (
+      prev.owner === activeUserEmail
+        ? prev
+        : { owner: activeUserEmail, plan: loadTripPlanForOwner(activeUserEmail) }
+    ));
   }, [activeUserEmail]);
+
+  // Persist account-scoped unified trip itinerary
+  useEffect(() => {
+    try {
+      localStorage.setItem(tripPlanStorageKey(tripPlanState.owner), JSON.stringify(tripPlanState.plan));
+    } catch (e) {
+      console.error('Failed to sync trip plan to storage:', e);
+    }
+  }, [tripPlanState]);
 
   // Sync wishlist to the owning account's localStorage key whenever it changes
   useEffect(() => {
@@ -969,6 +1028,86 @@ export const TravelProvider = ({ children }) => {
     }
   }, [setBookings, setBookingStorageError, showToast]);
 
+  // Unified Trip Itinerary Actions
+  const isInTripPlan = useCallback((category, rawIdOrTitle) => {
+    const key = normalizeTripItemKey(category, rawIdOrTitle);
+    return tripPlan.items.some((item) => item.itemKey === key);
+  }, [tripPlan.items]);
+
+  const addToTripPlan = useCallback((rawItem, destinationMeta = null) => {
+    const currentPlan = tripPlan;
+    const itemPayload = buildTripItemPayload(rawItem, destinationMeta, currentPlan);
+    const alreadyExists = currentPlan.items.some((item) => item.itemKey === itemPayload.itemKey);
+
+    if (alreadyExists) {
+      showToast(`"${itemPayload.title}" is already in your trip itinerary`, 'info');
+      return { added: false, reason: 'duplicate', item: itemPayload };
+    }
+
+    const nextDestName = currentPlan.destinationName || destinationMeta?.name || itemPayload.destinationName || 'Custom Trip';
+    const nextDestId = currentPlan.destinationId || destinationMeta?.id || itemPayload.destinationId || '';
+    const nextCountry = currentPlan.country || destinationMeta?.country || '';
+    const nextFlag = (currentPlan.flag && currentPlan.flag !== '🌍' ? currentPlan.flag : '') || destinationMeta?.flag || '🌍';
+    const nextHero = currentPlan.heroImage || destinationMeta?.heroImage || destinationMeta?.cardImage || itemPayload.image || '';
+
+    setTripPlan((prev) => ({
+      ...prev,
+      destinationId: nextDestId || prev.destinationId,
+      destinationName: nextDestName || prev.destinationName,
+      country: nextCountry || prev.country,
+      flag: nextFlag || prev.flag,
+      heroImage: nextHero || prev.heroImage,
+      items: [...prev.items, itemPayload]
+    }));
+
+    showToast(`Added "${itemPayload.title}" to your ${nextDestName} Trip Plan!`, 'success');
+    return { added: true, item: itemPayload };
+  }, [tripPlan, setTripPlan, showToast]);
+
+  const updateTripPlanDetails = useCallback((updates = {}) => {
+    setTripPlan((prev) => ({
+      ...prev,
+      ...updates,
+      durationDays: updates.durationDays !== undefined ? Math.max(1, Number(updates.durationDays) || 1) : prev.durationDays,
+      travelers: updates.travelers !== undefined ? Math.max(1, Number(updates.travelers) || 1) : prev.travelers
+    }));
+  }, [setTripPlan]);
+
+  const updateTripItem = useCallback((uid, updates = {}) => {
+    setTripPlan((prev) => ({
+      ...prev,
+      items: prev.items.map((item) => {
+        if (item.uid !== uid) return item;
+        return {
+          ...item,
+          ...updates,
+          quantity: updates.quantity !== undefined ? Math.max(1, Number(updates.quantity) || 1) : item.quantity,
+          nights: updates.nights !== undefined ? Math.max(1, Number(updates.nights) || 1) : item.nights,
+          rooms: updates.rooms !== undefined ? Math.max(1, Number(updates.rooms) || 1) : item.rooms
+        };
+      })
+    }));
+  }, [setTripPlan]);
+
+  const removeTripItem = useCallback((uid) => {
+    const target = tripPlan.items.find((i) => i.uid === uid);
+    setTripPlan((prev) => ({
+      ...prev,
+      items: prev.items.filter((i) => i.uid !== uid)
+    }));
+    if (target) {
+      showToast(`Removed "${target.title}" from trip itinerary`, 'info');
+    }
+  }, [tripPlan.items, setTripPlan, showToast]);
+
+  const clearTripPlan = useCallback(() => {
+    setTripPlan((prev) => ({
+      ...createEmptyTripPlan(),
+      startDate: prev.startDate
+    }));
+    showToast('Trip itinerary cleared', 'info');
+  }, [setTripPlan, showToast]);
+
   const contextValue = useMemo(() => ({
     wishlist,
     wishlistCount: wishlist.length,
@@ -977,6 +1116,14 @@ export const TravelProvider = ({ children }) => {
     updateWishlistStatus,
     removeFromWishlist,
     clearWishlist,
+    tripPlan,
+    tripItemsCount: tripPlan.items.length,
+    isInTripPlan,
+    addToTripPlan,
+    updateTripPlanDetails,
+    updateTripItem,
+    removeTripItem,
+    clearTripPlan,
     bookings,
     bookingStorageError,
     refreshBookings,
@@ -1001,6 +1148,13 @@ export const TravelProvider = ({ children }) => {
     updateWishlistStatus,
     removeFromWishlist,
     clearWishlist,
+    tripPlan,
+    isInTripPlan,
+    addToTripPlan,
+    updateTripPlanDetails,
+    updateTripItem,
+    removeTripItem,
+    clearTripPlan,
     bookings,
     bookingStorageError,
     refreshBookings,

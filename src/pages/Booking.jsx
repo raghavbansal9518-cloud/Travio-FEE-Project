@@ -81,14 +81,25 @@ export default function Booking({ initialCategory = 'MOVE' }) {
               <span>{t('phrases.TRAVIO FAST-TRACK RESERVATION ENGINE', 'TRAVIO FAST-TRACK RESERVATION ENGINE')}</span>
             </div>
 
-            <Link
-              to="/bookings"
-              className="btn-my-bookings-trigger"
-              title="Open My Bookings"
-            >
-              <i className="fa-solid fa-suitcase-rolling"></i>
-              <span>{t('nav.myBookings', 'My Bookings')}</span>
-            </Link>
+            <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+              <Link
+                to="/trip-planner"
+                className="btn-my-bookings-trigger"
+                title="Open Unified Trip Planner"
+              >
+                <span className="material-symbols-rounded" style={{ fontSize: '18px' }}>luggage</span>
+                <span>Trip Plan{travelContext?.tripItemsCount > 0 ? ` (${travelContext.tripItemsCount})` : ''}</span>
+              </Link>
+
+              <Link
+                to="/bookings"
+                className="btn-my-bookings-trigger"
+                title="Open My Bookings"
+              >
+                <i className="fa-solid fa-suitcase-rolling"></i>
+                <span>{t('nav.myBookings', 'My Bookings')}</span>
+              </Link>
+            </div>
           </div>
 
           <h1 className="booking-hero-title">{t('phrases.Your Next Journey, Seamlessly Booked', 'Your Next Journey, Seamlessly Booked')}</h1>

@@ -19,7 +19,7 @@ const POPULAR_HOTEL_DESTINATIONS = [
 
 export default function StaySection({ onSelectBookingItem }) {
   const { t } = useLanguage();
-  const { isWishlisted, toggleWishlist } = useTravel();
+  const { isWishlisted, toggleWishlist, addToTripPlan, isInTripPlan } = useTravel();
 
   const [destination, setDestination] = useState('Goa, India');
   const [checkIn, setCheckIn] = useState(getTodayDate());
@@ -32,10 +32,10 @@ export default function StaySection({ onSelectBookingItem }) {
   const [allHotels, setAllHotels] = useState(HOTELS_DATA);
   const [isLiveInventory, setIsLiveInventory] = useState(false);
 
-  const handleSearchHotels = useCallback(async (e) => {
+  const handleSearchHotels = useCallback(async (e, overrideDest) => {
     e?.preventDefault();
     setIsSearching(true);
-    const targetDest = destination.trim() || selectedDestinationFilter || 'Goa';
+    const targetDest = (typeof overrideDest === 'string' ? overrideDest : destination).trim() || selectedDestinationFilter || 'Goa';
     try {
       const liveHotels = await searchLiveStays({
         destination: targetDest,
@@ -55,9 +55,14 @@ export default function StaySection({ onSelectBookingItem }) {
     }
   }, [destination, selectedDestinationFilter, checkIn, checkOut, roomsGuests.adults, roomsGuests.children, maxPrice]);
 
+  // Debounce automatic live hotel fetches by destination/dates (do not re-fetch on slider drag)
   useEffect(() => {
-    handleSearchHotels();
-  }, [handleSearchHotels]);
+    const timer = setTimeout(() => {
+      handleSearchHotels(null, selectedDestinationFilter || destination);
+    }, 350);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedDestinationFilter, checkIn, checkOut]);
 
   // Filtered hotels
   const filteredHotels = useMemo(() => {
@@ -366,6 +371,11 @@ export default function StaySection({ onSelectBookingItem }) {
                   alt={hotel.name}
                   className="hotel-card-img"
                   loading="lazy"
+                  decoding="async"
+                  onError={(e) => {
+                    e.currentTarget.onerror = null;
+                    e.currentTarget.src = 'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=800&auto=format&fit=crop&q=80';
+                  }}
                 />
                 <div className="hotel-image-overlay" />
                 <span className="hotel-tag-badge">{hotel.tag}</span>
@@ -438,30 +448,53 @@ export default function StaySection({ onSelectBookingItem }) {
                     <span className="tax-subtext">+ ₹{Math.round(hotel.pricePerNight * 0.12).toLocaleString('en-IN')} taxes & fees</span>
                   </div>
 
-                  <button
-                    type="button"
-                    className="btn-view-hotel"
-                    onClick={() => onSelectBookingItem({
-                      type: 'HOTEL',
-                      title: hotel.name,
-                      carrier: hotel.name,
-                      from: `Check-in: ${checkIn}`,
-                      to: `Check-out: ${checkOut}`,
-                      fromCity: hotel.location || 'Resort City',
-                      toCity: hotel.destination || 'Luxury Retreat',
-                      date: `${checkIn} to ${checkOut}`,
-                      time: 'Check-in: 02:00 PM • Check-out: 11:00 AM',
-                      duration: `${Math.max(1, Math.round((new Date(checkOut) - new Date(checkIn)) / (1000 * 60 * 60 * 24)))} Night(s)`,
-                      price: hotel.pricePerNight * roomsGuests.rooms,
-                      seats: `${roomsGuests.rooms} Room(s), ${roomsGuests.adults} Adults`,
-                      extra: `${hotel.location} • ${hotel.tag}`,
-                      bookingRef: `TRV-HT-${Math.floor(100000 + Math.random() * 900000)}`,
-                      image: hotel.image || 'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=800&auto=format&fit=crop&q=80',
-                    })}
-                  >
-                    <span>{t('Reserve Suite', 'Reserve Suite')}</span>
-                    <span className="material-symbols-rounded">arrow_forward</span>
-                  </button>
+                  <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                    <button
+                      type="button"
+                      className="btn-glass"
+                      style={{ padding: '10px 14px', fontSize: '12.5px' }}
+                      onClick={() => addToTripPlan({
+                        id: `hotel-${hotel.id}`,
+                        category: 'HOTEL',
+                        title: hotel.name,
+                        provider: hotel.type || 'Curated Stay',
+                        location: hotel.location || hotel.destination,
+                        destinationName: hotel.destination || destination,
+                        unitPrice: hotel.pricePerNight,
+                        rooms: roomsGuests.rooms,
+                        nights: Math.max(1, Math.round((new Date(checkOut) - new Date(checkIn)) / (1000 * 60 * 60 * 24))),
+                        unitLabel: 'per night',
+                        image: hotel.image
+                      }, { name: hotel.destination || hotel.location, heroImage: hotel.image })}
+                    >
+                      <span>{isInTripPlan('HOTEL', `hotel-${hotel.id}`) ? '✓ In Trip' : '+ Add to Trip'}</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      className="btn-view-hotel"
+                      onClick={() => onSelectBookingItem({
+                        type: 'HOTEL',
+                        title: hotel.name,
+                        carrier: hotel.name,
+                        from: `Check-in: ${checkIn}`,
+                        to: `Check-out: ${checkOut}`,
+                        fromCity: hotel.location || 'Resort City',
+                        toCity: hotel.destination || 'Luxury Retreat',
+                        date: `${checkIn} to ${checkOut}`,
+                        time: 'Check-in: 02:00 PM • Check-out: 11:00 AM',
+                        duration: `${Math.max(1, Math.round((new Date(checkOut) - new Date(checkIn)) / (1000 * 60 * 60 * 24)))} Night(s)`,
+                        price: hotel.pricePerNight * roomsGuests.rooms,
+                        seats: `${roomsGuests.rooms} Room(s), ${roomsGuests.adults} Adults`,
+                        extra: `${hotel.location} • ${hotel.tag}`,
+                        bookingRef: `TRV-HT-${Math.floor(100000 + Math.random() * 900000)}`,
+                        image: hotel.image || 'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=800&auto=format&fit=crop&q=80',
+                      })}
+                    >
+                      <span>{t('Reserve Suite', 'Reserve Suite')}</span>
+                      <span className="material-symbols-rounded">arrow_forward</span>
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>

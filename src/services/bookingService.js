@@ -28,9 +28,10 @@ const SESSION_CACHE_PREFIX = 'travio_booking_cache_';
 // Currently supported Gemini Flash models
 const GEMINI_MODELS = [
   'gemini-3.1-flash-lite',
-  'gemini-3.8-flash',
   'gemini-2.5-flash-lite'
 ];
+
+const inFlightGeminiQueries = new Map();
 
 let proxyStatusCheckedAt = 0;
 let proxyGeminiAvailable = true;
@@ -103,58 +104,75 @@ function cleanAndParseJSON(rawText) {
 }
 
 /**
- * Query Gemini with model fallback and strict timeout
+ * Query Gemini with model fallback, request deduplication, and strict total budget
  */
-async function queryGemini(prompt, timeoutMs = 5000) {
+async function queryGemini(prompt, timeoutMs = 3500) {
   // Retry status after 60s if previously reported unavailable
   if (!proxyGeminiAvailable && Date.now() - proxyStatusCheckedAt < 60000) {
     return null;
   }
 
-  for (const model of GEMINI_MODELS) {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), timeoutMs);
-
-    try {
-      const res = await fetch('/api/gemini', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        signal: controller.signal,
-        body: JSON.stringify({
-          model,
-          prompt,
-          generationConfig: {
-            responseMimeType: 'application/json',
-            maxOutputTokens: 2500,
-            temperature: 0.2
-          }
-        })
-      });
-
-      clearTimeout(timer);
-
-      if (!res.ok) {
-        if (res.status === 503) {
-          proxyGeminiAvailable = false;
-          proxyStatusCheckedAt = Date.now();
-          return null;
-        }
-        continue;
-      }
-
-      proxyGeminiAvailable = true;
-      const data = await res.json();
-      const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text;
-      const parsed = cleanAndParseJSON(rawText);
-      if (parsed) {
-        return parsed;
-      }
-    } catch {
-      clearTimeout(timer);
-    }
+  const dedupeKey = String(prompt || '').slice(0, 400);
+  if (inFlightGeminiQueries.has(dedupeKey)) {
+    return inFlightGeminiQueries.get(dedupeKey);
   }
 
-  return null;
+  const runPromise = (async () => {
+    const deadline = Date.now() + Math.max(timeoutMs, 4500);
+
+    for (const model of GEMINI_MODELS) {
+      const remaining = deadline - Date.now();
+      if (remaining < 600) break;
+
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), Math.min(timeoutMs, remaining));
+
+      try {
+        const res = await fetch('/api/gemini', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal: controller.signal,
+          body: JSON.stringify({
+            model,
+            prompt,
+            generationConfig: {
+              responseMimeType: 'application/json',
+              maxOutputTokens: 2500,
+              temperature: 0.2
+            }
+          })
+        });
+
+        clearTimeout(timer);
+
+        if (!res.ok) {
+          if (res.status === 503 || res.status === 401 || res.status === 403) {
+            proxyGeminiAvailable = false;
+            proxyStatusCheckedAt = Date.now();
+            return null;
+          }
+          continue;
+        }
+
+        proxyGeminiAvailable = true;
+        const data = await res.json();
+        const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text;
+        const parsed = cleanAndParseJSON(rawText);
+        if (parsed) {
+          return parsed;
+        }
+      } catch {
+        clearTimeout(timer);
+      }
+    }
+
+    return null;
+  })().finally(() => {
+    inFlightGeminiQueries.delete(dedupeKey);
+  });
+
+  inFlightGeminiQueries.set(dedupeKey, runPromise);
+  return runPromise;
 }
 
 // ========================================================

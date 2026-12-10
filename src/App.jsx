@@ -3,22 +3,22 @@ import { BrowserRouter, Routes, Route, Outlet, Navigate } from 'react-router-dom
 
 // Core Entry Pages
 import LandingPage from './pages/LandingPage';
-import Dashboard from './pages/Dashboard';
 
 // Lazy-loaded Route Pages for Code Splitting
+const Dashboard = lazy(() => import('./pages/Dashboard'));
 const AuthPage = lazy(() => import('./pages/AuthPage'));
 const GeoWeather = lazy(() => import('./pages/GeoWeather'));
 const Explore = lazy(() => import('./pages/Explore'));
 const DestinationDetails = lazy(() => import('./pages/DestinationDetails'));
 const BookingsPage = lazy(() => import('./pages/BookingsPage'));
 const Booking = lazy(() => import('./pages/Booking'));
+const TripPlannerPage = lazy(() => import('./pages/TripPlannerPage'));
 const FoodGuide = lazy(() => import('./pages/FoodGuide'));
 const Activities = lazy(() => import('./pages/Activities'));
 const WishlistPage = lazy(() => import('./pages/WishlistPage'));
 const JournalPage = lazy(() => import('./pages/JournalPage'));
 const JournalStoryPage = lazy(() => import('./pages/JournalStoryPage'));
 const BadgesPage = lazy(() => import('./pages/BadgesPage'));
-const ReviewsPage = lazy(() => import('./pages/ReviewsPage'));
 const SettingsPage = lazy(() => import('./pages/SettingsPage'));
 const ProfilePage = lazy(() => import('./pages/ProfilePage'));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
@@ -82,6 +82,8 @@ export function AppRoutes() {
           <Route path="/explore" element={<Explore />} />
           <Route path="/destination/:id" element={<DestinationDetails />} />
           <Route path="/booking" element={<Booking />} />
+          <Route path="/trip-planner" element={<TripPlannerPage />} />
+          <Route path="/trip" element={<Navigate to="/trip-planner" replace />} />
           <Route path="/hotels" element={<Booking initialCategory="STAY" />} />
           <Route path="/flights" element={<Booking initialCategory="MOVE" />} />
           <Route path="/transport" element={<Navigate to="/booking" replace />} />
@@ -91,7 +93,6 @@ export function AppRoutes() {
           <Route path="/wishlist" element={<WishlistPage />} />
           <Route path="/badges" element={<BadgesPage />} />
           <Route path="/badges/:badgeId" element={<BadgesPage />} />
-          <Route path="/reviews" element={<ReviewsPage />} />
 
           {/* Protected User Routes */}
           <Route element={<ProtectedRoute />}>

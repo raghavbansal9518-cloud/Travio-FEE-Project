@@ -5,6 +5,10 @@ import {
   getBookingTotal
 } from '../src/utils/bookingUtils';
 import {
+  buildTripItemPayload,
+  calculateTripTotals
+} from '../src/utils/tripPlanUtils';
+import {
   escapeHtml,
   sanitizeFilenamePart,
   generateOfficialTicketHtml
@@ -132,5 +136,29 @@ describe('Booking Utils, Ticket Security, Fallbacks & Proxy', () => {
       { GOOGLE_PLACES_API_KEY: 'dummy-test-key' }
     );
     expect(badPhotoRes.statusCode).toBe(400);
+  });
+
+  it('computes itemized unified trip totals, taxes, and promo discounts accurately', () => {
+    const hotel = buildTripItemPayload({
+      id: 'stay-swiss-1',
+      category: 'HOTEL',
+      title: 'Alpine Lodge',
+      unitPrice: 10000,
+      nights: 2,
+      rooms: 1
+    });
+    const activity = buildTripItemPayload({
+      id: 'act-swiss-1',
+      category: 'ACTIVITY',
+      title: 'Jungfraujoch Rail',
+      unitPrice: 2500,
+      quantity: 2
+    });
+
+    const totals = calculateTripTotals({ durationDays: 3, travelers: 2, items: [hotel, activity] }, 'TRAVIO500');
+    expect(totals.subtotal).toBe(25000);
+    expect(totals.taxes).toBe(3000);
+    expect(totals.discount).toBe(500);
+    expect(totals.grandTotal).toBe(27500);
   });
 });

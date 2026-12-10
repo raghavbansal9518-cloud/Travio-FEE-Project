@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
+import FlagIcon from './FlagIcon';
 
 export default function LanguageSelector() {
   const { currentLanguage, currentLangObj, changeLanguage, languages, t } = useLanguage();
@@ -62,7 +63,7 @@ export default function LanguageSelector() {
           e.currentTarget.style.transform = 'translateY(0)';
         }}
       >
-        <span style={{ fontSize: '16px' }}>{currentLangObj.flag}</span>
+        <FlagIcon code={currentLangObj.code} width={20} height={14} title={currentLangObj.name} />
         <span style={{ letterSpacing: '0.5px' }}>{currentLanguage.toUpperCase()}</span>
         <span
           className="material-symbols-rounded"
@@ -146,7 +147,7 @@ export default function LanguageSelector() {
                   }}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                    <span style={{ fontSize: '18px' }}>{lang.flag}</span>
+                    <FlagIcon code={lang.code} width={22} height={15} title={lang.name} />
                     <div>
                       <div style={{ color: '#fff' }}>{lang.name}</div>
                       <div style={{ fontSize: '11px', color: 'rgba(255, 255, 255, 0.5)' }}>

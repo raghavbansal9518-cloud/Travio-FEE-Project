@@ -587,7 +587,10 @@ export default function BookingsPage({ embedded = false, onBookNewTrip }) {
                       }
                       alt={b.destinationName || b.title}
                       className="booking-card-img"
+                      loading="lazy"
+                      decoding="async"
                       onError={(e) => {
+                        e.currentTarget.onerror = null;
                         e.currentTarget.src =
                           'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800&auto=format&fit=crop&q=80';
                       }}

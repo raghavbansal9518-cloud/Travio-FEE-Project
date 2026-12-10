@@ -16,7 +16,7 @@ export default function DestinationDetails() {
   const [activeTab, setActiveTab] = useState('places');
   const [isPlannerOpen, setIsPlannerOpen] = useState(false);
   const [checkoutItem, setCheckoutItem] = useState(null);
-  const { isWishlisted, toggleWishlist, addBooking } = useTravel();
+  const { isWishlisted, toggleWishlist, addBooking, addToTripPlan, isInTripPlan, tripItemsCount } = useTravel();
 
   const handleReserveStay = (stay) => {
     const parsedPrice = parseInt(String(stay.price || '').replace(/[^0-9]/g, ''), 10) || 14500;
@@ -209,6 +209,8 @@ export default function DestinationDetails() {
             src={destination.heroImage || destination.cardImage || DEFAULT_FALLBACK_IMG} 
             alt={`${destination.name}, ${destination.country}`}
             className="dest-hero-bg-img"
+            fetchPriority="high"
+            decoding="async"
             onError={handleImgFallback}
           />
           <div className="dest-hero-overlay">
@@ -278,6 +280,32 @@ export default function DestinationDetails() {
           </div>
         </section>
 
+        {/* UNIFIED TRIP PLANNER BAR */}
+        {tripItemsCount > 0 && (
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              flexWrap: 'wrap',
+              gap: '12px',
+              padding: '14px 20px',
+              borderRadius: '16px',
+              background: 'linear-gradient(135deg, rgba(124, 58, 237, 0.2), rgba(56, 189, 248, 0.14))',
+              border: '1px solid rgba(168, 85, 247, 0.4)'
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', color: '#f8fafc', fontWeight: 600 }}>
+              <span className="material-symbols-rounded" style={{ color: '#a855f7' }}>luggage</span>
+              <span>Your Unified Trip Itinerary has <strong>{tripItemsCount}</strong> selected service{tripItemsCount > 1 ? 's' : ''}.</span>
+            </div>
+            <Link to="/trip-planner" className="btn-primary" style={{ textDecoration: 'none' }}>
+              <span>Review Trip &amp; Checkout</span>
+              <i className="fa-solid fa-arrow-right"></i>
+            </Link>
+          </div>
+        )}
+
         {/* 2. TAB NAVIGATION BAR */}
         <div className="dest-tab-bar" role="tablist">
           {tabs.map((tab) => (
@@ -322,6 +350,29 @@ export default function DestinationDetails() {
                         <span className="spec-val">{h.value}</span>
                       </div>
                     ))}
+                  </div>
+                </div>
+
+                {/* Traveler Ratings & Highlights (Preserved Review Context) */}
+                <div className="about-card-box" style={{ marginTop: '20px' }}>
+                  <div className="hero-tag" style={{ marginBottom: '8px' }}>
+                    <i className="fa-solid fa-star" style={{ color: '#fbbf24' }}></i> TRAVELER RATINGS &amp; REVIEWS
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'baseline', gap: '12px', flexWrap: 'wrap', marginBottom: '12px' }}>
+                    <span style={{ fontSize: '2rem', fontWeight: 800, color: '#fbbf24' }}>★ {destination.rating}</span>
+                    <span style={{ color: '#cbd5e1', fontSize: '14px' }}>
+                      Based on <strong>{destination.reviews || '1,200+'}</strong> verified traveler ratings
+                    </span>
+                  </div>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '12px' }}>
+                    <div style={{ padding: '12px 14px', borderRadius: '12px', background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)' }}>
+                      <strong style={{ color: '#fff', display: 'block', marginBottom: '4px', fontSize: '13px' }}>Scenic &amp; Sightseeing</strong>
+                      <span style={{ color: '#94a3b8', fontSize: '12.5px' }}>Rated {destination.rating}/5 by visitors exploring {destination.name}.</span>
+                    </div>
+                    <div style={{ padding: '12px 14px', borderRadius: '12px', background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)' }}>
+                      <strong style={{ color: '#fff', display: 'block', marginBottom: '4px', fontSize: '13px' }}>Stays &amp; Hospitality</strong>
+                      <span style={{ color: '#94a3b8', fontSize: '12.5px' }}>Top stays average {destination.stays?.[0]?.rating || destination.rating}/5 guest comfort score.</span>
+                    </div>
                   </div>
                 </div>
 
@@ -435,7 +486,24 @@ export default function DestinationDetails() {
                     <p className="place-desc">{place.desc}</p>
                     <div className="place-meta-footer">
                       <span><i className="fa-solid fa-ticket"></i> Entry: {place.ticket}</span>
-                      <span><i className="fa-solid fa-circle-check" style={{ color: '#a855f7' }}></i> Verified</span>
+                      <button
+                        type="button"
+                        className="btn-glass"
+                        style={{ padding: '5px 12px', fontSize: '12px' }}
+                        onClick={() => addToTripPlan({
+                          id: `${destination.id}-place-${place.name}`,
+                          category: 'ACTIVITY',
+                          title: place.name,
+                          provider: `${destination.name} Sightseeing`,
+                          location: destination.name,
+                          unitPrice: Number.parseInt(String(place.ticket || '').replace(/[^0-9]/g, ''), 10) || 500,
+                          duration: place.time || '2-3 Hours',
+                          image: place.image || destination.heroImage
+                        }, destination)}
+                      >
+                        <i className={`fa-solid ${isInTripPlan('ACTIVITY', `${destination.id}-place-${place.name}`) ? 'fa-check' : 'fa-plus'}`}></i>
+                        <span>{isInTripPlan('ACTIVITY', `${destination.id}-place-${place.name}`) ? 'In Trip' : 'Add Stop'}</span>
+                      </button>
                     </div>
                   </div>
                 </div>
@@ -481,19 +549,39 @@ export default function DestinationDetails() {
                     </div>
                     <p className="act-desc">{act.desc}</p>
                     <div className="act-tags-row">
+                      <span className="act-tag-item"><i className="fa-solid fa-star" style={{ color: '#fbbf24' }}></i> {act.rating || 4.8}</span>
                       <span className="act-tag-item"><i className="fa-solid fa-stopwatch"></i> {act.duration}</span>
                       <span className="act-tag-item"><i className="fa-solid fa-gauge-high"></i> {act.difficulty}</span>
                     </div>
-                    <button 
-                      type="button"
-                      className="btn-glass" 
-                      style={{ width: '100%', marginTop: '12px', justifyContent: 'center' }}
-                      onClick={() => handleBookExperience(act)}
-                    >
-                      <i className="fa-solid fa-credit-card" style={{ marginRight: '6px' }}></i>
-                      <span>Book Experience</span>
-                      <i className="fa-solid fa-arrow-right"></i>
-                    </button>
+                    <div style={{ display: 'flex', gap: '8px', marginTop: '12px', flexWrap: 'wrap' }}>
+                      <button
+                        type="button"
+                        className="btn-glass"
+                        style={{ flex: 1, justifyContent: 'center' }}
+                        onClick={() => handleBookExperience(act)}
+                      >
+                        <i className="fa-solid fa-credit-card" style={{ marginRight: '6px' }}></i>
+                        <span>Book Experience</span>
+                      </button>
+                      <button
+                        type="button"
+                        className="btn-primary"
+                        style={{ flex: 1, justifyContent: 'center', padding: '10px 14px', fontSize: '13px' }}
+                        onClick={() => addToTripPlan({
+                          id: act.id || `${destination.id}-act-${act.title}`,
+                          category: 'EXPERIENCE',
+                          title: act.title || act.name,
+                          provider: `${destination.name} Experiences`,
+                          location: act.location || destination.name,
+                          unitPrice: act.price,
+                          duration: act.duration || 'Half-Day',
+                          image: act.image || destination.heroImage
+                        }, destination)}
+                      >
+                        <i className={`fa-solid ${isInTripPlan('EXPERIENCE', act.id || `${destination.id}-act-${act.title}`) ? 'fa-check' : 'fa-plus'}`}></i>
+                        <span>{isInTripPlan('EXPERIENCE', act.id || `${destination.id}-act-${act.title}`) ? 'In Trip' : 'Add to Trip'}</span>
+                      </button>
+                    </div>
                   </div>
                 </div>
               ))}
@@ -529,7 +617,7 @@ export default function DestinationDetails() {
                     />
                     <div className="card-top-badges">
                       <div className="rating-pill">
-                        <i className="fa-solid fa-star"></i> {stay.rating}
+                        <i className="fa-solid fa-star"></i> {stay.rating} ({stay.reviewsCount || '340+'} reviews)
                       </div>
                     </div>
                   </div>
@@ -543,12 +631,32 @@ export default function DestinationDetails() {
                         <span key={i} className="amenity-chip">{amenity}</span>
                       ))}
                     </div>
-                    <div className="stay-rate-row">
+                    <div className="stay-rate-row" style={{ flexWrap: 'wrap', gap: '8px' }}>
                       <span className="stay-price">{stay.price}</span>
-                      <button type="button" className="btn-primary" onClick={() => handleReserveStay(stay)}>
-                        <i className="fa-solid fa-credit-card" style={{ marginRight: '6px' }}></i>
-                        Reserve
-                      </button>
+                      <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                        <button
+                          type="button"
+                          className="btn-glass"
+                          style={{ padding: '9px 14px', fontSize: '12.5px' }}
+                          onClick={() => addToTripPlan({
+                            id: `${destination.id}-stay-${stay.name}`,
+                            category: 'HOTEL',
+                            title: stay.name,
+                            provider: stay.type || 'Curated Stay',
+                            location: destination.name,
+                            unitPrice: stay.price,
+                            unitLabel: 'per night',
+                            image: stay.image || destination.heroImage
+                          }, destination)}
+                        >
+                          <i className={`fa-solid ${isInTripPlan('HOTEL', `${destination.id}-stay-${stay.name}`) ? 'fa-check' : 'fa-plus'}`}></i>
+                          <span>{isInTripPlan('HOTEL', `${destination.id}-stay-${stay.name}`) ? 'In Trip' : 'Add to Trip'}</span>
+                        </button>
+                        <button type="button" className="btn-primary" onClick={() => handleReserveStay(stay)}>
+                          <i className="fa-solid fa-credit-card" style={{ marginRight: '6px' }}></i>
+                          Reserve
+                        </button>
+                      </div>
                     </div>
                   </div>
                 </div>

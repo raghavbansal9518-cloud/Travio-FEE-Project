@@ -10,11 +10,14 @@ function TravelHarness() {
     bookings,
     wishlist,
     badges,
+    tripPlan,
     addBooking,
     updateBooking,
     cancelBooking,
     deleteBooking,
-    toggleWishlist
+    toggleWishlist,
+    addToTripPlan,
+    removeTripItem
   } = useTravel();
 
   return (
@@ -23,6 +26,7 @@ function TravelHarness() {
       <div data-testid="booking-status">{bookings[0]?.status || 'none'}</div>
       <div data-testid="booking-passenger">{bookings[0]?.passenger?.fullName || 'none'}</div>
       <div data-testid="wishlist-count">{wishlist.length}</div>
+      <div data-testid="trip-count">{tripPlan.items.length}</div>
       <div data-testid="first-trip-unlocked">
         {String(Boolean(badges.find((b) => b.id === 'first-adventure')?.unlocked))}
       </div>
@@ -74,6 +78,27 @@ function TravelHarness() {
         })}
       >
         Toggle Kyoto
+      </button>
+
+      <button
+        type="button"
+        onClick={() => addToTripPlan({
+          id: 'swiss-hotel-1',
+          category: 'HOTEL',
+          title: 'Zermatt Chalet',
+          unitPrice: 12000
+        }, { id: 'switzerland', name: 'Switzerland', country: 'Switzerland' })}
+      >
+        Add Swiss Hotel
+      </button>
+
+      <button
+        type="button"
+        onClick={() => {
+          if (tripPlan.items[0]) removeTripItem(tripPlan.items[0].uid);
+        }}
+      >
+        Remove First Trip Item
       </button>
     </div>
   );
@@ -165,5 +190,28 @@ describe('TravelContext Isolation, CRUD Lifecycle & Journal Persistence', () => 
     const loaded = loadJournalData();
     expect(loaded.userEntries.length).toBe(1);
     expect(loaded.userEntries[0].title).toBe('Ladakh Dawn');
+  });
+
+  it('adds unified trip items without duplicates and allows removal', () => {
+    registerUser({ firstName: 'Rohan', lastName: 'K', email: 'rohan@example.com', password: 'Password1!' });
+
+    render(
+      <LanguageProvider>
+        <TravelProvider>
+          <TravelHarness />
+        </TravelProvider>
+      </LanguageProvider>
+    );
+
+    expect(screen.getByTestId('trip-count')).toHaveTextContent('0');
+    fireEvent.click(screen.getByText('Add Swiss Hotel'));
+    expect(screen.getByTestId('trip-count')).toHaveTextContent('1');
+
+    // Second click on same item must not add a duplicate
+    fireEvent.click(screen.getByText('Add Swiss Hotel'));
+    expect(screen.getByTestId('trip-count')).toHaveTextContent('1');
+
+    fireEvent.click(screen.getByText('Remove First Trip Item'));
+    expect(screen.getByTestId('trip-count')).toHaveTextContent('0');
   });
 });

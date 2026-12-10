@@ -1,10 +1,12 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useTravel } from '../../context/TravelContext';
 import { useLanguage } from '../../context/LanguageContext';
 import BookingCheckoutModal from '../booking/BookingCheckoutModal';
 
 export default function TripPlannerModal({ destination, isOpen, onClose }) {
-  const { addBooking } = useTravel();
+  const navigate = useNavigate();
+  const { addBooking, updateTripPlanDetails, showToast } = useTravel();
   const { t } = useLanguage();
 
   const todayStr = new Date().toISOString().split('T')[0];
@@ -178,9 +180,30 @@ export default function TripPlannerModal({ destination, isOpen, onClose }) {
             </div>
           </div>
 
-          <div className="filter-modal-footer">
+          <div className="filter-modal-footer" style={{ flexWrap: 'wrap', gap: '8px' }}>
             <button type="button" className="btn-glass" onClick={onClose}>
               Cancel
+            </button>
+            <button
+              type="button"
+              className="btn-glass"
+              onClick={() => {
+                updateTripPlanDetails({
+                  destinationId: destination.id,
+                  destinationName: destination.name,
+                  country: destination.country,
+                  flag: destination.flag || '🌍',
+                  heroImage: destination.heroImage || destination.cardImage || destination.image || '',
+                  startDate: dates,
+                  durationDays,
+                  travelers
+                });
+                showToast(`Updated trip dates for ${destination.name}! Select hotels or activities to add.`, 'success');
+                onClose();
+                navigate('/trip-planner');
+              }}
+            >
+              <span>Open Unified Itinerary</span>
             </button>
             <button type="submit" className="btn-primary" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
               <i className="fa-solid fa-lock"></i>

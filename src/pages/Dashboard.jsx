@@ -257,14 +257,22 @@ const Dashboard = () => {
           <article className="bento-card highlights-card">
             {/* Crossfade Background Slides */}
             <div className="highlights-slides" aria-hidden="true">
-              {HIGHLIGHT_SLIDES.map((slide, idx) => (
-                <img
-                  key={slide.id}
-                  src={slide.image}
-                  alt={slide.name}
-                  className={`highlights-slide-img ${idx === slideIndex ? 'active' : ''}`}
-                />
-              ))}
+              {HIGHLIGHT_SLIDES.map((slide, idx) => {
+                const nextIdx = (slideIndex + 1) % HIGHLIGHT_SLIDES.length;
+                const prevIdx = (slideIndex - 1 + HIGHLIGHT_SLIDES.length) % HIGHLIGHT_SLIDES.length;
+                const shouldRender = idx === slideIndex || idx === nextIdx || idx === prevIdx;
+                if (!shouldRender) return null;
+                return (
+                  <img
+                    key={slide.id}
+                    src={slide.image}
+                    alt={slide.name}
+                    decoding="async"
+                    fetchPriority={idx === slideIndex ? 'high' : 'low'}
+                    className={`highlights-slide-img ${idx === slideIndex ? 'active' : ''}`}
+                  />
+                );
+              })}
               <div className="highlights-overlay" />
             </div>
 
@@ -360,6 +368,12 @@ const Dashboard = () => {
                     src={getTripImage(activeTrip)}
                     alt={activeTrip.destinationName || activeTrip.toCity || activeTrip.title}
                     className="upcoming-trip-thumb"
+                    loading="lazy"
+                    decoding="async"
+                    onError={(e) => {
+                      e.currentTarget.onerror = null;
+                      e.currentTarget.src = '/images/hero-bg.webp';
+                    }}
                   />
                   <div className="upcoming-trip-info">
                     <div className="upcoming-trip-title-row">

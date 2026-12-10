@@ -946,6 +946,8 @@ a:hover {
   .main-content,
   .home-theme .main-content {
     margin-left: 80px;
+    max-width: calc(100vw - 80px);
+    overflow-x: clip;
   }
 
   .top-header {
@@ -961,6 +963,7 @@ a:hover {
   .travio-header-actions {
     order: 1;
     width: 100%;
+    flex-wrap: wrap;
     justify-content: flex-end;
     gap: 0.4rem;
     min-width: 0;

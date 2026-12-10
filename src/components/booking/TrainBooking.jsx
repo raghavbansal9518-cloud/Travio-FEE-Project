@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
+import { useTravel } from '../../context/TravelContext';
 import { TRAINS_DATA } from '../../data/bookingData';
 import { searchLiveTrains, checkLivePNR, checkLiveTrainTracking } from '../../services/bookingService';
 import { getTodayDate, getCurrentTime12, isToday, getTimeStatusBadge } from '../../utils/dateUtils';
@@ -21,6 +22,7 @@ const TRAIN_STATIONS = [
 
 export default function TrainBooking({ onSelectBookingItem }) {
   const { t } = useLanguage();
+  const { addToTripPlan } = useTravel();
   const [trainMode, setTrainMode] = useState('book'); // 'book', 'pnr', 'live'
   
   // Booking fields
@@ -425,8 +427,26 @@ export default function TrainBooking({ onSelectBookingItem }) {
                           <span className="status-dot green" />
                           <span>{cls.status}</span>
                         </div>
-                        <div className="class-footer">
+                        <div className="class-footer" style={{ gap: '6px', flexWrap: 'wrap' }}>
                           <span className="class-price">₹{cls.price}</span>
+                          <button
+                            type="button"
+                            className="btn-glass"
+                            style={{ padding: '6px 10px', fontSize: '11.5px' }}
+                            onClick={() => addToTripPlan({
+                              id: `train-${train.trainNumber}-${cls.type}`,
+                              category: 'TRANSPORT',
+                              title: `${train.trainName} (${cls.type})`,
+                              provider: train.trainName,
+                              location: `${fromStation.city} → ${toStation.city}`,
+                              destinationName: toStation.city,
+                              unitPrice: cls.price,
+                              duration: train.duration,
+                              image: 'https://images.unsplash.com/photo-1532105956626-9569c03602f6?w=800&auto=format&fit=crop&q=80'
+                            }, { name: toStation.city })}
+                          >
+                            + Trip
+                          </button>
                           <button
                             type="button"
                             className="btn-train-book"

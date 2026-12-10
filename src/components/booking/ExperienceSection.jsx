@@ -28,7 +28,7 @@ const ACTIVITY_CATEGORIES = [
 
 export default function ExperienceSection({ onSelectBookingItem }) {
   const { t } = useLanguage();
-  const { isWishlisted, toggleWishlist } = useTravel();
+  const { isWishlisted, toggleWishlist, addToTripPlan, isInTripPlan } = useTravel();
   const [searchDestination, setSearchDestination] = useState('');
   const [activityDate, setActivityDate] = useState(getTodayDate());
   const [selectedDestinationFilter, setSelectedDestinationFilter] = useState('');
@@ -349,6 +349,11 @@ export default function ExperienceSection({ onSelectBookingItem }) {
                     alt={act.name}
                     className="activity-card-img"
                     loading="lazy"
+                    decoding="async"
+                    onError={(e) => {
+                      e.currentTarget.onerror = null;
+                      e.currentTarget.src = 'https://images.unsplash.com/photo-1525625293386-3f8f99389edd?w=800&auto=format&fit=crop&q=80';
+                    }}
                   />
                   <div className="activity-image-overlay" />
                   <span className="activity-badge-pill">{act.badge}</span>
@@ -439,30 +444,51 @@ export default function ExperienceSection({ onSelectBookingItem }) {
                       </div>
                     </div>
 
-                    <button
-                      type="button"
-                      className="btn-explore-activity"
-                      onClick={() => onSelectBookingItem({
-                        type: 'EXPERIENCE',
-                        title: act.name,
-                        carrier: act.destination,
-                        from: `Destination: ${act.destination}`,
-                        to: act.category,
-                        fromCity: act.destination,
-                        toCity: act.category,
-                        date: activityDate || 'Open Flexible Date (Valid 90 Days)',
-                        time: `Duration: ${act.duration}`,
-                        duration: act.duration,
-                        price: act.price,
-                        seats: '1 Guest Pass',
-                        extra: `${act.badge} • Instant Mobile Voucher`,
-                        bookingRef: `TRV-EXP-${Math.floor(100000 + Math.random() * 900000)}`,
-                        image: act.image || 'https://images.unsplash.com/photo-1525625293386-3f8f99389edd?w=800&auto=format&fit=crop&q=80',
-                      })}
-                    >
-                      <span>Explore</span>
-                      <span className="material-symbols-rounded">arrow_forward</span>
-                    </button>
+                    <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                      <button
+                        type="button"
+                        className="btn-glass"
+                        style={{ padding: '8px 12px', fontSize: '12px' }}
+                        onClick={() => addToTripPlan({
+                          id: `exp-${act.id}`,
+                          category: 'EXPERIENCE',
+                          title: act.name,
+                          provider: act.destination,
+                          location: act.destination,
+                          destinationName: act.destination,
+                          unitPrice: act.price,
+                          duration: act.duration,
+                          image: act.image
+                        }, { name: act.destination, heroImage: act.image })}
+                      >
+                        <span>{isInTripPlan('EXPERIENCE', `exp-${act.id}`) ? '✓ In Trip' : '+ Add to Trip'}</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        className="btn-explore-activity"
+                        onClick={() => onSelectBookingItem({
+                          type: 'EXPERIENCE',
+                          title: act.name,
+                          carrier: act.destination,
+                          from: `Destination: ${act.destination}`,
+                          to: act.category,
+                          fromCity: act.destination,
+                          toCity: act.category,
+                          date: activityDate || 'Open Flexible Date (Valid 90 Days)',
+                          time: `Duration: ${act.duration}`,
+                          duration: act.duration,
+                          price: act.price,
+                          seats: '1 Guest Pass',
+                          extra: `${act.badge} • Instant Mobile Voucher`,
+                          bookingRef: `TRV-EXP-${Math.floor(100000 + Math.random() * 900000)}`,
+                          image: act.image || 'https://images.unsplash.com/photo-1525625293386-3f8f99389edd?w=800&auto=format&fit=crop&q=80',
+                        })}
+                      >
+                        <span>Explore</span>
+                        <span className="material-symbols-rounded">arrow_forward</span>
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>

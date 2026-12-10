@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
+import { useTravel } from '../../context/TravelContext';
 import { BUSES_DATA } from '../../data/bookingData';
 import { searchLiveBuses } from '../../services/bookingService';
 import { getTodayDate, getCurrentTime12, isToday, getTimeStatusBadge } from '../../utils/dateUtils';
@@ -49,6 +50,7 @@ export const BUS_CITIES = [
 
 export default function BusBooking({ onSelectBookingItem }) {
   const { t } = useLanguage();
+  const { addToTripPlan } = useTravel();
   const [fromCity, setFromCity] = useState(BUS_CITIES[0]); // Delhi
   const [toCity, setToCity] = useState(BUS_CITIES[1]); // Agra
   const [travelDate, setTravelDate] = useState(getTodayDate());
@@ -368,31 +370,52 @@ export default function BusBooking({ onSelectBookingItem }) {
                   <span className="price-sub">{travelersCount > 1 ? `for ${travelersCount} seats` : 'per seat'}</span>
                 </div>
 
-                <button
-                  type="button"
-                  className="btn-select-action"
-                  onClick={() => onSelectBookingItem({
-                    type: 'BUS',
-                    title: `${bus.operator} (${bus.busType})`,
-                    carrier: bus.operator,
-                    from: bus.from || `${fromCity.city} (${fromCity.terminal})`,
-                    to: bus.to || `${toCity.city} (${toCity.terminal})`,
-                    fromCity: fromCity.city,
-                    toCity: toCity.city,
-                    date: travelDate,
-                    time: `${bus.departureTime} - ${bus.arrivalTime}`,
-                    duration: bus.duration,
-                    price: bus.price * travelersCount,
-                    travelersCount: travelersCount,
-                    seats: `${travelersCount} Seat(s) Reserved`,
-                    extra: `Amenities: ${bus.amenities ? bus.amenities.join(', ') : 'AC, WiFi, Charging Port'}`,
-                    bookingRef: `TRV-BS-${Math.floor(100000 + Math.random() * 900000)}`,
-                    image: bus.image || 'https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?w=800&auto=format&fit=crop&q=80',
-                  })}
-                >
-                  <span>Select Seats</span>
-                  <span className="material-symbols-rounded">chevron_right</span>
-                </button>
+                <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                  <button
+                    type="button"
+                    className="btn-glass"
+                    style={{ padding: '8px 12px', fontSize: '12px' }}
+                    onClick={() => addToTripPlan({
+                      id: `bus-${bus.id || bus.operator}-${fromCity.city}-${toCity.city}`,
+                      category: 'TRANSPORT',
+                      title: `${bus.operator} (${fromCity.city} -> ${toCity.city})`,
+                      provider: bus.operator,
+                      location: `${fromCity.city} → ${toCity.city}`,
+                      destinationName: toCity.city,
+                      unitPrice: bus.price,
+                      duration: bus.duration,
+                      image: bus.image || 'https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?w=800&auto=format&fit=crop&q=80'
+                    }, { name: toCity.city })}
+                  >
+                    + Add to Trip
+                  </button>
+
+                  <button
+                    type="button"
+                    className="btn-select-action"
+                    onClick={() => onSelectBookingItem({
+                      type: 'BUS',
+                      title: `${bus.operator} (${bus.busType})`,
+                      carrier: bus.operator,
+                      from: bus.from || `${fromCity.city} (${fromCity.terminal})`,
+                      to: bus.to || `${toCity.city} (${toCity.terminal})`,
+                      fromCity: fromCity.city,
+                      toCity: toCity.city,
+                      date: travelDate,
+                      time: `${bus.departureTime} - ${bus.arrivalTime}`,
+                      duration: bus.duration,
+                      price: bus.price * travelersCount,
+                      travelersCount: travelersCount,
+                      seats: `${travelersCount} Seat(s) Reserved`,
+                      extra: `Amenities: ${bus.amenities ? bus.amenities.join(', ') : 'AC, WiFi, Charging Port'}`,
+                      bookingRef: `TRV-BS-${Math.floor(100000 + Math.random() * 900000)}`,
+                      image: bus.image || 'https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?w=800&auto=format&fit=crop&q=80',
+                    })}
+                  >
+                    <span>Select Seats</span>
+                    <span className="material-symbols-rounded">chevron_right</span>
+                  </button>
+                </div>
               </div>
             </div>
           );

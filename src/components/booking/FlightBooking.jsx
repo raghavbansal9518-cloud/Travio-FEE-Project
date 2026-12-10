@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
+import { useTravel } from '../../context/TravelContext';
 import { FLIGHTS_DATA } from '../../data/bookingData';
 import { searchLiveFlights } from '../../services/bookingService';
 import { getTodayDate, getFutureDate, getCurrentTime12, isToday, getTimeStatusBadge } from '../../utils/dateUtils';
@@ -24,6 +25,7 @@ const AIRPORTS_LIST = [
 
 export default function FlightBooking({ onSelectBookingItem }) {
   const { t } = useLanguage();
+  const { addToTripPlan, isInTripPlan } = useTravel();
   const [tripType, setTripType] = useState('round'); // 'round' | 'oneway'
   const [cabinClass, setCabinClass] = useState('Economy');
   const [directOnly, setDirectOnly] = useState(true);
@@ -456,32 +458,53 @@ export default function FlightBooking({ onSelectBookingItem }) {
                       <span className="price-amount">{perTravelerFare.toLocaleString('en-IN')}</span>
                       <span className="price-sub">{tripType === 'round' ? 'round-trip / traveler' : t('per adult')}</span>
                     </div>
-                    <button
-                      type="button"
-                      className="btn-select-action"
-                      onClick={() => onSelectBookingItem({
-                        type: 'FLIGHT',
-                        title: `${flight.airline} (${flight.airlineCode})${tripType === 'round' ? ' • Round Trip' : ''}`,
-                        carrier: flight.airline,
-                        from: `${flight.fromCity} (${flight.fromCode})`,
-                        to: `${flight.toCity} (${flight.toCode})`,
-                        fromCity: flight.fromCity,
-                        toCity: flight.toCity,
-                        date: departDate,
-                        returnDate: tripType === 'round' ? returnDate : undefined,
-                        time: `${flight.departureTime} - ${flight.arrivalTime}`,
-                        duration: flight.duration,
-                        price: totalBookingPrice,
-                        travelersCount: totalTravelers,
-                        seats: `${totalTravelers} Traveler(s) • ${cabinClass}`,
-                        extra: `${flight.aircraft} • ${flight.stops}${tripType === 'round' ? ` • Return ${returnDate}` : ''}`,
-                        bookingRef: flight.airlineCode ? `TRV-${flight.airlineCode.replace(/[^a-zA-Z0-9]/g, '')}-${Math.floor(1000 + Math.random() * 9000)}` : `TRV-FL-${Math.floor(100000 + Math.random() * 900000)}`,
-                        image: flight.logo || 'https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=800&auto=format&fit=crop&q=80',
-                      })}
-                    >
-                      <span>{t('Select Flight')}</span>
-                      <span className="material-symbols-rounded">chevron_right</span>
-                    </button>
+                    <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+                      <button
+                        type="button"
+                        className="btn-glass"
+                        style={{ padding: '8px 12px', fontSize: '12px' }}
+                        onClick={() => addToTripPlan({
+                          id: `flight-${flight.id || flight.airlineCode}-${flight.fromCode}-${flight.toCode}`,
+                          category: 'TRANSPORT',
+                          title: `${flight.airline} (${flight.fromCode} -> ${flight.toCode})`,
+                          provider: flight.airline,
+                          location: `${flight.fromCity} → ${flight.toCity}`,
+                          destinationName: flight.toCity,
+                          unitPrice: perTravelerFare,
+                          duration: flight.duration,
+                          image: flight.logo || 'https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=800&auto=format&fit=crop&q=80'
+                        }, { name: flight.toCity })}
+                      >
+                        <span>{isInTripPlan('TRANSPORT', `flight-${flight.id || flight.airlineCode}-${flight.fromCode}-${flight.toCode}`) ? '✓ In Trip' : '+ Add to Trip'}</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        className="btn-select-action"
+                        onClick={() => onSelectBookingItem({
+                          type: 'FLIGHT',
+                          title: `${flight.airline} (${flight.airlineCode})${tripType === 'round' ? ' • Round Trip' : ''}`,
+                          carrier: flight.airline,
+                          from: `${flight.fromCity} (${flight.fromCode})`,
+                          to: `${flight.toCity} (${flight.toCode})`,
+                          fromCity: flight.fromCity,
+                          toCity: flight.toCity,
+                          date: departDate,
+                          returnDate: tripType === 'round' ? returnDate : undefined,
+                          time: `${flight.departureTime} - ${flight.arrivalTime}`,
+                          duration: flight.duration,
+                          price: totalBookingPrice,
+                          travelersCount: totalTravelers,
+                          seats: `${totalTravelers} Traveler(s) • ${cabinClass}`,
+                          extra: `${flight.aircraft} • ${flight.stops}${tripType === 'round' ? ` • Return ${returnDate}` : ''}`,
+                          bookingRef: flight.airlineCode ? `TRV-${flight.airlineCode.replace(/[^a-zA-Z0-9]/g, '')}-${Math.floor(1000 + Math.random() * 9000)}` : `TRV-FL-${Math.floor(100000 + Math.random() * 900000)}`,
+                          image: flight.logo || 'https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=800&auto=format&fit=crop&q=80',
+                        })}
+                      >
+                        <span>{t('Select Flight')}</span>
+                        <span className="material-symbols-rounded">chevron_right</span>
+                      </button>
+                    </div>
                   </div>
                 </div>
               );
