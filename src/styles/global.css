@@ -313,10 +313,9 @@ a:hover {
 .home-theme .sidebar {
   width: 80px;
   padding: 1.1rem 0;
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  transition: width 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+  transition: width 0.3s cubic-bezier(0.25, 1, 0.5, 1);
   overflow-x: hidden;
+  will-change: width;
 }
 
 .home-theme .sidebar:hover {
@@ -560,9 +559,7 @@ a:hover {
 }
 
 .top-header {
-  background-color: rgba(249, 250, 252, 0.9);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  background-color: rgba(249, 250, 252, 0.96);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -574,7 +571,7 @@ a:hover {
 }
 
 .home-theme .top-header {
-  background-color: rgba(22, 24, 29, 0.78);
+  background-color: rgba(22, 24, 29, 0.95);
   border-bottom: 1px solid rgba(255, 255, 255, 0.05);
 }
 

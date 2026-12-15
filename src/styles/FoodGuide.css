@@ -581,8 +581,9 @@
 .fg-card-image-box {
   position: relative;
   height: 210px;
+  min-height: 210px;
   overflow: hidden;
-  background: #0B0817;
+  background: #131826;
 }
 
 .fg-card-img {

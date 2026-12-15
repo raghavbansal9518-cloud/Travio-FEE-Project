@@ -1,8 +1,8 @@
-import { useState, useMemo, useEffect, useCallback } from 'react';
+import { useState, useMemo, useEffect, useCallback, useRef } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useTravel } from '../../context/TravelContext';
 import { HOTELS_DATA } from '../../data/bookingData';
-import { searchLiveStays } from '../../services/bookingService';
+import { getInstantStays, searchLiveStays } from '../../services/bookingService';
 import { getTodayDate, getFutureDate } from '../../utils/dateUtils';
 
 const POPULAR_HOTEL_DESTINATIONS = [
@@ -31,38 +31,61 @@ export default function StaySection({ onSelectBookingItem }) {
   const [isSearching, setIsSearching] = useState(false);
   const [allHotels, setAllHotels] = useState(HOTELS_DATA);
   const [isLiveInventory, setIsLiveInventory] = useState(false);
+  const latestSearchIdRef = useRef(0);
+
+  useEffect(() => {
+    return () => {
+      latestSearchIdRef.current += 1;
+    };
+  }, []);
+
+  // Synchronous 0ms update on pill or date selection (no blocking /api/gemini spinner on mount or click)
+  useEffect(() => {
+    latestSearchIdRef.current += 1;
+    setIsSearching(false);
+    const targetDest = (selectedDestinationFilter || destination).split(',')[0].trim();
+    if (!targetDest) {
+      setAllHotels(HOTELS_DATA);
+      setIsLiveInventory(false);
+      return;
+    }
+    const instant = getInstantStays({ destination: targetDest, checkIn, checkOut });
+    setAllHotels(instant);
+    setIsLiveInventory(instant.some((h) => h.isLive));
+  }, [selectedDestinationFilter, checkIn, checkOut]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleSearchHotels = useCallback(async (e, overrideDest) => {
     e?.preventDefault();
-    setIsSearching(true);
     const targetDest = (typeof overrideDest === 'string' ? overrideDest : destination).trim() || selectedDestinationFilter || 'Goa';
+    const reqId = ++latestSearchIdRef.current;
+
+    const instant = getInstantStays({ destination: targetDest, checkIn, checkOut });
+    if (instant.length > 0) {
+      setAllHotels(instant);
+      setIsLiveInventory(instant.some((h) => h.isLive));
+    }
+
+    setIsSearching(true);
     try {
       const liveHotels = await searchLiveStays({
         destination: targetDest,
         checkIn,
         checkOut,
-        guests: roomsGuests.adults + roomsGuests.children,
-        maxPrice
+        guests: roomsGuests.adults + roomsGuests.children
       });
+      if (reqId !== latestSearchIdRef.current) return;
       if (liveHotels && liveHotels.length > 0) {
         setAllHotels(liveHotels);
-        setIsLiveInventory(liveHotels.some(h => h.isLive));
+        setIsLiveInventory(liveHotels.some((h) => h.isLive));
       }
     } catch (err) {
       console.warn('Hotel search error:', err);
     } finally {
-      setIsSearching(false);
+      if (reqId === latestSearchIdRef.current) {
+        setIsSearching(false);
+      }
     }
-  }, [destination, selectedDestinationFilter, checkIn, checkOut, roomsGuests.adults, roomsGuests.children, maxPrice]);
-
-  // Debounce automatic live hotel fetches by destination/dates (do not re-fetch on slider drag)
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      handleSearchHotels(null, selectedDestinationFilter || destination);
-    }, 350);
-    return () => clearTimeout(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedDestinationFilter, checkIn, checkOut]);
+  }, [destination, selectedDestinationFilter, checkIn, checkOut, roomsGuests.adults, roomsGuests.children]);
 
   // Filtered hotels
   const filteredHotels = useMemo(() => {
@@ -337,7 +360,11 @@ export default function StaySection({ onSelectBookingItem }) {
           <button
             type="button"
             className={`dest-filter-pill ${!selectedDestinationFilter ? 'active' : ''}`}
-            onClick={() => setSelectedDestinationFilter('')}
+            onClick={() => {
+              setSelectedDestinationFilter('');
+              setDestination('');
+              setAllHotels(HOTELS_DATA);
+            }}
           >
             <span>Show All</span>
           </button>

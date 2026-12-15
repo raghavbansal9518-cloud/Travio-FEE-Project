@@ -25,10 +25,9 @@ import {
 const memoryCache = new Map();
 const SESSION_CACHE_PREFIX = 'travio_booking_cache_';
 
-// Currently supported Gemini Flash models
+// Currently supported Gemini Flash model
 const GEMINI_MODELS = [
-  'gemini-3.1-flash-lite',
-  'gemini-2.5-flash-lite'
+  'gemini-3.1-flash-lite'
 ];
 
 const inFlightGeminiQueries = new Map();
@@ -106,7 +105,7 @@ function cleanAndParseJSON(rawText) {
 /**
  * Query Gemini with model fallback, request deduplication, and strict total budget
  */
-async function queryGemini(prompt, timeoutMs = 3500) {
+async function queryGemini(prompt, timeoutMs = 2400) {
   // Retry status after 60s if previously reported unavailable
   if (!proxyGeminiAvailable && Date.now() - proxyStatusCheckedAt < 60000) {
     return null;
@@ -118,7 +117,7 @@ async function queryGemini(prompt, timeoutMs = 3500) {
   }
 
   const runPromise = (async () => {
-    const deadline = Date.now() + Math.max(timeoutMs, 4500);
+    const deadline = Date.now() + timeoutMs;
 
     for (const model of GEMINI_MODELS) {
       const remaining = deadline - Date.now();
@@ -268,6 +267,31 @@ function generateDynamicFallbackFlights(fromCity, fromCode, toCity, toCode, depa
       isTodayUpcoming: isDateToday
     };
   });
+}
+
+export function getInstantFlights({
+  fromCity = 'Delhi',
+  fromCode = 'DEL',
+  toCity = 'Mumbai',
+  toCode = 'BOM',
+  departDate = getTodayDate(),
+  cabinClass = 'Economy',
+  directOnly = false
+}) {
+  if (
+    fromCode.toUpperCase() === toCode.toUpperCase() ||
+    fromCity.toLowerCase().trim() === toCity.toLowerCase().trim()
+  ) {
+    return [];
+  }
+
+  const isDateToday = isToday(departDate);
+  const currentHour = new Date().getHours();
+  const cacheKey = `flights_${fromCode}_${toCode}_${departDate}_${cabinClass}_${directOnly}_${isDateToday ? `h${currentHour}` : 'future'}`;
+  const cached = getCached(cacheKey);
+  if (cached) return cached;
+
+  return generateDynamicFallbackFlights(fromCity, fromCode, toCity, toCode, departDate, cabinClass, directOnly);
 }
 
 export async function searchLiveFlights({
@@ -813,6 +837,30 @@ function generateDynamicFallbackTrains(fromStation, toStation, travelDate) {
   });
 }
 
+export function getInstantTrains({
+  fromStation = { city: 'New Delhi', code: 'NDLS' },
+  toStation = { city: 'Kanpur', code: 'CNB' },
+  travelDate = getTodayDate(),
+  trainClass = 'All Classes'
+}) {
+  const fromCity = (typeof fromStation === 'object' ? fromStation.city : null) || (typeof fromStation === 'string' ? fromStation : 'New Delhi');
+  const fromCode = (typeof fromStation === 'object' ? fromStation.code : null) || 'NDLS';
+  const toCity = (typeof toStation === 'object' ? toStation.city : null) || (typeof toStation === 'string' ? toStation : 'Kanpur');
+  const toCode = (typeof toStation === 'object' ? toStation.code : null) || 'CNB';
+
+  if (fromCode.toUpperCase() === toCode.toUpperCase() || fromCity.toLowerCase().trim() === toCity.toLowerCase().trim()) {
+    return [];
+  }
+
+  const isDateToday = isToday(travelDate);
+  const currentHour = new Date().getHours();
+  const cacheKey = `trains_${fromCode}_${toCode}_${travelDate}_${trainClass}_${isDateToday ? `h${currentHour}` : 'future'}`;
+  const cached = getCached(cacheKey);
+  if (cached) return cached;
+
+  return generateDynamicFallbackTrains(fromStation, toStation, travelDate);
+}
+
 export async function searchLiveTrains({
   fromStation = { city: 'New Delhi', code: 'NDLS' },
   toStation = { city: 'Kanpur', code: 'CNB' },
@@ -1008,7 +1056,7 @@ const DESTINATION_HOTELS_DB = {
     { name: 'One&Only The Palm', loc: 'West Crescent, Palm Jumeirah', price: 58000, oldPrice: 72000, tag: 'Secluded Andalusian Manor', img: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=800&auto=format&fit=crop&q=80', am: ['Guerlain Spa', 'Private Marina', 'Yacht Transfers', 'Michelin Star Chef'] }
   ],
   singapore: [
-    { name: 'Marina Bay Sands', loc: '10 Bayfront Avenue, Singapore', price: 48500, oldPrice: 56000, tag: 'Iconic Infinity Pool Landmark', img: 'https://images.unsplash.com/photo-1506973035872-a4ec16b8e8d9?w=800&auto=format&fit=crop&q=80', am: ['57th Floor Infinity Pool', 'Banyan Tree Spa', 'ArtScience Museum Entry', 'Observation Deck'] },
+    { name: 'Marina Bay Sands', loc: '10 Bayfront Avenue, Singapore', price: 48500, oldPrice: 56000, tag: 'Iconic Infinity Pool Landmark', img: 'https://images.unsplash.com/photo-1525625293386-3f8f99389edd?w=800&auto=format&fit=crop&q=80', am: ['57th Floor Infinity Pool', 'Banyan Tree Spa', 'ArtScience Museum Entry', 'Observation Deck'] },
     { name: 'Raffles Singapore', loc: '1 Beach Road, Singapore', price: 54000, oldPrice: 65000, tag: 'Colonial Heritage Legend', img: 'https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?w=800&auto=format&fit=crop&q=80', am: ['Famous Long Bar', 'Raffles Butler Service', 'Courtyard Gardens', 'Heritage Tours'] },
     { name: 'Capella Singapore', loc: 'Sentosa Island, Singapore', price: 46000, oldPrice: 55000, tag: 'Sentosa Tropical Sanctuary', img: 'https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=800&auto=format&fit=crop&q=80', am: ['Tiered Pools', 'Auriga Spa', 'Peacock Gardens', 'Private Villas'] }
   ],
@@ -1030,16 +1078,69 @@ const DESTINATION_HOTELS_DB = {
   ]
 };
 
+function buildFallbackStays(destClean) {
+  const destKey = destClean.toLowerCase();
+  const matchedHotels = HOTELS_DATA.filter((h) => h.destination.toLowerCase() === destKey);
+  if (matchedHotels.length > 0) {
+    return matchedHotels.map((h) => ({ ...h, isLive: false, isSampleData: true }));
+  }
+  if (DESTINATION_HOTELS_DB[destKey]) {
+    return DESTINATION_HOTELS_DB[destKey].map((h, i) => ({
+      id: `ht-${destKey}-${i + 1}`,
+      name: h.name,
+      destination: destClean,
+      location: h.loc,
+      image: h.img,
+      rating: 4.8 + (i % 3) * 0.1,
+      reviewsCount: 1450 + i * 380,
+      tag: `${h.tag} (Curated Sample)`,
+      pricePerNight: h.price,
+      originalPrice: h.oldPrice,
+      amenities: h.am,
+      isLive: false,
+      isSampleData: true
+    }));
+  }
+  const sampleTemplates = [
+    `${destClean} Central Boutique Stay (Sample)`,
+    `${destClean} Riverside Resort (Sample)`,
+    `${destClean} Eco-Haven Villa (Sample)`
+  ];
+  return sampleTemplates.map((name, i) => ({
+    id: `ht-sample-${destKey}-${i + 1}`,
+    name,
+    destination: destClean,
+    location: `${destClean} City Center (Sample Reference)`,
+    image: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=800&auto=format&fit=crop&q=80',
+    rating: 4.6 + i * 0.1,
+    reviewsCount: 420 + i * 110,
+    tag: 'Estimated Sample Stay',
+    pricePerNight: 6500 + i * 3200,
+    originalPrice: 8500 + i * 4000,
+    amenities: ['Complimentary Breakfast', 'Scenic Views', 'High-Speed WiFi'],
+    isLive: false,
+    isSampleData: true
+  }));
+}
+
+export function getInstantStays({ destination = 'Goa', checkIn = getTodayDate(), checkOut = getFutureDate(4) }) {
+  const destClean = destination.split(',')[0].trim() || 'Goa';
+  const destKey = destClean.toLowerCase();
+  const cacheKey = `stays_${destKey}_${checkIn}_${checkOut}`;
+  const cached = getCached(cacheKey);
+  if (cached) return cached;
+  return buildFallbackStays(destClean);
+}
+
 export async function searchLiveStays({
   destination = 'Goa',
   checkIn = getTodayDate(),
   checkOut = getFutureDate(4),
-  guests: _guests = 2,
-  maxPrice = 150000
+  guests: _guests = 2
 }) {
   const destClean = destination.split(',')[0].trim();
   const destKey = destClean.toLowerCase();
-  const cacheKey = `stays_${destKey}_${checkIn}_${checkOut}_${maxPrice}`;
+  const cacheKey = `stays_${destKey}_${checkIn}_${checkOut}`;
   const cached = getCached(cacheKey);
   if (cached) return cached;
 
@@ -1086,48 +1187,7 @@ Each object must have:
       isSampleData: false
     }));
   } else {
-    // Fallback to curated local dataset first, otherwise transparent sample estimate stays
-    const matchedHotels = HOTELS_DATA.filter((h) => h.destination.toLowerCase() === destKey);
-    if (matchedHotels.length > 0) {
-      results = matchedHotels.map((h) => ({ ...h, isLive: false, isSampleData: true }));
-    } else if (DESTINATION_HOTELS_DB[destKey]) {
-      results = DESTINATION_HOTELS_DB[destKey].map((h, i) => ({
-        id: `ht-${destKey}-${i + 1}`,
-        name: h.name,
-        destination: destClean,
-        location: h.loc,
-        image: h.img,
-        rating: 4.8 + (i % 3) * 0.1,
-        reviewsCount: 1450 + i * 380,
-        tag: `${h.tag} (Curated Sample)`,
-        pricePerNight: h.price,
-        originalPrice: h.oldPrice,
-        amenities: h.am,
-        isLive: false,
-        isSampleData: true
-      }));
-    } else {
-      const sampleTemplates = [
-        `${destClean} Central Boutique Stay (Sample)`,
-        `${destClean} Riverside Resort (Sample)`,
-        `${destClean} Eco-Haven Villa (Sample)`
-      ];
-      results = sampleTemplates.map((name, i) => ({
-        id: `ht-sample-${destKey}-${i + 1}`,
-        name,
-        destination: destClean,
-        location: `${destClean} City Center (Sample Reference)`,
-        image: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=800&auto=format&fit=crop&q=80',
-        rating: 4.6 + i * 0.1,
-        reviewsCount: 420 + i * 110,
-        tag: 'Estimated Sample Stay',
-        pricePerNight: 6500 + i * 3200,
-        originalPrice: 8500 + i * 4000,
-        amenities: ['Complimentary Breakfast', 'Scenic Views', 'High-Speed WiFi'],
-        isLive: false,
-        isSampleData: true
-      }));
-    }
+    results = buildFallbackStays(destClean);
   }
 
   setCached(cacheKey, results);
@@ -1458,6 +1518,59 @@ export function searchLiveCabs({
 // ========================================================
 // 5. LIVE BUSES SEARCH
 // ========================================================
+function buildFallbackBuses(fromCity, toCity, travelDate) {
+  const isDateToday = isToday(travelDate);
+  const specs = calculateRoadRouteSpecs(fromCity, toCity);
+  const busHours = Math.max(3, Math.round(specs.distanceKm / 46));
+  const baseFare = Math.max(380, Math.round(specs.distanceKm * 1.75));
+  const operators = [
+    { name: 'IntrCity SmartBus', type: 'Sleeper', craft: 'Bharat Benz AC Sleeper (2+1)', dep: '20:30', arr: '05:00', price: baseFare },
+    { name: 'Zingbus Electric Premium', type: 'Electric', craft: 'Volvo 9600 Multi-Axle EV Sleeper', dep: '21:45', arr: '06:15', price: baseFare + 250 },
+    { name: 'NueGo Green Mobility', type: 'Electric', craft: 'Ultra Luxury Electric AC Seater', dep: '19:15', arr: '03:45', price: Math.max(320, baseFare - 100) },
+    { name: 'Orange Travels Gold', type: 'Sleeper', craft: 'Scania Multi-Axle AC Sleeper', dep: '22:30', arr: '07:00', price: baseFare + 150 },
+    { name: 'VRL Travels Executive', type: 'Volvo', craft: 'Volvo B11R Multi-Axle AC Seater', dep: '18:45', arr: '03:15', price: baseFare + 80 },
+    { name: 'SRS Travels Diamond', type: 'Volvo', craft: 'Volvo 9600 Multi-Axle Luxury Sleeper', dep: '23:15', arr: '07:45', price: baseFare + 200 }
+  ];
+
+  const dynamicTimes = isDateToday ? getNextAvailableTransportTimes(operators.length, 25, 75) : null;
+  const durStr = `${busHours}h 15m (${specs.distanceKm} km)`;
+
+  return operators.map((o, idx) => {
+    const dep = isDateToday && dynamicTimes?.[idx] ? dynamicTimes[idx] : o.dep;
+    const arr = isDateToday ? calculateArrivalTime(dep, `${busHours}h 15m`) : o.arr;
+
+    return {
+      id: `bus-dyn-${idx + 1}`,
+      operator: o.name,
+      busType: o.type,
+      busTypeDetail: o.craft,
+      from: `${fromCity} Central Bus Terminal`,
+      to: `${toCity} Main Terminal`,
+      departureTime: dep,
+      arrivalTime: arr,
+      duration: durStr,
+      rating: 4.7 + (idx % 3) * 0.1,
+      reviewsCount: 1200 + idx * 340,
+      price: o.price,
+      seatsAvailable: 6 + idx * 3,
+      amenities: ['Live GPS Tracking', 'Air Purifier', 'In-Seat USB Charging', 'Reading Lamp', 'Water Bottle'],
+      isLive: false,
+      isSampleData: true,
+      isTodayUpcoming: isDateToday
+    };
+  });
+}
+
+export function getInstantBuses({ fromCity = 'Delhi', toCity = 'Kanpur', travelDate = getTodayDate() }) {
+  if (fromCity.toLowerCase().trim() === toCity.toLowerCase().trim()) return [];
+  const isDateToday = isToday(travelDate);
+  const currentHour = new Date().getHours();
+  const cacheKey = `buses_${fromCity}_${toCity}_${travelDate}_${isDateToday ? `h${currentHour}` : 'future'}`;
+  const cached = getCached(cacheKey);
+  if (cached) return cached;
+  return buildFallbackBuses(fromCity, toCity, travelDate);
+}
+
 export async function searchLiveBuses({
   fromCity = 'Delhi',
   toCity = 'Kanpur',
@@ -1537,42 +1650,7 @@ Format:
       };
     });
   } else {
-    const operators = [
-      { name: 'IntrCity SmartBus', type: 'Sleeper', craft: 'Bharat Benz AC Sleeper (2+1)', dep: '20:30', arr: '05:00', price: baseFare },
-      { name: 'Zingbus Electric Premium', type: 'Electric', craft: 'Volvo 9600 Multi-Axle EV Sleeper', dep: '21:45', arr: '06:15', price: baseFare + 250 },
-      { name: 'NueGo Green Mobility', type: 'Electric', craft: 'Ultra Luxury Electric AC Seater', dep: '19:15', arr: '03:45', price: Math.max(320, baseFare - 100) },
-      { name: 'Orange Travels Gold', type: 'Sleeper', craft: 'Scania Multi-Axle AC Sleeper', dep: '22:30', arr: '07:00', price: baseFare + 150 },
-      { name: 'VRL Travels Executive', type: 'Volvo', craft: 'Volvo B11R Multi-Axle AC Seater', dep: '18:45', arr: '03:15', price: baseFare + 80 },
-      { name: 'SRS Travels Diamond', type: 'Volvo', craft: 'Volvo 9600 Multi-Axle Luxury Sleeper', dep: '23:15', arr: '07:45', price: baseFare + 200 }
-    ];
-
-    const dynamicTimes = isDateToday ? getNextAvailableTransportTimes(operators.length, 25, 75) : null;
-    const durStr = `${busHours}h 15m (${specs.distanceKm} km)`;
-
-    results = operators.map((o, idx) => {
-      const dep = isDateToday && dynamicTimes?.[idx] ? dynamicTimes[idx] : o.dep;
-      const arr = isDateToday ? calculateArrivalTime(dep, `${busHours}h 15m`) : o.arr;
-
-      return {
-        id: `bus-dyn-${idx + 1}`,
-        operator: o.name,
-        busType: o.type,
-        busTypeDetail: o.craft,
-        from: `${fromCity} Central Bus Terminal`,
-        to: `${toCity} Main Terminal`,
-        departureTime: dep,
-        arrivalTime: arr,
-        duration: durStr,
-        rating: 4.7 + (idx % 3) * 0.1,
-        reviewsCount: 1200 + idx * 340,
-        price: o.price,
-        seatsAvailable: 6 + idx * 3,
-        amenities: ['Live GPS Tracking', 'Air Purifier', 'In-Seat USB Charging', 'Reading Lamp', 'Water Bottle'],
-        isLive: false,
-        isSampleData: true,
-        isTodayUpcoming: isDateToday
-      };
-    });
+    results = buildFallbackBuses(fromCity, toCity, travelDate);
   }
 
   setCached(cacheKey, results);
@@ -1582,6 +1660,70 @@ Format:
 // ========================================================
 // 5. LIVE EXPERIENCES & ACTIVITIES SEARCH
 // ========================================================
+function buildFallbackExperiences(destClean, category) {
+  const destKey = destClean.toLowerCase();
+  const matched = ACTIVITIES_DATA.filter((a) => a.destination.toLowerCase() === destKey);
+  if (matched.length > 0) {
+    if (category && category !== 'All') {
+      const catFiltered = matched.filter((a) => a.category.toLowerCase() === category.toLowerCase());
+      return (catFiltered.length > 0 ? catFiltered : matched).map((a) => ({
+        ...a,
+        isLive: false,
+        isSampleData: true
+      }));
+    }
+    return matched.map((a) => ({
+      ...a,
+      isLive: false,
+      isSampleData: true
+    }));
+  }
+  return [
+    {
+      id: `act-${destKey}-1`,
+      name: `${destClean} Iconic Landmarks Guided City Tour`,
+      destination: destClean,
+      category: 'Sightseeing',
+      image: 'https://images.unsplash.com/photo-1525625293386-3f8f99389edd?w=800&auto=format&fit=crop&q=80',
+      rating: 4.9,
+      reviewsCount: 4200,
+      duration: '4 Hours',
+      price: 1850,
+      originalPrice: 2400,
+      badge: 'Bestseller',
+      highlights: ['Air-conditioned vehicle transport', 'Expert local historian guide', 'Priority skip-the-line entrance', 'Digital photo package included'],
+      isLive: false,
+      isSampleData: true
+    },
+    {
+      id: `act-${destKey}-2`,
+      name: `${destClean} Sunset Viewpoint & Cultural Heritage Walk`,
+      destination: destClean,
+      category: 'Cultural Tours',
+      image: 'https://images.unsplash.com/photo-1508009603885-50cf7c579365?w=800&auto=format&fit=crop&q=80',
+      rating: 4.8,
+      reviewsCount: 2950,
+      duration: '3 Hours',
+      price: 1250,
+      originalPrice: 1650,
+      badge: 'Must Do',
+      highlights: ['Panoramic sunset photography spots', 'Local food tasting samples', 'Artisan market discovery', 'Instant mobile ticket'],
+      isLive: false,
+      isSampleData: true
+    }
+  ];
+}
+
+export function getInstantExperiences({ destination = 'Singapore', category = 'All' }) {
+  const destClean = destination.trim();
+  if (!destClean) return ACTIVITIES_DATA;
+  const destKey = destClean.toLowerCase();
+  const cacheKey = `exp_${destKey}_${category}`;
+  const cached = getCached(cacheKey);
+  if (cached) return cached;
+  return buildFallbackExperiences(destClean, category);
+}
+
 export async function searchLiveExperiences({
   destination = 'Singapore',
   category = 'All'
@@ -1626,58 +1768,7 @@ Format:
       isLive: true
     }));
   } else {
-    const matched = ACTIVITIES_DATA.filter((a) => a.destination.toLowerCase() === destKey);
-    if (matched.length > 0) {
-      if (category && category !== 'All') {
-        const catFiltered = matched.filter((a) => a.category.toLowerCase() === category.toLowerCase());
-        results = (catFiltered.length > 0 ? catFiltered : matched).map((a) => ({
-          ...a,
-          isLive: false,
-          isSampleData: true
-        }));
-      } else {
-        results = matched.map((a) => ({
-          ...a,
-          isLive: false,
-          isSampleData: true
-        }));
-      }
-    } else {
-      results = [
-        {
-          id: `act-${destKey}-1`,
-          name: `${destClean} Iconic Landmarks Guided City Tour`,
-          destination: destClean,
-          category: 'Sightseeing',
-          image: 'https://images.unsplash.com/photo-1525625293386-3f8f99389edd?w=800&auto=format&fit=crop&q=80',
-          rating: 4.9,
-          reviewsCount: 4200,
-          duration: '4 Hours',
-          price: 1850,
-          originalPrice: 2400,
-          badge: 'Bestseller',
-          highlights: ['Air-conditioned vehicle transport', 'Expert local historian guide', 'Priority skip-the-line entrance', 'Digital photo package included'],
-          isLive: false,
-          isSampleData: true
-        },
-        {
-          id: `act-${destKey}-2`,
-          name: `${destClean} Sunset Viewpoint & Cultural Heritage Walk`,
-          destination: destClean,
-          category: 'Cultural Tours',
-          image: 'https://images.unsplash.com/photo-1508009603885-50cf7c579365?w=800&auto=format&fit=crop&q=80',
-          rating: 4.8,
-          reviewsCount: 2950,
-          duration: '3 Hours',
-          price: 1250,
-          originalPrice: 1650,
-          badge: 'Must Do',
-          highlights: ['Panoramic sunset photography spots', 'Local food tasting samples', 'Artisan market discovery', 'Instant mobile ticket'],
-          isLive: false,
-          isSampleData: true
-        }
-      ];
-    }
+    results = buildFallbackExperiences(destClean, category);
   }
 
   setCached(cacheKey, results);

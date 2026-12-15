@@ -1,8 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useTravel } from '../../context/TravelContext';
-import { FLIGHTS_DATA } from '../../data/bookingData';
-import { searchLiveFlights } from '../../services/bookingService';
+import { getInstantFlights, searchLiveFlights } from '../../services/bookingService';
 import { getTodayDate, getFutureDate, getCurrentTime12, isToday, getTimeStatusBadge } from '../../utils/dateUtils';
 
 const AIRPORTS_LIST = [
@@ -40,14 +39,23 @@ export default function FlightBooking({ onSelectBookingItem }) {
   const [showTravelersDropdown, setShowTravelersDropdown] = useState(false);
   const [travelers, setTravelers] = useState({ adults: 1, children: 0 });
 
-  // Swap Animation State
+  // Swap Animation & Search Request Tracking
   const [isSwapping, setIsSwapping] = useState(false);
   const swapTimerRef = useRef(null);
+  const latestSearchIdRef = useRef(0);
 
-  // Search Results State
+  // Search Results State (instant initial list — zero blocking Gemini call on mount)
   const [isSearched, setIsSearched] = useState(true);
   const [searchLoading, setSearchLoading] = useState(false);
-  const [searchResults, setSearchResults] = useState(FLIGHTS_DATA);
+  const [searchResults, setSearchResults] = useState(() => getInstantFlights({
+    fromCity: AIRPORTS_LIST[0].city,
+    fromCode: AIRPORTS_LIST[0].code,
+    toCity: AIRPORTS_LIST[1].city,
+    toCode: AIRPORTS_LIST[1].code,
+    departDate: getTodayDate(),
+    cabinClass: 'Economy',
+    directOnly: true
+  }));
   const [isLiveInventory, setIsLiveInventory] = useState(false);
 
   const totalTravelers = travelers.adults + travelers.children;
@@ -57,6 +65,7 @@ export default function FlightBooking({ onSelectBookingItem }) {
   useEffect(() => {
     return () => {
       if (swapTimerRef.current) clearTimeout(swapTimerRef.current);
+      latestSearchIdRef.current += 1;
     };
   }, []);
 
@@ -70,6 +79,24 @@ export default function FlightBooking({ onSelectBookingItem }) {
     }, 200);
   };
 
+  // Synchronous instant route / option update (0ms, no stale cards or spinner hang)
+  useEffect(() => {
+    latestSearchIdRef.current += 1;
+    setSearchLoading(false);
+    const instant = getInstantFlights({
+      fromCity: fromAirport.city,
+      fromCode: fromAirport.code,
+      toCity: toAirport.city,
+      toCode: toAirport.code,
+      departDate,
+      cabinClass,
+      directOnly
+    });
+    setSearchResults(instant);
+    setIsLiveInventory(instant.some((f) => f.isLive));
+    setIsSearched(true);
+  }, [fromAirport.city, fromAirport.code, toAirport.city, toAirport.code, departDate, cabinClass, directOnly]);
+
   const handleSearch = useCallback(async (e) => {
     e?.preventDefault();
     if (fromAirport.code === toAirport.code) {
@@ -78,6 +105,19 @@ export default function FlightBooking({ onSelectBookingItem }) {
       setIsSearched(true);
       return;
     }
+    const reqId = ++latestSearchIdRef.current;
+    const instant = getInstantFlights({
+      fromCity: fromAirport.city,
+      fromCode: fromAirport.code,
+      toCity: toAirport.city,
+      toCode: toAirport.code,
+      departDate,
+      cabinClass,
+      directOnly
+    });
+    setSearchResults(instant);
+    setIsLiveInventory(instant.some((f) => f.isLive));
+    setIsSearched(true);
     setSearchLoading(true);
     try {
       const liveData = await searchLiveFlights({
@@ -89,25 +129,19 @@ export default function FlightBooking({ onSelectBookingItem }) {
         cabinClass,
         directOnly
       });
+      if (reqId !== latestSearchIdRef.current) return;
       if (liveData && liveData.length > 0) {
         setSearchResults(liveData);
-        setIsLiveInventory(liveData.some(f => f.isLive));
-      } else {
-        setSearchResults([]);
-        setIsLiveInventory(false);
+        setIsLiveInventory(liveData.some((f) => f.isLive));
       }
     } catch (err) {
       console.warn('Flight search error:', err);
     } finally {
-      setIsSearched(true);
-      setSearchLoading(false);
+      if (reqId === latestSearchIdRef.current) {
+        setSearchLoading(false);
+      }
     }
   }, [fromAirport.city, fromAirport.code, toAirport.city, toAirport.code, departDate, cabinClass, directOnly]);
-
-  // Perform search on mount or when route / class / date changes
-  useEffect(() => {
-    handleSearch();
-  }, [handleSearch]);
 
   return (
     <div className="booking-engine-card">

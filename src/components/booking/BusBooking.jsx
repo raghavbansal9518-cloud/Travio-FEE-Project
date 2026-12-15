@@ -1,8 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useTravel } from '../../context/TravelContext';
-import { BUSES_DATA } from '../../data/bookingData';
-import { searchLiveBuses } from '../../services/bookingService';
+import { getInstantBuses, searchLiveBuses } from '../../services/bookingService';
 import { getTodayDate, getCurrentTime12, isToday, getTimeStatusBadge } from '../../utils/dateUtils';
 
 export const BUS_CITIES = [
@@ -58,14 +57,20 @@ export default function BusBooking({ onSelectBookingItem }) {
   const [busTypeFilter, setBusTypeFilter] = useState('All');
   const [isSwapping, setIsSwapping] = useState(false);
   const [isSearching, setIsSearching] = useState(false);
-  const [allBuses, setAllBuses] = useState(BUSES_DATA);
+  const [allBuses, setAllBuses] = useState(() => getInstantBuses({
+    fromCity: BUS_CITIES[0].city,
+    toCity: BUS_CITIES[1].city,
+    travelDate: getTodayDate()
+  }));
   const [isLiveInventory, setIsLiveInventory] = useState(false);
   const swapTimerRef = useRef(null);
+  const latestSearchIdRef = useRef(0);
   const isSameCity = fromCity.city === toCity.city;
 
   useEffect(() => {
     return () => {
       if (swapTimerRef.current) clearTimeout(swapTimerRef.current);
+      latestSearchIdRef.current += 1;
     };
   }, []);
 
@@ -79,6 +84,19 @@ export default function BusBooking({ onSelectBookingItem }) {
     }, 200);
   };
 
+  // Instant 0ms synchronous update on city or date change
+  useEffect(() => {
+    latestSearchIdRef.current += 1;
+    setIsSearching(false);
+    const instant = getInstantBuses({
+      fromCity: fromCity.city,
+      toCity: toCity.city,
+      travelDate
+    });
+    setAllBuses(instant);
+    setIsLiveInventory(instant.some((b) => b.isLive));
+  }, [fromCity.city, toCity.city, travelDate]);
+
   const handleSearch = useCallback(async (e) => {
     e?.preventDefault();
     if (fromCity.city === toCity.city) {
@@ -86,6 +104,14 @@ export default function BusBooking({ onSelectBookingItem }) {
       setIsLiveInventory(false);
       return;
     }
+    const reqId = ++latestSearchIdRef.current;
+    const instant = getInstantBuses({
+      fromCity: fromCity.city,
+      toCity: toCity.city,
+      travelDate
+    });
+    setAllBuses(instant);
+    setIsLiveInventory(instant.some((b) => b.isLive));
     setIsSearching(true);
     try {
       const liveData = await searchLiveBuses({
@@ -94,24 +120,19 @@ export default function BusBooking({ onSelectBookingItem }) {
         travelDate,
         busType: 'All'
       });
+      if (reqId !== latestSearchIdRef.current) return;
       if (liveData && liveData.length > 0) {
         setAllBuses(liveData);
-        setIsLiveInventory(liveData.some(b => b.isLive));
-      } else {
-        setAllBuses([]);
-        setIsLiveInventory(false);
+        setIsLiveInventory(liveData.some((b) => b.isLive));
       }
     } catch (err) {
       console.warn('Bus search error:', err);
     } finally {
-      setIsSearching(false);
+      if (reqId === latestSearchIdRef.current) {
+        setIsSearching(false);
+      }
     }
   }, [fromCity.city, toCity.city, travelDate]);
-
-  // Only trigger network search when route or date changes (filter is instant in memory!)
-  useEffect(() => {
-    handleSearch();
-  }, [handleSearch]);
 
   // Instant in-memory filtering: 0ms lag
   const results = allBuses.filter(b => {

@@ -1,7 +1,7 @@
 import { useLanguage } from '../../context/LanguageContext';
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect, useRef } from 'react';
 import { ACTIVITIES_DATA } from '../../data/bookingData';
-import { searchLiveExperiences } from '../../services/bookingService';
+import { getInstantExperiences, searchLiveExperiences } from '../../services/bookingService';
 import { getTodayDate } from '../../utils/dateUtils';
 import { useTravel } from '../../context/TravelContext';
 
@@ -36,58 +36,59 @@ export default function ExperienceSection({ onSelectBookingItem }) {
   const [isSearching, setIsSearching] = useState(false);
   const [allActivities, setAllActivities] = useState(ACTIVITIES_DATA);
   const [isLiveInventory, setIsLiveInventory] = useState(false);
+  const latestSearchIdRef = useRef(0);
+
+  useEffect(() => {
+    return () => {
+      latestSearchIdRef.current += 1;
+    };
+  }, []);
 
   const handleSearchSubmit = async (e) => {
     e?.preventDefault();
     const dest = selectedDestinationFilter || searchDestination.trim();
     if (!dest) return;
+    const reqId = ++latestSearchIdRef.current;
+
+    const instant = getInstantExperiences({ destination: dest, category: selectedCategory });
+    if (instant.length > 0) {
+      setAllActivities(instant);
+      setIsLiveInventory(instant.some((a) => a.isLive));
+    }
+
     setIsSearching(true);
     try {
       const liveData = await searchLiveExperiences({
         destination: dest,
         category: selectedCategory
       });
+      if (reqId !== latestSearchIdRef.current) return;
       if (liveData && liveData.length > 0) {
         setAllActivities(liveData);
-        setIsLiveInventory(liveData.some(a => a.isLive));
+        setIsLiveInventory(liveData.some((a) => a.isLive));
       }
     } catch (err) {
       console.warn('Experience search error:', err);
     } finally {
-      setIsSearching(false);
+      if (reqId === latestSearchIdRef.current) {
+        setIsSearching(false);
+      }
     }
   };
 
-  // Reactive dynamic fetch on destination, category, or date change (Syllabus: useEffect & async state)
+  // Synchronous 0ms filtering & destination fallback on input/pill/category change
   useEffect(() => {
+    latestSearchIdRef.current += 1;
+    setIsSearching(false);
     const dest = selectedDestinationFilter || searchDestination.trim();
     if (!dest) {
       setAllActivities(ACTIVITIES_DATA);
       setIsLiveInventory(false);
-      return undefined;
+      return;
     }
-    let isCancelled = false;
-    const timer = setTimeout(async () => {
-      setIsSearching(true);
-      try {
-        const liveData = await searchLiveExperiences({
-          destination: dest,
-          category: selectedCategory
-        });
-        if (!isCancelled && liveData && liveData.length > 0) {
-          setAllActivities(liveData);
-          setIsLiveInventory(liveData.some(a => a.isLive));
-        }
-      } catch (err) {
-        console.warn('Experience reactive fetch error:', err);
-      } finally {
-        if (!isCancelled) setIsSearching(false);
-      }
-    }, 250);
-    return () => {
-      isCancelled = true;
-      clearTimeout(timer);
-    };
+    const instant = getInstantExperiences({ destination: dest, category: selectedCategory });
+    setAllActivities(instant);
+    setIsLiveInventory(instant.some((a) => a.isLive));
   }, [selectedDestinationFilter, searchDestination, selectedCategory, activityDate]);
 
   // Filter activities dynamically
@@ -296,7 +297,7 @@ export default function ExperienceSection({ onSelectBookingItem }) {
           </div>
         </div>
 
-        {isSearching ? (
+        {isSearching && filteredActivities.length === 0 ? (
           <div className="no-activities-found-box" style={{ padding: '60px 20px', border: '1px solid rgba(56, 189, 248, 0.2)' }}>
             <div className="empty-state-icon-wrap" style={{ animation: 'spin 1.5s linear infinite' }}>
               <span className="material-symbols-rounded" style={{ color: '#38bdf8' }}>sync</span>

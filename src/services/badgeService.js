@@ -1,4 +1,4 @@
-import { DESTINATIONS } from '../data/destinationsData';
+import { DESTINATION_CATEGORY_INDEX as DESTINATIONS } from '../data/destinationCategoryIndex';
 import { getTodayDate } from '../utils/dateUtils';
 import { getJournalOwner, loadJournalData } from './journalService';
 

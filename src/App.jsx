@@ -63,7 +63,9 @@ function MainLayout() {
     <div className="page-layout home-theme">
       <Sidebar />
       <main className="main-content">
-        <Outlet />
+        <Suspense fallback={<RouteLoadingFallback />}>
+          <Outlet />
+        </Suspense>
       </main>
     </div>
   );

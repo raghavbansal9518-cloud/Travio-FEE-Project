@@ -1,8 +1,9 @@
 import { useState, useMemo } from 'react';
-import { getTrailTemplates, FALLBACK_FOOD_IMG } from '../../data/foodGuideData';
+import { getTrailTemplates, getLoadedFoodDishes, FALLBACK_FOOD_IMG } from '../../data/foodGuideData';
 
 export default function FoodTrailView({
   currentDestination,
+  allDishes,
   onOpenTrailWizard,
   onOpenCustomPlanner,
   onOpenInMap,
@@ -12,8 +13,9 @@ export default function FoodTrailView({
 }) {
   // Available templates for the current destination
   const destinationTemplates = useMemo(() => {
-    return getTrailTemplates(currentDestination?.id || 'goa');
-  }, [currentDestination]);
+    const dishesSource = Array.isArray(allDishes) && allDishes.length > 0 ? allDishes : getLoadedFoodDishes();
+    return getTrailTemplates(currentDestination?.id || 'goa', dishesSource);
+  }, [currentDestination, allDishes]);
 
   // Selected Trail State (default to first available template)
   const [selectedTrailId, setSelectedTrailId] = useState(() => {

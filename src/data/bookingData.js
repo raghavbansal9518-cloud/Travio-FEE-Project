@@ -509,7 +509,7 @@ export const HOTELS_DATA = [
     "name": "Marina Bay Sands",
     "destination": "Singapore",
     "location": "10 Bayfront Avenue, Singapore",
-    "image": "https://images.unsplash.com/photo-1506973035872-a4ec16b8e8d9?w=800&auto=format&fit=crop&q=80",
+    "image": "https://images.unsplash.com/photo-1525625293386-3f8f99389edd?w=800&auto=format&fit=crop&q=80",
     "rating": 4.9,
     "reviewsCount": 9450,
     "tag": "Iconic Infinity Pool Landmark",

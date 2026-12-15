@@ -5,7 +5,8 @@ import { useTravel } from '../context/TravelContext';
 import { useLanguage } from '../context/LanguageContext';
 import {
   FOOD_DESTINATIONS,
-  FOOD_DISHES,
+  getLoadedFoodDishes,
+  loadFoodGuideDishes,
   filterFoodDishes
 } from '../data/foodGuideData';
 
@@ -44,12 +45,26 @@ export default function FoodGuide() {
   });
 
   // Search & Filter States
+  const [allDishes, setAllDishes] = useState(() => getLoadedFoodDishes());
   const [searchQuery, setSearchQuery] = useState('');
   const [dietFilter, setDietFilter] = useState('all');
   const [budgetFilter, setBudgetFilter] = useState('all');
   const [establishmentFilter, setEstablishmentFilter] = useState('all');
   const [minRating, setMinRating] = useState(0);
   const [mustTryOnly, setMustTryOnly] = useState(false);
+
+  // Background fetch full food catalog (parsed off-thread via Response.json())
+  useEffect(() => {
+    let active = true;
+    loadFoodGuideDishes().then((dishes) => {
+      if (active && Array.isArray(dishes) && dishes.length > 0) {
+        setAllDishes(dishes);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // Modals & Panels
   const [selectedDishForModal, setSelectedDishForModal] = useState(null);
@@ -138,14 +153,15 @@ export default function FoodGuide() {
       budget: budgetFilter,
       minRating,
       establishment: establishmentFilter,
-      mustTryOnly
+      mustTryOnly,
+      dishes: allDishes
     });
-  }, [currentDestination, searchQuery, dietFilter, budgetFilter, minRating, establishmentFilter, mustTryOnly]);
+  }, [currentDestination, searchQuery, dietFilter, budgetFilter, minRating, establishmentFilter, mustTryOnly, allDishes]);
 
   // Total count for current destination
   const totalDestinationDishes = useMemo(() => {
-    return FOOD_DISHES.filter((d) => d.destinationId === currentDestination.id).length;
-  }, [currentDestination]);
+    return allDishes.filter((d) => d.destinationId === currentDestination.id).length;
+  }, [currentDestination, allDishes]);
 
   // Reset all filters
   const handleResetFilters = () => {
@@ -333,6 +349,7 @@ export default function FoodGuide() {
         {activeView === 'trails' ? (
           <FoodTrailView
             currentDestination={currentDestination}
+            allDishes={allDishes}
             onOpenTrailWizard={handleOpenTrailPlanner}
             onOpenCustomPlanner={handleOpenCustomTrailPlanner}
             onOpenInMap={handleOpenInMap}
@@ -579,6 +596,7 @@ export default function FoodGuide() {
             setEditingSavedTrail(null);
           }}
           currentDestination={currentDestination}
+          allDishes={allDishes}
           trailDishes={trailDishes}
           onUpdateTrailDishes={(updated) => setTrailDishes(updated)}
           onRemoveFromTrail={handleToggleDishInTrail}

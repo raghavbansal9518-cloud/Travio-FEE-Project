@@ -47,8 +47,6 @@
   border: 1px solid var(--border-color);
   border-radius: var(--border-radius);
   box-shadow: var(--shadow-sm);
-  backdrop-filter: blur(15px);
-  -webkit-backdrop-filter: blur(15px);
   transition: border-color 0.25s ease, box-shadow 0.25s ease;
 }
 
@@ -317,7 +315,6 @@
   border: 1px solid var(--border-color);
   border-radius: var(--border-radius);
   box-shadow: var(--shadow-sm);
-  backdrop-filter: blur(15px);
 }
 
 .dashboard-home .calendar-header {
@@ -466,7 +463,6 @@
   border: 1px solid var(--border-color);
   border-radius: var(--border-radius);
   box-shadow: var(--shadow-sm);
-  backdrop-filter: blur(15px);
 }
 
 .weather-card-body {

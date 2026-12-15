@@ -1,10 +1,11 @@
 import { useState, useMemo, useEffect } from 'react';
-import { getTrailTemplates, FOOD_DISHES, FALLBACK_FOOD_IMG } from '../../data/foodGuideData';
+import { getTrailTemplates, getLoadedFoodDishes, FALLBACK_FOOD_IMG } from '../../data/foodGuideData';
 
 export default function FoodTrailWizard({
   isOpen,
   onClose,
   currentDestination,
+  allDishes,
   trailDishes = [],
   onUpdateTrailDishes,
   onOpenInMap,
@@ -24,16 +25,20 @@ export default function FoodTrailWizard({
     trailDishes.map((d) => d.id)
   );
 
+  const dishesSource = useMemo(() => (
+    Array.isArray(allDishes) && allDishes.length > 0 ? allDishes : getLoadedFoodDishes()
+  ), [allDishes]);
+
   // Curated templates for destination
   const availableTemplates = useMemo(() => {
-    return getTrailTemplates(currentDestination?.id || 'goa');
-  }, [currentDestination]);
+    return getTrailTemplates(currentDestination?.id || 'goa', dishesSource);
+  }, [currentDestination, dishesSource]);
 
   // Destination specific dishes for custom picker
   const destinationDishes = useMemo(() => {
     const target = (currentDestination?.id || 'goa').toLowerCase();
-    return FOOD_DISHES.filter((d) => d.destinationId.toLowerCase() === target);
-  }, [currentDestination]);
+    return dishesSource.filter((d) => d.destinationId.toLowerCase() === target);
+  }, [currentDestination, dishesSource]);
 
   // Sync dishes and modes whenever modal opens or initialMode / initialStep changes
   useEffect(() => {
@@ -180,7 +185,7 @@ export default function FoodTrailWizard({
     setCustomSelectedDishIds((prev) => {
       const next = prev.includes(dishId) ? prev.filter((id) => id !== dishId) : [...prev, dishId];
       if (onUpdateTrailDishes) {
-        const nextDishes = next.map((id) => FOOD_DISHES.find((d) => d.id === id)).filter(Boolean);
+        const nextDishes = next.map((id) => dishesSource.find((d) => d.id === id)).filter(Boolean);
         onUpdateTrailDishes(nextDishes);
       }
       return next;
@@ -237,7 +242,7 @@ export default function FoodTrailWizard({
         let refinedStops = [...template.stops];
         if (preferences.diet !== 'all') {
           refinedStops = refinedStops.filter((s) => {
-            const dish = FOOD_DISHES.find((d) => d.id === s.dishId);
+            const dish = dishesSource.find((d) => d.id === s.dishId);
             return dish ? dish.diet.toLowerCase() === preferences.diet.toLowerCase() : true;
           });
         }
@@ -256,7 +261,7 @@ export default function FoodTrailWizard({
 
     // Otherwise build dynamically from selected dish IDs in the exact user-selected order
     const chosenDishes = customSelectedDishIds
-      .map((id) => FOOD_DISHES.find((d) => d.id === id))
+      .map((id) => dishesSource.find((d) => d.id === id))
       .filter(Boolean);
 
     let dishesToUse = chosenDishes.length > 0 ? chosenDishes : destinationDishes;
@@ -331,7 +336,7 @@ export default function FoodTrailWizard({
     }));
     setStops(renumbered);
     if (onUpdateTrailDishes && activeTab === 'custom') {
-      const updatedDishes = renumbered.map((s) => FOOD_DISHES.find((d) => d.id === s.dishId)).filter(Boolean);
+      const updatedDishes = renumbered.map((s) => dishesSource.find((d) => d.id === s.dishId)).filter(Boolean);
       onUpdateTrailDishes(updatedDishes);
     }
   };
@@ -347,7 +352,7 @@ export default function FoodTrailWizard({
     }));
     setStops(renumbered);
     if (onUpdateTrailDishes && activeTab === 'custom') {
-      const updatedDishes = renumbered.map((s) => FOOD_DISHES.find((d) => d.id === s.dishId)).filter(Boolean);
+      const updatedDishes = renumbered.map((s) => dishesSource.find((d) => d.id === s.dishId)).filter(Boolean);
       onUpdateTrailDishes(updatedDishes);
     }
     setCustomSelectedDishIds(renumbered.map((s) => s.dishId).filter(Boolean));
@@ -612,7 +617,7 @@ export default function FoodTrailWizard({
                         Selected ({customSelectedDishIds.length}):
                       </span>
                       {customSelectedDishIds.map((id) => {
-                        const dish = FOOD_DISHES.find((d) => d.id === id);
+                        const dish = dishesSource.find((d) => d.id === id);
                         if (!dish) return null;
                         return (
                           <span key={id} className="fg-tray-pill">

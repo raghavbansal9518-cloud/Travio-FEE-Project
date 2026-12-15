@@ -144,7 +144,7 @@ describe('Auth Service & Protected Routing', () => {
 
     await waitFor(() => {
       expect(screen.getByText(/404/)).toBeInTheDocument();
-    });
+    }, { timeout: 4000 });
   });
 
   it('renders NotFoundPage on unknown deep routes', async () => {
@@ -160,6 +160,6 @@ describe('Auth Service & Protected Routing', () => {
 
     await waitFor(() => {
       expect(screen.getByText(/404/)).toBeInTheDocument();
-    });
+    }, { timeout: 4000 });
   });
 });

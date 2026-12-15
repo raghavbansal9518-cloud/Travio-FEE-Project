@@ -1,8 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useTravel } from '../../context/TravelContext';
-import { TRAINS_DATA } from '../../data/bookingData';
-import { searchLiveTrains, checkLivePNR, checkLiveTrainTracking } from '../../services/bookingService';
+import { getInstantTrains, searchLiveTrains, checkLivePNR, checkLiveTrainTracking } from '../../services/bookingService';
 import { getTodayDate, getCurrentTime12, isToday, getTimeStatusBadge } from '../../utils/dateUtils';
 
 const TRAIN_STATIONS = [
@@ -42,15 +41,22 @@ export default function TrainBooking({ onSelectBookingItem }) {
   const [liveResult, setLiveResult] = useState(null);
   const [isTrackingLive, setIsTrackingLive] = useState(false);
 
-  // Search results
-  const [searchResults, setSearchResults] = useState(TRAINS_DATA);
+  // Search results (instant route computation — zero blocking Gemini call on mount)
+  const [searchResults, setSearchResults] = useState(() => getInstantTrains({
+    fromStation: TRAIN_STATIONS[0],
+    toStation: TRAIN_STATIONS[1],
+    travelDate: getTodayDate(),
+    trainClass: 'All Classes'
+  }));
   const [isSearching, setIsSearching] = useState(false);
   const [isLiveInventory, setIsLiveInventory] = useState(false);
   const swapTimerRef = useRef(null);
+  const latestSearchIdRef = useRef(0);
 
   useEffect(() => {
     return () => {
       if (swapTimerRef.current) clearTimeout(swapTimerRef.current);
+      latestSearchIdRef.current += 1;
     };
   }, []);
 
@@ -66,6 +72,15 @@ export default function TrainBooking({ onSelectBookingItem }) {
 
   const isSameStation = fromStation.code === toStation.code;
 
+  // Synchronous instant update when stations, date, or class changes
+  useEffect(() => {
+    latestSearchIdRef.current += 1;
+    setIsSearching(false);
+    const instant = getInstantTrains({ fromStation, toStation, travelDate, trainClass });
+    setSearchResults(instant);
+    setIsLiveInventory(instant.some((t) => t.isLive));
+  }, [fromStation, toStation, travelDate, trainClass]);
+
   const handleSearchTrains = useCallback(async (e) => {
     e?.preventDefault();
     if (fromStation.code === toStation.code) {
@@ -73,6 +88,10 @@ export default function TrainBooking({ onSelectBookingItem }) {
       setIsSearching(false);
       return;
     }
+    const reqId = ++latestSearchIdRef.current;
+    const instant = getInstantTrains({ fromStation, toStation, travelDate, trainClass });
+    setSearchResults(instant);
+    setIsLiveInventory(instant.some((t) => t.isLive));
     setIsSearching(true);
     try {
       const liveData = await searchLiveTrains({
@@ -81,28 +100,19 @@ export default function TrainBooking({ onSelectBookingItem }) {
         travelDate,
         trainClass
       });
+      if (reqId !== latestSearchIdRef.current) return;
       if (liveData && liveData.length > 0) {
         setSearchResults(liveData);
-        setIsLiveInventory(liveData.some(t => t.isLive));
-      } else {
-        setSearchResults([]);
-        setIsLiveInventory(false);
+        setIsLiveInventory(liveData.some((t) => t.isLive));
       }
     } catch (err) {
       console.warn('Train search error:', err);
     } finally {
-      setIsSearching(false);
+      if (reqId === latestSearchIdRef.current) {
+        setIsSearching(false);
+      }
     }
   }, [fromStation, toStation, travelDate, trainClass]);
-
-  // Reactive train search when route or class changes
-  useEffect(() => {
-    if (fromStation.code === toStation.code) {
-      setSearchResults([]);
-      return;
-    }
-    handleSearchTrains();
-  }, [fromStation.code, toStation.code, handleSearchTrains]);
 
   const handleCheckPNR = async (e) => {
     e?.preventDefault();
