@@ -18,6 +18,95 @@ const MONTH_INDEX = {
   jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5,
   jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11
 };
+const CITY_COUNTRY_MAP = {
+  delhi: 'India',
+  'new delhi': 'India',
+  mumbai: 'India',
+  bangalore: 'India',
+  bengaluru: 'India',
+  kolkata: 'India',
+  hyderabad: 'India',
+  chennai: 'India',
+  pune: 'India',
+  ahmedabad: 'India',
+  chandigarh: 'India',
+  kochi: 'India',
+  lucknow: 'India',
+  surat: 'India',
+  indore: 'India',
+  bhopal: 'India',
+  patna: 'India',
+  dehradun: 'India',
+  haridwar: 'India',
+  mysuru: 'India',
+  mysore: 'India',
+  coorg: 'India',
+  munnar: 'India',
+  ooty: 'India',
+  shimla: 'India',
+  manali: 'India',
+  goa: 'India',
+  jaipur: 'India',
+  udaipur: 'India',
+  varanasi: 'India',
+  rishikesh: 'India',
+  ladakh: 'India',
+  leh: 'India',
+  agra: 'India',
+  amritsar: 'India',
+  darjeeling: 'India',
+  srinagar: 'India',
+  kashmir: 'India',
+  london: 'United Kingdom',
+  paris: 'France',
+  nice: 'France',
+  switzerland: 'Switzerland',
+  zurich: 'Switzerland',
+  interlaken: 'Switzerland',
+  zermatt: 'Switzerland',
+  lucerne: 'Switzerland',
+  geneva: 'Switzerland',
+  dubai: 'UAE',
+  'abu dhabi': 'UAE',
+  singapore: 'Singapore',
+  tokyo: 'Japan',
+  kyoto: 'Japan',
+  osaka: 'Japan',
+  bali: 'Indonesia',
+  phuket: 'Thailand',
+  bangkok: 'Thailand',
+  krabi: 'Thailand',
+  maldives: 'Maldives',
+  male: 'Maldives',
+  santorini: 'Greece',
+  athens: 'Greece',
+  mykonos: 'Greece',
+  rome: 'Italy',
+  venice: 'Italy',
+  milan: 'Italy',
+  florence: 'Italy',
+  cappadocia: 'Turkey',
+  istanbul: 'Turkey',
+  barcelona: 'Spain',
+  madrid: 'Spain',
+  amsterdam: 'Netherlands',
+  vienna: 'Austria',
+  prague: 'Czech Republic',
+  sydney: 'Australia',
+  melbourne: 'Australia',
+  'new york': 'United States',
+  'los angeles': 'United States',
+  'san francisco': 'United States',
+  seoul: 'South Korea',
+  hanoi: 'Vietnam',
+  vietnam: 'Vietnam',
+  reykjavik: 'Iceland',
+  iceland: 'Iceland',
+  norway: 'Norway',
+  oslo: 'Norway',
+  mauritius: 'Mauritius',
+  seychelles: 'Seychelles'
+};
 
 export const BADGE_DEFINITIONS = [
   {
@@ -337,20 +426,35 @@ function destinationCategories(name, id, record) {
 
 function normalizeCountry(value) {
   const raw = String(value || '').trim();
-  if (!raw || raw.toLowerCase() === 'global destination') return '';
+  if (!raw || /^(global destination|confirmed itinerary|luxury retreat|custom multi-city trip)$/i.test(raw)) {
+    return '';
+  }
   const parts = raw.split(',').map((part) => part.trim()).filter(Boolean);
   const candidate = parts.length > 1 ? parts[parts.length - 1] : raw;
-  return candidate.toLowerCase() === 'global destination' ? '' : candidate;
+  const cleanCandidate = candidate.replace(/\s*\([^)]*\)/g, '').trim();
+  if (!cleanCandidate || /^(global destination|confirmed itinerary|luxury retreat)$/i.test(cleanCandidate)) {
+    return '';
+  }
+  return CITY_COUNTRY_MAP[cleanCandidate.toLowerCase()] || cleanCandidate;
 }
 
 function normalizeVisit(record, source) {
-  const name = record.destinationName || record.destination || record.location || record.name || '';
+  const name = record.destinationName || record.destination || record.toCity || record.location || record.name || '';
   const destination = getDestination(name, record.destinationId || (source === 'visited destination' ? record.id : ''));
   const id = destination?.id || record.destinationId || (source === 'visited destination' ? record.id : '');
+  const cleanCity = String(name || '')
+    .split(',')[0]
+    .replace(/\s*\([^)]*\)/g, '')
+    .trim()
+    .toLowerCase();
   const recordCountry = record.destinationCountry && !/→|->/.test(record.destinationCountry)
     ? normalizeCountry(record.destinationCountry)
     : '';
-  const country = normalizeCountry(destination?.country) || normalizeCountry(record.country) || recordCountry || normalizeCountry(name.includes(',') ? name : '');
+  const country = normalizeCountry(destination?.country)
+    || normalizeCountry(record.country)
+    || recordCountry
+    || CITY_COUNTRY_MAP[cleanCity]
+    || normalizeCountry(name.includes(',') ? name : '');
   return {
     id: String(record.id || `${source}-${id || name}`),
     source,
@@ -777,4 +881,160 @@ export function mergeBadgesWithAchievements(computedBadges, achievements = {}) {
       unlockedAt: achievedRecord?.unlockedAt || null
     };
   });
+}
+
+function resolveRecordYear(value, fallbackValue) {
+  const parsed = asDate(value) || asDate(fallbackValue);
+  return parsed ? parsed.getFullYear() : null;
+}
+
+function resolveValidRating(value) {
+  const num = Number(value);
+  return Number.isFinite(num) && num >= 1 && num <= 5 ? num : null;
+}
+
+// Compute real user travel metrics (trips, countries, destinations, avg rating) for Dashboard & Profile.
+export function calculateTravelStats(wishlist, bookings, period = 'year') {
+  const activeOwner = getJournalOwner();
+  const currentYear = (getTodayReference() || new Date()).getFullYear();
+  const filterByYear = period === 'year';
+
+  let entries = [];
+  try {
+    entries = safeArray(loadJournalData().userEntries).filter((entry) => {
+      if (!entry || typeof entry !== 'object' || entry.status === 'draft' || entry.isDemo || entry.demoRecord) {
+        return false;
+      }
+      const entryOwner = String(entry.ownerEmail || entry.ownerId || '').trim().toLowerCase();
+      return !entryOwner || entryOwner === activeOwner;
+    });
+  } catch {
+    entries = [];
+  }
+
+  const activeBookings = uniqueBy(
+    safeArray(bookings).filter((booking) => {
+      if (!booking || typeof booking !== 'object' || booking.demoRecord === true) return false;
+      const bookingId = String(booking.id || booking.bookingRef || '').trim();
+      if (booking.demoRecord !== false && bookingId && SAMPLE_BOOKING_IDS.has(bookingId)) return false;
+      if (!belongsToCurrentOwner(booking, activeOwner)) return false;
+      return String(booking.status || '').trim().toLowerCase() !== 'cancelled';
+    }),
+    (booking) => String(booking.id || booking.bookingRef || '').trim() || `${booking.destinationName}-${booking.departureDate}`
+  );
+
+  const visitedWishlist = safeArray(wishlist).filter((item) => (
+    item
+    && !item.demoRecord
+    && item.status === 'visited'
+    && belongsToCurrentOwner(item, activeOwner)
+  ));
+
+  const matchesPeriod = (primaryDate, fallbackDate) => {
+    if (!filterByYear) return true;
+    const year = resolveRecordYear(primaryDate, fallbackDate);
+    return year === null || year === currentYear;
+  };
+
+  const periodBookings = activeBookings.filter((booking) =>
+    matchesPeriod(booking.departureDate || booking.date, booking.createdAt)
+  );
+  const periodEntries = entries.filter((entry) =>
+    matchesPeriod(entry.date, entry.createdAt)
+  );
+  const periodVisited = visitedWishlist.filter((item) =>
+    matchesPeriod(item.visitedDate || item.addedDate, item.updatedAt)
+  );
+
+  const bookingKeys = new Set();
+  periodBookings.forEach((booking) => {
+    const visit = normalizeVisit(booking, 'booking');
+    const dKey = destinationKey(visit);
+    const dateToken = toDateKey(booking.departureDate || booking.date);
+    if (dKey && dateToken) {
+      bookingKeys.add(`${dKey}|${dateToken}`);
+    }
+  });
+
+  const extraJournalTrips = periodEntries.filter((entry) => {
+    if (entry.kind !== 'trip') return false;
+    const visit = normalizeVisit({
+      id: entry.id,
+      destination: entry.destination || entry.location,
+      destinationId: entry.destinationId,
+      date: entry.date
+    }, 'journal');
+    const dKey = destinationKey(visit);
+    const dateToken = toDateKey(entry.date);
+    return !(dKey && dateToken && bookingKeys.has(`${dKey}|${dateToken}`));
+  });
+
+  const packageSubVisits = [];
+  periodBookings.forEach((booking) => {
+    if (Array.isArray(booking.itineraryItems)) {
+      booking.itineraryItems.forEach((item, idx) => {
+        if (item?.location || item?.destinationName || item?.destinationId) {
+          packageSubVisits.push(normalizeVisit({
+            id: `${booking.id}-sub-${idx}`,
+            destinationName: item.destinationName || item.location || booking.destinationName,
+            destinationId: item.destinationId || booking.destinationId,
+            country: item.country || booking.destinationCountry,
+            date: booking.departureDate || booking.date
+          }, 'package-item'));
+        }
+      });
+    }
+  });
+
+  const bookingVisits = periodBookings.map((booking) => normalizeVisit(booking, 'booking'));
+  const journalVisits = periodEntries
+    .filter((entry) => ['trip', 'photo'].includes(entry.kind))
+    .map((entry) => normalizeVisit({
+      id: entry.id,
+      destination: entry.destination || entry.location,
+      destinationId: entry.destinationId,
+      date: entry.date
+    }, 'journal'));
+  const wishlistVisits = periodVisited.map((item) => normalizeVisit(item, 'visited destination'));
+
+  const uniqueVisits = uniqueBy(
+    [...bookingVisits, ...packageSubVisits, ...journalVisits, ...wishlistVisits],
+    destinationKey
+  );
+
+  const uniqueCountries = uniqueBy(
+    uniqueVisits.filter((visit) => visit.country),
+    (visit) => visit.country.toLowerCase()
+  );
+
+  const ratings = [];
+  periodBookings.forEach((booking) => {
+    const dest = getDestination(
+      booking.destinationName || booking.toCity || booking.to,
+      booking.destinationId
+    );
+    const val = resolveValidRating(booking.rating) ?? resolveValidRating(dest?.rating);
+    if (val !== null) ratings.push(val);
+  });
+  periodVisited.forEach((item) => {
+    const dest = getDestination(item.name, item.id);
+    const val = resolveValidRating(item.rating) ?? resolveValidRating(dest?.rating);
+    if (val !== null) ratings.push(val);
+  });
+  periodEntries.forEach((entry) => {
+    const val = resolveValidRating(entry.rating);
+    if (val !== null) ratings.push(val);
+  });
+
+  const avgRating = ratings.length > 0
+    ? (ratings.reduce((sum, score) => sum + score, 0) / ratings.length).toFixed(1)
+    : null;
+
+  return {
+    trips: periodBookings.length + extraJournalTrips.length,
+    countries: uniqueCountries.length,
+    destinations: uniqueVisits.length,
+    avgRating,
+    ratedCount: ratings.length
+  };
 }

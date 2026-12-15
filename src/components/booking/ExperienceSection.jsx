@@ -476,6 +476,8 @@ export default function ExperienceSection({ onSelectBookingItem }) {
                           to: act.category,
                           fromCity: act.destination,
                           toCity: act.category,
+                          destinationName: act.destination,
+                          rating: act.rating,
                           date: activityDate || 'Open Flexible Date (Valid 90 Days)',
                           time: `Duration: ${act.duration}`,
                           duration: act.duration,

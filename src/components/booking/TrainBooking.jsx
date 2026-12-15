@@ -468,6 +468,8 @@ export default function TrainBooking({ onSelectBookingItem }) {
                               to: `${train.arrivalStation} (${train.arrivalCode})`,
                               fromCity: fromStation.city,
                               toCity: toStation.city,
+                              destinationName: toStation.city,
+                              rating: train.rating,
                               date: travelDate,
                               time: `${train.departureTime} - ${train.arrivalTime}`,
                               duration: train.duration,

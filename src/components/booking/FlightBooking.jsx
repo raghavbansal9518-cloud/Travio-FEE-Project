@@ -523,6 +523,7 @@ export default function FlightBooking({ onSelectBookingItem }) {
                           to: `${flight.toCity} (${flight.toCode})`,
                           fromCity: flight.fromCity,
                           toCity: flight.toCity,
+                          destinationName: flight.toCity,
                           date: departDate,
                           returnDate: tripType === 'round' ? returnDate : undefined,
                           time: `${flight.departureTime} - ${flight.arrivalTime}`,

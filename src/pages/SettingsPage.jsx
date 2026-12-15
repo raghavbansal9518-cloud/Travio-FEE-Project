@@ -85,10 +85,6 @@ export default function SettingsPage({ defaultTab = 'profile' }) {
   }, []);
 
   useEffect(() => {
-    setActiveTab(defaultTab);
-  }, [defaultTab]);
-
-  useEffect(() => {
     const timer = setInterval(() => {
       setCurrentTime(getCurrentTime12());
     }, 15000);

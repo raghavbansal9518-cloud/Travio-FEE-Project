@@ -509,6 +509,7 @@ export default function StaySection({ onSelectBookingItem }) {
                         fromCity: hotel.location || 'Resort City',
                         toCity: hotel.destination || 'Luxury Retreat',
                         destinationName: hotel.destination || 'Luxury Retreat',
+                        rating: hotel.rating,
                         date: checkIn,
                         returnDate: checkOut,
                         time: 'Check-in: 02:00 PM • Check-out: 11:00 AM',

@@ -479,6 +479,7 @@ export const normalizeBooking = (b) => {
     travelers,
     seats,
     travelStyle: type,
+    rating: Number.isFinite(Number(b.rating)) && Number(b.rating) > 0 ? Number(b.rating) : undefined,
     totalCost: Number(b.totalCost || b.amountPaid || b.price || 4500),
     specialNotes: b.specialNotes || b.extra || defaultNotes,
     status: normalizeBookingStatus(b.status),

@@ -2,8 +2,9 @@ import { describe, it, expect } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { LanguageProvider } from '../src/context/LanguageContext';
 import { TravelProvider, useTravel } from '../src/context/TravelContext';
-import { registerUser, loginUser } from '../src/services/userProfileService';
+import { registerUser, loginUser, loginDemoAccount } from '../src/services/userProfileService';
 import { loadJournalData, saveUserEntries } from '../src/services/journalService';
+import { calculateTravelStats } from '../src/services/badgeService';
 import { getTodayDate } from '../src/utils/dateUtils';
 
 function TravelHarness() {
@@ -214,5 +215,85 @@ describe('TravelContext Isolation, CRUD Lifecycle & Journal Persistence', () => 
 
     fireEvent.click(screen.getByText('Remove First Trip Item'));
     expect(screen.getByTestId('trip-count')).toHaveTextContent('0');
+  });
+
+  it('computes real travel stats (trips, countries, destinations, avgRating, period) without demo hardcodes', () => {
+    loginDemoAccount();
+
+    // Fresh demo account with no bookings/journal entries and only seeded wishlist -> all 0 and null rating
+    const emptyStats = calculateTravelStats([
+      { id: 'goa', name: 'Goa', status: 'visited', demoRecord: true }
+    ], [], 'year');
+    expect(emptyStats).toEqual({
+      trips: 0,
+      countries: 0,
+      destinations: 0,
+      avgRating: null,
+      ratedCount: 0
+    });
+
+    const currentYear = new Date().getFullYear();
+    const realBookings = [
+      {
+        id: 'TRV-STAT-1',
+        type: 'HOTEL',
+        status: 'Confirmed',
+        ownerEmail: 'aarav.sharma@example.com',
+        destinationName: 'Goa',
+        departureDate: `${currentYear}-08-10`,
+        rating: 4.9,
+        demoRecord: false
+      },
+      {
+        id: 'TRV-STAT-2',
+        type: 'FLIGHT',
+        status: 'Confirmed',
+        ownerEmail: 'aarav.sharma@example.com',
+        destinationName: 'Jaipur',
+        departureDate: `${currentYear}-09-12`,
+        rating: 4.5,
+        demoRecord: false
+      },
+      {
+        id: 'TRV-STAT-3',
+        type: 'HOTEL',
+        status: 'Confirmed',
+        ownerEmail: 'aarav.sharma@example.com',
+        destinationName: 'Singapore',
+        departureDate: `${currentYear - 1}-05-10`,
+        rating: 5.0,
+        demoRecord: false
+      },
+      {
+        id: 'TRV-STAT-CANCELLED',
+        type: 'FLIGHT',
+        status: 'Cancelled',
+        ownerEmail: 'aarav.sharma@example.com',
+        destinationName: 'Paris',
+        departureDate: `${currentYear}-10-01`,
+        rating: 2.0,
+        demoRecord: false
+      }
+    ];
+
+    // Goa + Jaipur are both in India (1 country, 2 destinations); cancelled & prior-year excluded for 'year'
+    const yearStats = calculateTravelStats([], realBookings, 'year');
+    expect(yearStats).toEqual({
+      trips: 2,
+      countries: 1,
+      destinations: 2,
+      avgRating: '4.7',
+      ratedCount: 2
+    });
+
+    // 'all' includes Singapore from prior year (India + Singapore = 2 countries, 3 destinations, avg (4.9+4.5+5.0)/3 = 4.8)
+    const allStats = calculateTravelStats([], realBookings, 'all');
+    expect(allStats).toEqual({
+      trips: 3,
+      countries: 2,
+      destinations: 3,
+      avgRating: '4.8',
+      ratedCount: 3
+    });
   });
 });

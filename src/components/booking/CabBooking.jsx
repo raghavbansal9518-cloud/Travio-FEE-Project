@@ -573,6 +573,8 @@ export default function CabBooking({ onSelectBookingItem }) {
                       to: destinationDisplay(),
                       fromCity: fromCity,
                       toCity: destinationDisplay(),
+                      destinationName: destinationDisplay(),
+                      rating: cab.rating,
                       date: departDate,
                       departureDate: departDate,
                       returnDate: serviceType === 'round-trip' ? returnDate : departDate,

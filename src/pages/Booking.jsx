@@ -64,6 +64,7 @@ export default function Booking({ initialCategory = 'MOVE', initialTransport = '
         destinationId: newBooking.destinationId || undefined,
         destinationCountry: newBooking.destinationCountry || undefined,
         category: newBooking.category || undefined,
+        rating: newBooking.rating || undefined,
         totalCost: newBooking.amountPaid
       });
       addToast('Reservation Confirmed! 🎉', `PNR ${newBooking.pnr} issued. E-ticket ready!`, 'success');

@@ -422,6 +422,8 @@ export default function BusBooking({ onSelectBookingItem }) {
                       to: bus.to || `${toCity.city} (${toCity.terminal})`,
                       fromCity: fromCity.city,
                       toCity: toCity.city,
+                      destinationName: toCity.city,
+                      rating: bus.rating,
                       date: travelDate,
                       time: `${bus.departureTime} - ${bus.arrivalTime}`,
                       duration: bus.duration,

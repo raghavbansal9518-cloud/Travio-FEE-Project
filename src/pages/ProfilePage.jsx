@@ -14,6 +14,7 @@ import {
 } from '../services/userProfileService';
 import {
   calculateBadgeProgress,
+  calculateTravelStats,
   loadBadgeAchievements,
   mergeBadgesWithAchievements
 } from '../services/badgeService';
@@ -241,22 +242,11 @@ export default function ProfilePage() {
 
   const profileHighlightBadges = useMemo(() => earnedBadges.slice(0, 5), [earnedBadges]);
 
-  // Compute account-scoped active stats (excluding cancelled bookings)
-  const normalizedEmail = String(user?.email || '').trim().toLowerCase();
-  const userBookings = (bookings || []).filter((b) => {
-    if (!b || b.demoRecord) return false;
-    if (String(b.status || '').trim().toLowerCase() === 'cancelled') return false;
-    const owner = String(b.ownerEmail || b.userEmail || b.user?.email || b.passenger?.email || b.email || '').trim().toLowerCase();
-    return Boolean(owner && normalizedEmail && owner === normalizedEmail);
-  });
-  const userVisited = (wishlist || []).filter((w) => {
-    if (!w || w.demoRecord) return false;
-    const owner = String(w.ownerEmail || w.userEmail || w.email || '').trim().toLowerCase();
-    return Boolean(owner && normalizedEmail && owner === normalizedEmail && w.status === 'visited');
-  });
+  // Compute account-scoped active stats matching Dashboard & Badges (excluding cancelled/demo records)
+  const profileStats = calculateTravelStats(wishlist, bookings, 'all');
 
-  const tripsCount = userBookings.length;
-  const destinationsCount = userVisited.length;
+  const tripsCount = profileStats.trips;
+  const destinationsCount = profileStats.destinations;
   const badgesCount = earnedBadges.length;
 
   // Reset edit form when closing/cancelling

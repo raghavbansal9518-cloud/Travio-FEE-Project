@@ -7,6 +7,7 @@ import WeatherCard from '../components/dashboard/WeatherCard';
 import { useTravel } from '../context/TravelContext';
 import { useLanguage } from '../context/LanguageContext';
 import { getCurrentUser } from '../services/userProfileService';
+import { calculateTravelStats } from '../services/badgeService';
 import '../styles/Dashboard.css';
 
 // Slideshow items for the Travel Highlights hero card
@@ -149,21 +150,28 @@ function formatDateRange(startStr, endStr) {
 
 const Dashboard = () => {
   const navigate = useNavigate();
-  const { bookings, wishlist, journalCount } = useTravel();
+  const { bookings, wishlist } = useTravel();
   const { t } = useLanguage();
 
   const [currentUser, setCurrentUser] = useState(() => getCurrentUser());
   const [slideIndex, setSlideIndex] = useState(0);
   const [tripIndex, setTripIndex] = useState(0);
   const [statsPeriod, setStatsPeriod] = useState('year');
+  const [, setStatsRevision] = useState(0);
 
-  // Keep user name in sync with profile edits / login changes
+  // Keep user name and real travel stats in sync with profile/data changes
   useEffect(() => {
-    const syncUser = () => setCurrentUser(getCurrentUser());
+    const syncUser = () => {
+      setCurrentUser(getCurrentUser());
+      setStatsRevision((v) => v + 1);
+    };
+    const syncData = () => setStatsRevision((v) => v + 1);
     window.addEventListener('travio_profile_updated', syncUser);
+    window.addEventListener('travio_data_changed', syncData);
     window.addEventListener('storage', syncUser);
     return () => {
       window.removeEventListener('travio_profile_updated', syncUser);
+      window.removeEventListener('travio_data_changed', syncData);
       window.removeEventListener('storage', syncUser);
     };
   }, []);
@@ -178,7 +186,7 @@ const Dashboard = () => {
 
   const upcomingTrips = useMemo(() => {
     return (bookings || []).filter(
-      (b) => String(b?.status || '').toLowerCase() !== 'cancelled'
+      (b) => !b?.demoRecord && String(b?.status || '').toLowerCase() !== 'cancelled'
     );
   }, [bookings]);
 
@@ -192,40 +200,20 @@ const Dashboard = () => {
   const currentSlide = HIGHLIGHT_SLIDES[slideIndex] || HIGHLIGHT_SLIDES[0];
   const activeTrip = upcomingTrips[tripIndex] || null;
 
-  // Travel stats calculation
-  const isDemoAccount = currentUser?.email === 'aarav.sharma@example.com';
-  const baseTrips = upcomingTrips.length > 0
-    ? upcomingTrips.length
-    : (isDemoAccount ? (currentUser?.tripsCount || 12) : 0);
+  // Real user travel stats calculation (derived dynamically from bookings, journal, and visited wishlist)
+  const travelStats = calculateTravelStats(wishlist, bookings, statsPeriod);
 
-  const uniqueDestinations = useMemo(() => {
-    const places = new Set();
-    upcomingTrips.forEach((b) => {
-      const name = b?.destinationName || b?.toCity;
-      if (name) places.add(String(name).trim().toLowerCase());
-    });
-    (wishlist || []).forEach((w) => {
-      if (w?.status === 'visited' && w?.name) {
-        places.add(String(w.name).trim().toLowerCase());
-      }
-    });
-    return places.size;
-  }, [upcomingTrips, wishlist]);
-
-  const displayTrips = statsPeriod === 'all'
-    ? baseTrips + (isDemoAccount ? 6 : journalCount || 0)
-    : baseTrips;
-  const displayCountries = statsPeriod === 'all'
-    ? (isDemoAccount ? 11 : Math.max(uniqueDestinations, upcomingTrips.length > 0 ? 1 : 0))
-    : (isDemoAccount ? 8 : Math.max(uniqueDestinations, upcomingTrips.length > 0 ? 1 : 0));
-  const displayDestinations = statsPeriod === 'all'
-    ? (isDemoAccount ? 32 : Math.max(uniqueDestinations, (wishlist || []).length))
-    : (isDemoAccount ? 24 : Math.max(uniqueDestinations, (wishlist || []).filter((w) => w.status === 'visited').length));
-  const displayRating = isDemoAccount || displayTrips > 0 ? '4.8' : '—';
+  const displayTrips = travelStats.trips;
+  const displayCountries = travelStats.countries;
+  const displayDestinations = travelStats.destinations;
+  const displayRating = travelStats.avgRating ?? '—';
 
   const ringRadius = 46;
   const ringCircumference = 2 * Math.PI * ringRadius;
-  const progressRatio = Math.min(Math.max(displayTrips / 18, displayTrips > 0 ? 0.25 : 0.04), 1);
+  const ringMilestone = Math.max(10, Math.ceil(Math.max(displayTrips, 1) / 5) * 5);
+  const progressRatio = displayTrips > 0
+    ? Math.min(Math.max(displayTrips / ringMilestone, 0.08), 1)
+    : 0;
   const strokeDashoffset = ringCircumference * (1 - progressRatio);
 
   const handlePrevSlide = () => {
