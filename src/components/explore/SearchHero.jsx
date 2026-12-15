@@ -3,32 +3,32 @@ import { useLanguage } from '../../context/LanguageContext';
 
 const HERO_SLIDES = [
   {
-    image: 'https://images.unsplash.com/photo-1581793745862-99fde7fa73d2?w=1600&auto=format&fit=crop&q=85',
+    image: 'https://images.unsplash.com/photo-1581793745862-99fde7fa73d2?w=1200&auto=format&fit=crop&q=80',
     tagline: 'Pangong Lake & The Himalayas',
     location: 'Ladakh, India 🇮🇳'
   },
   {
-    image: 'https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=1600&auto=format&fit=crop&q=85',
+    image: 'https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=1200&auto=format&fit=crop&q=80',
     tagline: 'Emerald Terraces & Ocean Cliffs',
     location: 'Bali, Indonesia 🇮🇩'
   },
   {
-    image: 'https://images.unsplash.com/photo-1530122037265-a5f1f91d3b99?w=1600&auto=format&fit=crop&q=85',
+    image: 'https://images.unsplash.com/photo-1530122037265-a5f1f91d3b99?w=1200&auto=format&fit=crop&q=80',
     tagline: 'Alpine Peaks & Glacial Lakes',
     location: 'Swiss Alps, Switzerland 🇨🇭'
   },
   {
-    image: 'https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?w=1600&auto=format&fit=crop&q=85',
+    image: 'https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?w=1200&auto=format&fit=crop&q=80',
     tagline: 'Golden Coastlines & Sunset Shacks',
     location: 'Goa, India 🇮🇳'
   },
   {
-    image: 'https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?w=1600&auto=format&fit=crop&q=85',
+    image: 'https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?w=1200&auto=format&fit=crop&q=80',
     tagline: 'Neon Skylines & Historic Shrines',
     location: 'Tokyo & Kyoto, Japan 🇯🇵'
   },
   {
-    image: 'https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?w=1600&auto=format&fit=crop&q=85',
+    image: 'https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?w=1200&auto=format&fit=crop&q=80',
     tagline: 'Cobalt Domes & Aegean Sunsets',
     location: 'Santorini, Greece 🇬🇷'
   }
@@ -69,13 +69,18 @@ export default function SearchHero({
     <section className="explore-hero">
       {/* Sliding Background Images with Smooth Crossfade */}
       <div className="hero-slider-bg-container">
-        {HERO_SLIDES.map((slide, idx) => (
-          <div
-            key={idx}
-            className={`hero-slide-img-layer ${idx === currentSlide ? 'active' : ''}`}
-            style={{ backgroundImage: `url(${slide.image})` }}
-          />
-        ))}
+        {HERO_SLIDES.map((slide, idx) => {
+          const nextIdx = (currentSlide + 1) % HERO_SLIDES.length;
+          const prevIdx = (currentSlide - 1 + HERO_SLIDES.length) % HERO_SLIDES.length;
+          const shouldLoadBg = idx === currentSlide || idx === nextIdx || (currentSlide > 0 && idx === prevIdx);
+          return (
+            <div
+              key={idx}
+              className={`hero-slide-img-layer ${idx === currentSlide ? 'active' : ''}`}
+              style={{ backgroundImage: shouldLoadBg ? `url(${slide.image})` : 'none' }}
+            />
+          );
+        })}
         {/* Dark Vignette Overlay for Readability */}
         <div className="hero-dark-vignette-overlay" />
       </div>

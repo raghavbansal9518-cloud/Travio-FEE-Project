@@ -267,6 +267,7 @@ const Dashboard = () => {
                     key={slide.id}
                     src={slide.image}
                     alt={slide.name}
+                    loading={idx === slideIndex ? 'eager' : 'lazy'}
                     decoding="async"
                     fetchPriority={idx === slideIndex ? 'high' : 'low'}
                     className={`highlights-slide-img ${idx === slideIndex ? 'active' : ''}`}
