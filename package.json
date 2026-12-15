@@ -9,7 +9,9 @@
     "preview": "vite preview",
     "server": "node server.js",
     "lint": "eslint .",
-    "test": "vitest run"
+    "test": "vitest run",
+    "verify": "npm run lint && npm test && npm run build",
+    "setup:hooks": "git config core.hooksPath .githooks"
   },
   "dependencies": {
     "leaflet": "^1.9.4",

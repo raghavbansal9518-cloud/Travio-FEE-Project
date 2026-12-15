@@ -9,6 +9,8 @@ import FilterModal from '../src/components/explore/FilterModal';
 import CancelBookingModal from '../src/components/booking/CancelBookingModal';
 import AuthPage from '../src/pages/AuthPage';
 import LanguageSelector from '../src/components/common/LanguageSelector';
+import Header from '../src/components/common/Header';
+import Sidebar from '../src/components/common/Sidebar';
 
 function PassengerFormWrapper() {
   const [formData, setFormData] = useState({
@@ -155,5 +157,29 @@ describe('Interactive UI Forms & Modals', () => {
     await waitFor(() => {
       expect(container.querySelector('[data-flag-code="fr"] svg')).not.toBeNull();
     });
+  });
+
+  it('toggles mobile navigation drawer between Header menu button and Sidebar', () => {
+    const { container } = render(
+      <LanguageProvider>
+        <TravelProvider>
+          <MemoryRouter>
+            <Sidebar />
+            <Header />
+          </MemoryRouter>
+        </TravelProvider>
+      </LanguageProvider>
+    );
+
+    const sidebar = container.querySelector('aside.sidebar');
+    expect(sidebar).not.toHaveClass('mobile-expanded');
+
+    fireEvent.click(screen.getByRole('button', { name: /Open navigation menu/i }));
+    expect(sidebar).toHaveClass('mobile-expanded');
+
+    const backdrop = container.querySelector('.sidebar-mobile-backdrop');
+    expect(backdrop).not.toBeNull();
+    fireEvent.click(backdrop);
+    expect(sidebar).not.toHaveClass('mobile-expanded');
   });
 });

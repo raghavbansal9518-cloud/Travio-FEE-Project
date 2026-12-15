@@ -1,3 +1,5 @@
+import fs from 'fs';
+import path from 'path';
 import { describe, it, expect, vi } from 'vitest';
 import {
   calculateGstBreakdown,
@@ -14,6 +16,8 @@ import {
   generateOfficialTicketHtml
 } from '../src/utils/ticketExportUtils';
 import {
+  getInstantFlights,
+  getInstantStays,
   searchLiveFlights,
   searchLiveTrains,
   searchLiveStays,
@@ -160,5 +164,23 @@ describe('Booking Utils, Ticket Security, Fallbacks & Proxy', () => {
     expect(totals.taxes).toBe(3000);
     expect(totals.discount).toBe(500);
     expect(totals.grandTotal).toBe(27500);
+  });
+
+  it('returns instant offline flight/stay fallbacks and validates Vercel routing + food catalog', () => {
+    const flights = getInstantFlights({ fromCity: 'Delhi', fromCode: 'DEL', toCity: 'Singapore', toCode: 'SIN' });
+    expect(flights.length).toBeGreaterThan(0);
+    expect(flights[0].toCode).toBe('SIN');
+
+    const stays = getInstantStays({ destination: 'Singapore' });
+    expect(stays.some((h) => h.name.includes('Marina Bay Sands'))).toBe(true);
+
+    const vercelConfig = JSON.parse(fs.readFileSync(path.resolve('vercel.json'), 'utf8'));
+    const spaSource = vercelConfig.rewrites?.[0]?.source || '';
+    expect(spaSource).toContain('data/');
+    expect(spaSource).toContain('api/');
+
+    const catalog = JSON.parse(fs.readFileSync(path.resolve('public/data/foodGuideCatalog.json'), 'utf8'));
+    expect(Array.isArray(catalog)).toBe(true);
+    expect(catalog.length).toBeGreaterThan(1000);
   });
 });
