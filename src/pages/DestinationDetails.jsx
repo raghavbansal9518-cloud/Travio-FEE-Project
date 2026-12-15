@@ -196,7 +196,7 @@ export default function DestinationDetails() {
       <div className="dest-details-container">
         {/* Breadcrumb Navigation */}
         <nav className="dest-breadcrumb" aria-label="Breadcrumb">
-          <Link to="/"><i className="fa-solid fa-house"></i> {t('nav.home', 'Home')}</Link>
+          <Link to="/dashboard"><i className="fa-solid fa-house"></i> {t('nav.home', 'Home')}</Link>
           <span>/</span>
           <Link to="/explore">{t('nav.explore', 'Explore')}</Link>
           <span>/</span>

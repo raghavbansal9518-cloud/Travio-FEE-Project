@@ -20,14 +20,14 @@ const FILTERS = [
 ];
 
 const BADGE_TIPS = {
-  'first-adventure': ['Complete a trip booking whose travel date has passed or publish a trip in your journal.', 'Upcoming or cancelled bookings do not count toward this milestone.'],
-  'frequent-traveller': ['Record completed trips across different dates and destinations.', 'Duplicate records for the same trip are counted once.'],
-  'global-explorer': ['Visit destinations across 5 different countries.', 'Saved wishlist samples are excluded until you genuinely visit them.'],
-  'city-wanderer': ['Complete trips or recorded visits to 5 different cities.', 'Distinct cities count once toward this badge.'],
-  'mountain-explorer': ['Visit 5 unique mountain destinations in completed trips, journals, or marked visits.', 'Each mountain destination counts once.'],
-  'beach-lover': ['Explore 5 unique coastal or beach destinations.', 'Completed bookings and trip journals count as visit evidence.'],
-  'cultural-traveller': ['Experience 5 unique historical, heritage, or cultural destinations.', 'Add the destination and date to a completed trip or journal entry.'],
-  'adventure-seeker': ['Complete 5 qualifying adventure experiences or activities.', 'Only completed, non-future adventure bookings and activities count.'],
+  'first-adventure': ['Confirm a trip booking or publish a trip in your journal.', 'Cancelled or sample seed bookings do not count toward this milestone.'],
+  'frequent-traveller': ['Record confirmed trips across different dates and destinations.', 'Duplicate records for the same trip are counted once.'],
+  'global-explorer': ['Visit destinations across 5 different countries.', 'Saved wishlist samples are excluded until you book or log a visit.'],
+  'city-wanderer': ['Book trips or record visits to 5 different cities.', 'Distinct cities count once toward this badge.'],
+  'mountain-explorer': ['Visit 5 unique mountain destinations in confirmed trips, journals, or marked visits.', 'Each mountain destination counts once.'],
+  'beach-lover': ['Explore 5 unique coastal or beach destinations.', 'Confirmed bookings and trip journals count as visit evidence.'],
+  'cultural-traveller': ['Experience 5 unique historical, heritage, or cultural destinations.', 'Book a trip or add the destination to a journal entry.'],
+  'adventure-seeker': ['Book 5 qualifying adventure experiences or activities.', 'Cancelled or sample seed bookings do not count.'],
   'photo-master': ['Save 10 unique travel photographs in your published journal entries.', 'Cover and gallery photos are deduplicated automatically.'],
   'wishlist-dreamer': ['Browse Explore and save destinations you want to visit.', 'Keep at least 3 unique destinations in your wishlist to keep this badge active.']
 };

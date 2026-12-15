@@ -65,6 +65,10 @@ export default function SettingsPage({ defaultTab = 'profile' }) {
   const [activeTab, setActiveTab] = useState(defaultTab);
   const [currentTime, setCurrentTime] = useState(getCurrentTime12());
 
+  useEffect(() => {
+    setActiveTab(defaultTab);
+  }, [defaultTab]);
+
   // Load current user profile dynamically with full controlled field defaults
   const [profile, setProfile] = useState(() => normalizeSettingsProfile(getCurrentUser()));
 

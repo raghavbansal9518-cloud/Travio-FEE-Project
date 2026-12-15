@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
+import { fetchWeatherForecast } from '../../services/apiService';
 
 const CITIES = [
   { name: 'New Delhi', lat: 28.6139, lon: 77.2090, bestTime: 'Oct – Mar' },
@@ -60,14 +61,12 @@ const WeatherCard = () => {
     }
 
     const controller = new AbortController();
-    fetch(
-      `https://api.open-meteo.com/v1/forecast?latitude=${city.lat}&longitude=${city.lon}&current=temperature_2m,relative_humidity_2m,is_day,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=auto`,
-      { signal: controller.signal }
-    )
-      .then((res) => {
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return res.json();
-      })
+    fetchWeatherForecast({
+      lat: city.lat,
+      lon: city.lon,
+      compact: true,
+      signal: controller.signal
+    })
       .then((data) => {
         if (!data?.current || typeof data.current.temperature_2m !== 'number') return;
         const fallback = DEFAULT_WEATHER[cityIndex] || DEFAULT_WEATHER[0];

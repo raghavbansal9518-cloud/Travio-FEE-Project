@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
+import { Provider } from 'react-redux';
+import store from '../src/store/store';
 import { LanguageProvider } from '../src/context/LanguageContext';
 import { TravelProvider } from '../src/context/TravelContext';
 import PassengerForm from '../src/components/booking/PassengerForm';
@@ -159,16 +161,18 @@ describe('Interactive UI Forms & Modals', () => {
     });
   });
 
-  it('toggles mobile navigation drawer between Header menu button and Sidebar', () => {
+  it('toggles mobile navigation drawer between Header menu button and Sidebar and marks Redux notifications read', () => {
     const { container } = render(
-      <LanguageProvider>
-        <TravelProvider>
-          <MemoryRouter>
-            <Sidebar />
-            <Header />
-          </MemoryRouter>
-        </TravelProvider>
-      </LanguageProvider>
+      <Provider store={store}>
+        <LanguageProvider>
+          <TravelProvider>
+            <MemoryRouter>
+              <Sidebar />
+              <Header />
+            </MemoryRouter>
+          </TravelProvider>
+        </LanguageProvider>
+      </Provider>
     );
 
     const sidebar = container.querySelector('aside.sidebar');
@@ -181,5 +185,10 @@ describe('Interactive UI Forms & Modals', () => {
     expect(backdrop).not.toBeNull();
     fireEvent.click(backdrop);
     expect(sidebar).not.toHaveClass('mobile-expanded');
+
+    // Notifications unread badge should clear when opened via Redux dispatch
+    expect(container.querySelector('.travio-live-dot-badge')).not.toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /Notifications/i }));
+    expect(container.querySelector('.travio-live-dot-badge')).toBeNull();
   });
 });

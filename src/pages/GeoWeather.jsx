@@ -8,6 +8,11 @@ import Header from '../components/common/Header';
 import LanguageSelector from '../components/common/LanguageSelector';
 import { useLanguage } from '../context/LanguageContext';
 import { useTravel } from '../context/TravelContext';
+import {
+  fetchWeatherForecast,
+  searchLocationGeocoding,
+  reverseGeocodeCoords
+} from '../services/apiService';
 
 // Fix for default Leaflet marker icon in React
 delete L.Icon.Default.prototype._getIconUrl;
@@ -258,11 +263,7 @@ const GeoWeather = () => {
     setLoading(true);
     setFetchError(null);
     try {
-      const res = await fetch(
-        `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code,wind_speed_10m,relative_humidity_2m,surface_pressure,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto`
-      );
-      if (!res.ok) throw new Error(`Weather API error (${res.status})`);
-      const data = await res.json();
+      const data = await fetchWeatherForecast({ lat, lon });
       setWeatherData(data);
     } catch (error) {
       console.error('Error fetching weather:', error);
@@ -312,11 +313,7 @@ const GeoWeather = () => {
     const query = searchQuery.trim();
     if (!query) return;
     try {
-      const res = await fetch(
-        `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(query)}&count=1&language=en&format=json`
-      );
-      if (!res.ok) throw new Error(`Geocoding error (${res.status})`);
-      const data = await res.json();
+      const data = await searchLocationGeocoding(query);
       if (data.results && data.results.length > 0) {
         const result = data.results[0];
         const newLocation = {
@@ -356,15 +353,12 @@ const GeoWeather = () => {
     let displayName = `Area (${rLat}, ${rLon})`;
 
     try {
-      const res = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${rLat}&lon=${rLon}&format=json`);
-      if (res.ok) {
-        const data = await res.json();
-        if (data && data.address) {
-          const addr = data.address;
-          const city = addr.city || addr.town || addr.village || addr.county || 'Custom Area';
-          const country = addr.country || '';
-          displayName = `${city}${country ? ', ' + country : ''}`;
-        }
+      const data = await reverseGeocodeCoords(rLat, rLon);
+      if (data && data.address) {
+        const addr = data.address;
+        const city = addr.city || addr.town || addr.village || addr.county || 'Custom Area';
+        const country = addr.country || '';
+        displayName = `${city}${country ? ', ' + country : ''}`;
       }
     } catch {
       // Use coordinate string if reverse lookup is rate limited or unavailable

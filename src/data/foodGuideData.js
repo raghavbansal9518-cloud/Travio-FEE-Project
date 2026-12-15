@@ -3095,6 +3095,7 @@ export const FEATURED_DESTINATION_IDS = [
 ];
 
 import goaFoodSeed from './goaFoodSeed.json';
+import { fetchFoodCatalogJson } from '../services/apiService.js';
 
 export const FOOD_DISHES = goaFoodSeed;
 
@@ -3114,13 +3115,10 @@ export async function loadFoodGuideDishes() {
   }
   catalogLoadPromise = (async () => {
     try {
-      const response = await fetch('/data/foodGuideCatalog.json');
-      if (response.ok) {
-        const data = await response.json();
-        if (Array.isArray(data) && data.length > 0) {
-          loadedFoodDishesCache = data;
-          return loadedFoodDishesCache;
-        }
+      const data = await fetchFoodCatalogJson();
+      if (Array.isArray(data) && data.length > 0) {
+        loadedFoodDishesCache = data;
+        return loadedFoodDishesCache;
       }
     } catch {
       // Keep seed dishes if background catalog request fails

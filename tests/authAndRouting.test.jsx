@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
+import { Provider } from 'react-redux';
+import store from '../src/store/store';
 import {
   registerUser,
   loginUser,
@@ -121,25 +123,29 @@ describe('Auth Service & Protected Routing', () => {
 
   it('renders LandingPage on / and NotFoundPage on unknown deep routes', async () => {
     const { unmount } = render(
-      <LanguageProvider>
-        <TravelProvider>
-          <MemoryRouter initialEntries={['/']}>
-            <AppRoutes />
-          </MemoryRouter>
-        </TravelProvider>
-      </LanguageProvider>
+      <Provider store={store}>
+        <LanguageProvider>
+          <TravelProvider>
+            <MemoryRouter initialEntries={['/']}>
+              <AppRoutes />
+            </MemoryRouter>
+          </TravelProvider>
+        </LanguageProvider>
+      </Provider>
     );
     expect(screen.getByRole('heading', { name: /Travio/i })).toBeInTheDocument();
     unmount();
 
     render(
-      <LanguageProvider>
-        <TravelProvider>
-          <MemoryRouter initialEntries={['/reviews']}>
-            <AppRoutes />
-          </MemoryRouter>
-        </TravelProvider>
-      </LanguageProvider>
+      <Provider store={store}>
+        <LanguageProvider>
+          <TravelProvider>
+            <MemoryRouter initialEntries={['/reviews']}>
+              <AppRoutes />
+            </MemoryRouter>
+          </TravelProvider>
+        </LanguageProvider>
+      </Provider>
     );
 
     await waitFor(() => {
@@ -149,13 +155,15 @@ describe('Auth Service & Protected Routing', () => {
 
   it('renders NotFoundPage on unknown deep routes', async () => {
     render(
-      <LanguageProvider>
-        <TravelProvider>
-          <MemoryRouter initialEntries={['/does-not-exist-xyz']}>
-            <AppRoutes />
-          </MemoryRouter>
-        </TravelProvider>
-      </LanguageProvider>
+      <Provider store={store}>
+        <LanguageProvider>
+          <TravelProvider>
+            <MemoryRouter initialEntries={['/does-not-exist-xyz']}>
+              <AppRoutes />
+            </MemoryRouter>
+          </TravelProvider>
+        </LanguageProvider>
+      </Provider>
     );
 
     await waitFor(() => {

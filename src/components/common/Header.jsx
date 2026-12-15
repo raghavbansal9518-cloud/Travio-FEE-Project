@@ -1,12 +1,16 @@
 import { useState, useRef, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { useSelector, useDispatch } from 'react-redux';
 import LanguageSelector from './LanguageSelector';
 import { useLanguage } from '../../context/LanguageContext';
 import { useTravel } from '../../context/TravelContext';
 import { getCurrentUser, getInitials, logoutCurrentUser } from '../../services/userProfileService';
+import { markNotificationsRead, addRecentSearch } from '../../store/uiSlice';
 
 export default function Header({ variant = '' }) {
   const navigate = useNavigate();
+  const dispatch = useDispatch();
+  const notificationsRead = useSelector((state) => state.ui.notificationsRead);
   const { t } = useLanguage();
   const travel = useTravel();
   const wishlistCount = Array.isArray(travel?.wishlist) ? travel.wishlist.length : 0;
@@ -52,7 +56,9 @@ export default function Header({ variant = '' }) {
 
   const handleSearchSubmit = (e) => {
     if (e.key === 'Enter' && headerSearch.trim()) {
-      navigate(`/explore?search=${encodeURIComponent(headerSearch.trim())}`);
+      const term = headerSearch.trim();
+      dispatch(addRecentSearch(term));
+      navigate(`/explore?search=${encodeURIComponent(term)}`);
     }
   };
 
@@ -95,11 +101,14 @@ export default function Header({ variant = '' }) {
             className={`travio-icon-circle-btn ${showNotifications ? 'is-open' : ''}`}
             aria-label="Notifications"
             aria-expanded={showNotifications}
-            onClick={() => setShowNotifications((prev) => !prev)}
+            onClick={() => {
+              setShowNotifications((prev) => !prev);
+              dispatch(markNotificationsRead());
+            }}
             title="Notifications"
           >
             <span className="material-symbols-rounded" style={{ fontSize: '20px' }}>notifications</span>
-            <span className="travio-live-dot-badge" aria-hidden="true" />
+            {!notificationsRead && <span className="travio-live-dot-badge" aria-hidden="true" />}
           </button>
 
           {showNotifications && (

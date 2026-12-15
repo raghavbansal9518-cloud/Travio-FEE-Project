@@ -4,6 +4,7 @@ import { LanguageProvider } from '../src/context/LanguageContext';
 import { TravelProvider, useTravel } from '../src/context/TravelContext';
 import { registerUser, loginUser } from '../src/services/userProfileService';
 import { loadJournalData, saveUserEntries } from '../src/services/journalService';
+import { getTodayDate } from '../src/utils/dateUtils';
 
 function TravelHarness() {
   const {
@@ -39,7 +40,7 @@ function TravelHarness() {
           title: 'IndiGo DEL-BOM',
           from: 'Delhi',
           to: 'Mumbai',
-          date: '2025-11-15',
+          date: getTodayDate(),
           price: 5900,
           passenger: { fullName: 'Initial Name' }
         })}

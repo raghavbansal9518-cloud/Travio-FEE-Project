@@ -1,5 +1,7 @@
 import { Suspense, lazy } from 'react';
 import { BrowserRouter, Routes, Route, Outlet, Navigate } from 'react-router-dom';
+import { Provider } from 'react-redux';
+import store from './store/store';
 
 // Core Entry Pages
 import LandingPage from './pages/LandingPage';
@@ -87,7 +89,12 @@ export function AppRoutes() {
           <Route path="/trip-planner" element={<TripPlannerPage />} />
           <Route path="/trip" element={<Navigate to="/trip-planner" replace />} />
           <Route path="/hotels" element={<Booking initialCategory="STAY" />} />
-          <Route path="/flights" element={<Booking initialCategory="MOVE" />} />
+          <Route path="/stays" element={<Booking initialCategory="STAY" />} />
+          <Route path="/flights" element={<Booking initialCategory="MOVE" initialTransport="flights" />} />
+          <Route path="/trains" element={<Booking initialCategory="MOVE" initialTransport="trains" />} />
+          <Route path="/buses" element={<Booking initialCategory="MOVE" initialTransport="buses" />} />
+          <Route path="/cabs" element={<Booking initialCategory="MOVE" initialTransport="cabs" />} />
+          <Route path="/experiences" element={<Booking initialCategory="EXPERIENCE" />} />
           <Route path="/transport" element={<Navigate to="/booking" replace />} />
           <Route path="/geoweather" element={<GeoWeather />} />
           <Route path="/food-guide" element={<FoodGuide />} />
@@ -116,14 +123,16 @@ export function AppRoutes() {
 
 export default function App() {
   return (
-    <ErrorBoundary>
-      <LanguageProvider>
-        <TravelProvider>
-          <BrowserRouter>
-            <AppRoutes />
-          </BrowserRouter>
-        </TravelProvider>
-      </LanguageProvider>
-    </ErrorBoundary>
+    <Provider store={store}>
+      <ErrorBoundary>
+        <LanguageProvider>
+          <TravelProvider>
+            <BrowserRouter>
+              <AppRoutes />
+            </BrowserRouter>
+          </TravelProvider>
+        </LanguageProvider>
+      </ErrorBoundary>
+    </Provider>
   );
 }

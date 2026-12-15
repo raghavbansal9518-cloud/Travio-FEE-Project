@@ -6,6 +6,12 @@
 
 import { DESTINATIONS } from '../data/destinationsData.js';
 import { getDestinationDetails } from '../data/destinationDetailsHelper.js';
+import {
+  getBackendApiStatus,
+  searchGooglePlacesApi,
+  buildGooglePlacePhotoUrl,
+  callGeminiProxy
+} from './apiService.js';
 
 // In-Memory Cache to prevent duplicate API requests during the session
 const memoryCache = new Map();
@@ -59,34 +65,11 @@ export const KNOWN_GLOBAL_CITY_ALIASES = {
   portblair: 'andaman'
 };
 
-// Cached API configuration status with short TTL so server changes take effect without reload
-let apiConfigStatusCache = null;
-let apiConfigCachedAt = 0;
-const API_STATUS_TTL_MS = 60 * 1000;
-
 /**
  * Check if external APIs are configured via the local or serverless proxy
  */
 export async function isApiConfigured() {
-  if (apiConfigStatusCache !== null && Date.now() - apiConfigCachedAt < API_STATUS_TTL_MS) {
-    return apiConfigStatusCache;
-  }
-  try {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 2000);
-    const res = await fetch('/api/status', { signal: controller.signal });
-    clearTimeout(timer);
-    if (res.ok) {
-      apiConfigStatusCache = await res.json();
-      apiConfigCachedAt = Date.now();
-      return apiConfigStatusCache;
-    }
-  } catch {
-    // fallback
-  }
-  apiConfigStatusCache = { googlePlaces: false, gemini: false };
-  apiConfigCachedAt = Date.now();
-  return apiConfigStatusCache;
+  return getBackendApiStatus();
 }
 
 /**
@@ -174,41 +157,7 @@ export function findLocalDestination(idOrQuery) {
  * Search Google Places API (New) via local secure proxy with strict timeout
  */
 async function fetchGooglePlace(query) {
-  try {
-    const status = await isApiConfigured();
-    if (!status.googlePlaces) {
-      return null;
-    }
-
-    const controller = new AbortController();
-    const timeoutTimer = setTimeout(() => controller.abort(), 2000);
-
-    const response = await fetch('/api/places/search', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        textQuery: `${query} travel destination`,
-        languageCode: 'en'
-      }),
-      signal: controller.signal
-    });
-    clearTimeout(timeoutTimer);
-
-    if (!response.ok) {
-      return null;
-    }
-
-    const data = await response.json();
-    if (!data.places || data.places.length === 0) {
-      return null;
-    }
-
-    return data.places[0];
-  } catch (_error) {
-    return null;
-  }
+  return searchGooglePlacesApi(`${query} travel destination`, 2000);
 }
 
 /**
@@ -228,12 +177,12 @@ function extractPlacePhotos(place) {
   const photoName = primaryPhoto.name; // e.g. "places/.../photos/..."
 
   // Local proxy photo endpoint: keeps key server-side
-  const cardImage = `/api/places/photo?name=${encodeURIComponent(photoName)}&maxWidthPx=800`;
-  const heroImage = `/api/places/photo?name=${encodeURIComponent(photoName)}&maxWidthPx=1600`;
+  const cardImage = buildGooglePlacePhotoUrl(photoName, 800);
+  const heroImage = buildGooglePlacePhotoUrl(photoName, 1600);
 
   // Additional photos for top places if available
-  const topPlaceImages = place.photos.slice(1, 4).map((p) => 
-    `/api/places/photo?name=${encodeURIComponent(p.name)}&maxWidthPx=800`
+  const topPlaceImages = place.photos.slice(1, 4).map((p) =>
+    buildGooglePlacePhotoUrl(p.name, 800)
   );
 
   let photoAttribution = null;
@@ -279,40 +228,16 @@ Return ONLY valid JSON matching this schema:
   ]
 }`;
 
-  try {
-    const controller = new AbortController();
-    const timeoutTimer = setTimeout(() => controller.abort(), 5000);
-
-    const response = await fetch('/api/gemini', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model: 'gemini-3.1-flash-lite',
-        prompt,
-        generationConfig: {
-          temperature: 0.2,
-          maxOutputTokens: 1200
-        }
-      }),
-      signal: controller.signal
-    });
-    clearTimeout(timeoutTimer);
-
-    if (!response.ok) {
-      return null;
+  const result = await callGeminiProxy({
+    model: 'gemini-3.1-flash-lite',
+    prompt,
+    timeoutMs: 5000,
+    generationConfig: {
+      temperature: 0.2,
+      maxOutputTokens: 1200
     }
-
-    const data = await response.json();
-    const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-    if (!rawText) return null;
-
-    // Clean potential markdown fences (```json ... ```)
-    const cleaned = rawText.replace(/```json/gi, '').replace(/```/g, '').trim();
-    return JSON.parse(cleaned);
-  } catch (_error) {
-    // Fail fast to instant synthesized fallback
-    return null;
-  }
+  });
+  return result.ok ? result.parsedJson : null;
 }
 
 /**

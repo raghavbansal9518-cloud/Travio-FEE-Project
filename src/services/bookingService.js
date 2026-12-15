@@ -9,6 +9,7 @@ import {
   HOTELS_DATA,
   ACTIVITIES_DATA
 } from '../data/bookingData.js';
+import { callGeminiProxy } from './apiService.js';
 import {
   getTodayDate,
   getFutureDate,
@@ -70,39 +71,6 @@ function setCached(key, data) {
 }
 
 /**
- * Safe JSON extraction from Gemini response text
- */
-function cleanAndParseJSON(rawText) {
-  if (!rawText) return null;
-  let text = rawText.trim();
-  // Strip markdown code fences if present
-  if (text.startsWith('```json')) {
-    text = text.substring(7);
-  } else if (text.startsWith('```')) {
-    text = text.substring(3);
-  }
-  if (text.endsWith('```')) {
-    text = text.substring(0, text.length - 3);
-  }
-  text = text.trim();
-
-  try {
-    return JSON.parse(text);
-  } catch (_err) {
-    // Attempt regex extraction for json array or object
-    const match = text.match(/(\[[\s\S]*\]|\{[\s\S]*\})/);
-    if (match) {
-      try {
-        return JSON.parse(match[0]);
-      } catch (_e) {
-        return null;
-      }
-    }
-    return null;
-  }
-}
-
-/**
  * Query Gemini with model fallback, request deduplication, and strict total budget
  */
 async function queryGemini(prompt, timeoutMs = 2400) {
@@ -123,45 +91,29 @@ async function queryGemini(prompt, timeoutMs = 2400) {
       const remaining = deadline - Date.now();
       if (remaining < 600) break;
 
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), Math.min(timeoutMs, remaining));
-
-      try {
-        const res = await fetch('/api/gemini', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          signal: controller.signal,
-          body: JSON.stringify({
-            model,
-            prompt,
-            generationConfig: {
-              responseMimeType: 'application/json',
-              maxOutputTokens: 2500,
-              temperature: 0.2
-            }
-          })
-        });
-
-        clearTimeout(timer);
-
-        if (!res.ok) {
-          if (res.status === 503 || res.status === 401 || res.status === 403) {
-            proxyGeminiAvailable = false;
-            proxyStatusCheckedAt = Date.now();
-            return null;
-          }
-          continue;
+      const result = await callGeminiProxy({
+        model,
+        prompt,
+        timeoutMs: Math.min(timeoutMs, remaining),
+        generationConfig: {
+          responseMimeType: 'application/json',
+          maxOutputTokens: 2500,
+          temperature: 0.2
         }
+      });
 
-        proxyGeminiAvailable = true;
-        const data = await res.json();
-        const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text;
-        const parsed = cleanAndParseJSON(rawText);
-        if (parsed) {
-          return parsed;
+      if (!result.ok) {
+        if (result.status === 503 || result.status === 401 || result.status === 403) {
+          proxyGeminiAvailable = false;
+          proxyStatusCheckedAt = Date.now();
+          return null;
         }
-      } catch {
-        clearTimeout(timer);
+        continue;
+      }
+
+      proxyGeminiAvailable = true;
+      if (result.parsedJson) {
+        return result.parsedJson;
       }
     }
 

@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useState, useEffect, useRef } from 'react';
+import { useSelector, useDispatch } from 'react-redux';
 import Header from '../components/common/Header';
 import CategoryNav from '../components/booking/CategoryNav';
 import MoveSection from '../components/booking/MoveSection';
@@ -9,20 +10,22 @@ import BookingCheckoutModal from '../components/booking/BookingCheckoutModal';
 import ToastNotification from '../components/booking/ToastNotification';
 import { useTravel } from '../context/TravelContext';
 import { useLanguage } from '../context/LanguageContext';
+import { setSelectedBookingCategory } from '../store/uiSlice';
 import '../styles/Booking.css';
 
 // Coordinate booking category selection, reservation creation, and checkout modals.
-export default function Booking({ initialCategory = 'MOVE' }) {
+export default function Booking({ initialCategory = 'MOVE', initialTransport = 'flights' }) {
   const travelContext = useTravel();
   const { t } = useLanguage();
-  const [activeCategory, setActiveCategory] = useState(initialCategory);
+  const dispatch = useDispatch();
+  const activeCategory = useSelector((state) => state.ui.selectedBookingCategory);
   const [selectedBookingItem, setSelectedBookingItem] = useState(null);
   const [toasts, setToasts] = useState([]);
   const toastTimersRef = useRef([]);
 
   useEffect(() => {
-    setActiveCategory(initialCategory);
-  }, [initialCategory]);
+    dispatch(setSelectedBookingCategory(initialCategory));
+  }, [initialCategory, dispatch]);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -57,7 +60,10 @@ export default function Booking({ initialCategory = 'MOVE' }) {
         ...newBooking,
         departureDate: newBooking.date,
         origin: newBooking.from,
-        destinationName: newBooking.to,
+        destinationName: newBooking.destinationName || newBooking.to,
+        destinationId: newBooking.destinationId || undefined,
+        destinationCountry: newBooking.destinationCountry || undefined,
+        category: newBooking.category || undefined,
         totalCost: newBooking.amountPaid
       });
       addToast('Reservation Confirmed! 🎉', `PNR ${newBooking.pnr} issued. E-ticket ready!`, 'success');
@@ -110,12 +116,15 @@ export default function Booking({ initialCategory = 'MOVE' }) {
 
         <CategoryNav
           activeCategory={activeCategory}
-          onSelectCategory={(catId) => setActiveCategory(catId)}
+          onSelectCategory={(catId) => dispatch(setSelectedBookingCategory(catId))}
         />
 
         <div className="booking-active-category-viewport">
           {activeCategory === 'MOVE' && (
-            <MoveSection onSelectBookingItem={(item) => setSelectedBookingItem(item)} />
+            <MoveSection
+              initialTransport={initialTransport}
+              onSelectBookingItem={(item) => setSelectedBookingItem(item)}
+            />
           )}
 
           {activeCategory === 'STAY' && (

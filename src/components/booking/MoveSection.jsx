@@ -1,13 +1,19 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import FlightBooking from './FlightBooking';
 import TrainBooking from './TrainBooking';
 import BusBooking from './BusBooking';
 import CabBooking from './CabBooking';
 import { useLanguage } from '../../context/LanguageContext';
 
-export default function MoveSection({ onSelectBookingItem }) {
+export default function MoveSection({ onSelectBookingItem, initialTransport = 'flights' }) {
   const { t } = useLanguage();
-  const [activeTransport, setActiveTransport] = useState('flights'); // 'flights', 'trains', 'buses', 'cabs'
+  const [activeTransport, setActiveTransport] = useState(initialTransport); // 'flights', 'trains', 'buses', 'cabs'
+
+  useEffect(() => {
+    if (initialTransport) {
+      setActiveTransport(initialTransport);
+    }
+  }, [initialTransport]);
 
   const transportOptions = [
     {

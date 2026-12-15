@@ -185,7 +185,10 @@ export function asDate(value) {
   const raw = String(value).trim();
   if (!raw) return null;
 
-  const isoOnly = raw.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  const rangeMatch = raw.match(/^(\d{4}-\d{2}-\d{2})\s+to\s+\d{4}-\d{2}-\d{2}$/);
+  const dateToken = rangeMatch ? rangeMatch[1] : raw;
+
+  const isoOnly = dateToken.match(/^(\d{4})-(\d{2})-(\d{2})$/);
   if (isoOnly) {
     const year = Number(isoOnly[1]);
     const month = Number(isoOnly[2]) - 1;
@@ -194,7 +197,7 @@ export function asDate(value) {
     return (date.getFullYear() === year && date.getMonth() === month && date.getDate() === day) ? date : null;
   }
 
-  const legacy = raw.match(/^(\d{1,2})\s+([A-Za-z]{3})\s+(\d{4})$/);
+  const legacy = dateToken.match(/^(\d{1,2})\s+([A-Za-z]{3})\s+(\d{4})$/);
   if (legacy) {
     const day = Number(legacy[1]);
     const month = MONTH_INDEX[legacy[2].toLowerCase()];
@@ -221,15 +224,6 @@ function getTodayReference() {
   return asDate(getTodayDate()) || new Date();
 }
 
-function beforeToday(value) {
-  const date = asDate(value);
-  if (!date) return false;
-  const today = getTodayReference();
-  today.setHours(0, 0, 0, 0);
-  date.setHours(0, 0, 0, 0);
-  return date < today;
-}
-
 function onOrBeforeToday(value) {
   const date = asDate(value);
   if (!date) return false;
@@ -254,7 +248,7 @@ function belongsToCurrentOwner(record, activeOwner) {
   return recordOwner === activeOwner;
 }
 
-function isValidNonFutureCompletedBooking(booking, activeOwner) {
+function isValidEligibleBooking(booking, activeOwner) {
   if (!booking || typeof booking !== 'object') return false;
   if (booking.demoRecord === true) return false;
 
@@ -271,18 +265,6 @@ function isValidNonFutureCompletedBooking(booking, activeOwner) {
   if (rawDep !== '' && !asDate(rawDep)) return false;
   if (rawRet !== '' && !asDate(rawRet)) return false;
 
-  if (status === 'completed') {
-    if (rawDep !== '' && !onOrBeforeToday(rawDep)) return false;
-    if (rawRet !== '' && !onOrBeforeToday(rawRet)) return false;
-    return true;
-  }
-
-  // Confirmed bookings only count after their travel date has genuinely passed.
-  if (rawDep === '' || !beforeToday(rawDep)) return false;
-  const type = String(booking.type || booking.travelStyle || '').trim().toUpperCase();
-  if ((type === 'HOTEL' || type === 'STAY') && rawRet !== '' && !beforeToday(rawRet)) {
-    return false;
-  }
   return true;
 }
 
@@ -449,14 +431,14 @@ export function calculateBadgeProgress(wishlist, bookings) {
     )
     .map((destination) => normalizeVisit(destination, 'visited destination'));
 
-  // 2. Completed bookings belonging to the active user (never future, never cancelled)
+  // 2. Confirmed & completed bookings belonging to the active user (never cancelled or demo seed records)
   const completedUserBookings = uniqueBy(
-    safeArray(bookings).filter((booking) => isValidNonFutureCompletedBooking(booking, activeOwner)),
+    safeArray(bookings).filter((booking) => isValidEligibleBooking(booking, activeOwner)),
     (booking) => String(booking.id || booking.bookingRef || '').trim() || `${booking.destinationName}-${booking.departureDate}`
   );
 
   const completedExperiences = completedUserBookings.filter((booking) =>
-    String(booking.type || booking.travelStyle || '').trim().toUpperCase() === 'EXPERIENCE'
+    ['EXPERIENCE', 'ACTIVITY'].includes(String(booking.type || booking.travelStyle || '').trim().toUpperCase())
   );
 
   const tripBookings = completedUserBookings.filter((booking) =>
@@ -612,7 +594,23 @@ export function calculateBadgeProgress(wishlist, bookings) {
       id: bookingId || `${booking.title}-${booking.departureDate}`,
       name: booking.title || booking.destinationName || 'Adventure experience',
       date: booking.departureDate || booking.date,
-      source: 'Completed experience'
+      source: 'Confirmed experience'
+    });
+  });
+
+  completedUserBookings.forEach((booking) => {
+    if (String(booking.type || '').trim().toUpperCase() !== 'PACKAGE') return;
+    safeArray(booking.itineraryItems).forEach((item, idx) => {
+      const cat = String(item?.category || '').trim().toUpperCase();
+      if (cat !== 'EXPERIENCE' && cat !== 'ACTIVITY') return;
+      const itemTitle = item?.title || booking.destinationName || 'Adventure experience';
+      if (!isAdventureBooking({ ...item, title: itemTitle }, getDestination(booking.destinationName, booking.destinationId))) return;
+      adventureRecords.push({
+        id: item?.uid || `${booking.id}-pkg-act-${idx}`,
+        name: itemTitle,
+        date: booking.departureDate || booking.date,
+        source: 'Trip planner activity'
+      });
     });
   });
 

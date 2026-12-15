@@ -26,6 +26,9 @@ import {
   checkLiveTrainTracking
 } from '../src/services/bookingService';
 import { handleApiProxy } from '../server/apiProxy';
+import { buildGooglePlacePhotoUrl, parseGeminiJsonResponse } from '../src/services/apiService';
+import store from '../src/store/store';
+import { setSelectedBookingCategory, addRecentSearch } from '../src/store/uiSlice';
 
 function createMockRes() {
   return {
@@ -182,5 +185,16 @@ describe('Booking Utils, Ticket Security, Fallbacks & Proxy', () => {
     const catalog = JSON.parse(fs.readFileSync(path.resolve('public/data/foodGuideCatalog.json'), 'utf8'));
     expect(Array.isArray(catalog)).toBe(true);
     expect(catalog.length).toBeGreaterThan(1000);
+  });
+
+  it('centralizes API helpers cleanly and updates Redux UI slice state', () => {
+    expect(buildGooglePlacePhotoUrl('places/abc/photos/123', 800)).toBe('/api/places/photo?name=places%2Fabc%2Fphotos%2F123&maxWidthPx=800');
+    expect(parseGeminiJsonResponse('```json\n{"ok":true}\n```')).toEqual({ ok: true });
+
+    store.dispatch(setSelectedBookingCategory('STAY'));
+    expect(store.getState().ui.selectedBookingCategory).toBe('STAY');
+
+    store.dispatch(addRecentSearch('Switzerland'));
+    expect(store.getState().ui.recentSearches).toContain('Switzerland');
   });
 });
