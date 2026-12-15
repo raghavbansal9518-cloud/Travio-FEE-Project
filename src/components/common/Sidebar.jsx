@@ -1,10 +1,20 @@
 import { NavLink } from 'react-router-dom';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
 
 const Sidebar = () => {
   const [isMobileExpanded, setIsMobileExpanded] = useState(false);
   const { t } = useLanguage();
+
+  useEffect(() => {
+    const handleToggleDrawer = () => {
+      setIsMobileExpanded((prev) => !prev);
+    };
+    window.addEventListener('travio_toggle_mobile_sidebar', handleToggleDrawer);
+    return () => {
+      window.removeEventListener('travio_toggle_mobile_sidebar', handleToggleDrawer);
+    };
+  }, []);
 
   const handleBrandClick = () => {
     setIsMobileExpanded(false);
@@ -16,7 +26,15 @@ const Sidebar = () => {
   };
 
   return (
-    <aside className={`sidebar ${isMobileExpanded ? 'mobile-expanded' : ''}`}>
+    <>
+      {isMobileExpanded && (
+        <div
+          className="sidebar-mobile-backdrop"
+          onClick={closeMobileMenu}
+          aria-hidden="true"
+        />
+      )}
+      <aside className={`sidebar ${isMobileExpanded ? 'mobile-expanded' : ''}`}>
       {/* Branding & Mobile Expand Button */}
       <div className="sidebar-brand">
         <NavLink to="/dashboard" className="logo-link" onClick={handleBrandClick}>
@@ -121,6 +139,7 @@ const Sidebar = () => {
         </div>
       </nav>
     </aside>
+    </>
   );
 };
 

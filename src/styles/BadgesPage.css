@@ -1190,19 +1190,33 @@
 }
 
 @media (max-width: 1180px) {
+  .badges-filters {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
+
   .badges-layout {
     grid-template-columns: minmax(0, 1fr) 250px;
   }
 
   .badges-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 920px) {
+  .badges-hero__script {
+    display: none;
+  }
+
   .badges-toolbar {
     align-items: stretch;
     flex-direction: column;
+  }
+
+  .badges-filters {
+    flex-wrap: wrap;
+    overflow-x: visible;
   }
 
   .badges-search {
@@ -1214,7 +1228,7 @@
   }
 
   .badges-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   .badges-sidebar {
@@ -1255,8 +1269,8 @@
   }
 
   .badges-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 8px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
   }
 
   .badge-card {

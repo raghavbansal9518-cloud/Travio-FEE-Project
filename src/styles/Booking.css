@@ -907,6 +907,10 @@
   cursor: pointer;
   transition: all 0.25s ease;
   min-height: 82px;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -929,7 +933,10 @@
 .field-city-row {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .field-city-name {
@@ -3156,22 +3163,20 @@
   }
 
   .transport-selector-grid {
-    display: flex;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    padding-bottom: 8px;
-    gap: 12px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
   }
 
   .transport-tab-card {
-    min-width: 160px;
-    flex-shrink: 0;
-    scroll-snap-align: start;
+    min-width: 0;
   }
 
   .booking-engine-card {
     padding: 20px 16px;
     border-radius: 20px;
+    min-width: 0;
+    max-width: 100%;
   }
 
   .flight-fields-grid,
@@ -3182,7 +3187,7 @@
   .flight-form-grid,
   .stay-form-grid,
   .experience-form-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .booking-action-next-row {
@@ -3203,7 +3208,35 @@
   .bus-types-pill-group,
   .cab-types-pill-group {
     width: 100%;
-    overflow-x: auto;
+    flex-wrap: wrap;
+    overflow-x: visible;
+    gap: 8px;
+  }
+
+  .popular-destinations-bar {
+    flex-wrap: wrap;
+    overflow-x: visible;
+    gap: 10px;
+    padding: 12px 14px;
+  }
+
+  .destinations-pill-scroll {
+    flex-wrap: wrap;
+    max-width: 100%;
+  }
+
+  .glass-text-input,
+  .glass-date-input,
+  .hidden-native-select {
+    min-width: 0;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .booking-modal-backdrop {
+    padding: 10px;
+    align-items: flex-start;
+    overflow-y: auto;
   }
 
   .hotel-cards-grid,

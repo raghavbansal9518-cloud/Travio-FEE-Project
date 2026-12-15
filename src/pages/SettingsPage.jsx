@@ -250,8 +250,10 @@ export default function SettingsPage({ defaultTab = 'profile' }) {
               background: 'var(--card-bg)',
               border: '1px solid var(--border-color)',
               borderRadius: '20px',
-              padding: '2.5rem',
-              backdropFilter: 'blur(16px)'
+              padding: 'clamp(1.1rem, 4vw, 2.5rem)',
+              backdropFilter: 'blur(16px)',
+              minWidth: 0,
+              boxSizing: 'border-box'
             }}>
               <h2 style={{ fontSize: '1.4rem', fontWeight: 800, margin: '0 0 1.5rem 0', color: 'var(--text-dark)', display: 'flex', alignItems: 'center', gap: '10px' }}>
                 <span className="material-symbols-rounded" style={{ color: '#7c3aed' }}>badge</span>

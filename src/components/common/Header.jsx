@@ -58,6 +58,16 @@ export default function Header({ variant = '' }) {
 
   return (
     <header className={`top-header travio-top-header${variant ? ` top-header--${variant}` : ''}`}>
+      <button
+        type="button"
+        className="travio-icon-circle-btn travio-mobile-menu-btn"
+        onClick={() => window.dispatchEvent(new CustomEvent('travio_toggle_mobile_sidebar'))}
+        aria-label="Open navigation menu"
+        title="Menu"
+      >
+        <span className="material-symbols-rounded" style={{ fontSize: '20px' }}>menu</span>
+      </button>
+
       {variant === 'dashboard' ? (
         <div className="travio-header-spacer" />
       ) : (

@@ -844,9 +844,12 @@
   .dest-tab-bar {
     width: 100%;
     max-width: 100%;
-    overflow-x: auto;
+    flex-wrap: wrap;
+    overflow-x: visible;
     justify-content: flex-start;
-    scrollbar-width: none;
+    gap: 6px;
+    padding: 6px;
+    border-radius: 16px;
   }
   .dest-tab-btn {
     padding: 8px 14px;

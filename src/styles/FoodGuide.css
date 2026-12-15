@@ -111,8 +111,11 @@
 .fg-hero-content {
   position: relative;
   z-index: 2;
-  padding: 3.5rem clamp(24px, 5vw, 60px);
+  padding: 3.5rem clamp(18px, 5vw, 60px);
+  width: 100%;
+  min-width: 0;
   max-width: 820px;
+  box-sizing: border-box;
 }
 
 .fg-badge-pill {
@@ -128,6 +131,8 @@
   font-weight: 700;
   letter-spacing: 1.5px;
   text-transform: uppercase;
+  max-width: 100%;
+  white-space: normal;
   margin-bottom: 1.2rem;
   box-shadow: 0 0 16px rgba(139, 92, 246, 0.25);
 }
@@ -286,6 +291,58 @@
 @media (max-width: 1024px) {
   .fg-hero-floating-decor {
     display: none;
+  }
+
+  .fg-chips-row {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
+}
+
+@media (max-width: 640px) {
+  .fg-hero {
+    min-height: auto;
+    margin: 0.75rem 0 1.25rem;
+    border-radius: 20px;
+  }
+
+  .fg-hero-content {
+    padding: 1.5rem 1rem;
+  }
+
+  .fg-hero h1 {
+    font-size: clamp(1.55rem, 6.8vw, 2.2rem);
+    overflow-wrap: break-word;
+  }
+
+  .fg-search-trail-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .btn-launch-trail,
+  .btn-saved-trails {
+    width: 100%;
+    white-space: normal;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .fg-view-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    width: 100%;
+    max-width: 100%;
+    border-radius: 18px;
+    justify-content: center;
+  }
+
+  .fg-view-tab-btn {
+    flex: 1 1 130px;
+    justify-content: center;
+    padding: 10px 12px;
+    font-size: 13px;
+    white-space: normal;
   }
 }
 
