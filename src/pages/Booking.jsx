@@ -28,7 +28,7 @@ export default function Booking({ initialCategory = 'MOVE', initialTransport = '
   }, [initialCategory, dispatch]);
 
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo(0, 0);
   }, [activeCategory]);
 
   useEffect(() => {

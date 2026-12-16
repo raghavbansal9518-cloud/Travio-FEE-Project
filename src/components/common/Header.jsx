@@ -6,6 +6,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import { useTravel } from '../../context/TravelContext';
 import { getCurrentUser, getInitials, logoutCurrentUser } from '../../services/userProfileService';
 import { markNotificationsRead, addRecentSearch } from '../../store/uiSlice';
+import { prefetchRoute } from '../../utils/routePrefetch';
 
 export default function Header({ variant = '' }) {
   const navigate = useNavigate();
@@ -15,6 +16,7 @@ export default function Header({ variant = '' }) {
   const travel = useTravel();
   const wishlistCount = Array.isArray(travel?.wishlist) ? travel.wishlist.length : 0;
   const tripItemsCount = Number(travel?.tripItemsCount) || 0;
+  const bookingsCount = Number(travel?.bookingsCount) || 0;
   const unlockedBadgesCount = Number(travel?.unlockedBadgesCount) || 0;
 
   const [showNotifications, setShowNotifications] = useState(false);
@@ -142,6 +144,8 @@ export default function Header({ variant = '' }) {
           aria-label="Unified Trip Planner"
           title={`Unified Trip Itinerary${tripItemsCount > 0 ? ` (${tripItemsCount})` : ''}`}
           className="travio-icon-circle-btn travio-wishlist-btn"
+          onMouseEnter={() => prefetchRoute('/trip-planner')}
+          onFocus={() => prefetchRoute('/trip-planner')}
         >
           <span className="material-symbols-rounded" style={{ fontSize: '20px' }}>luggage</span>
           {tripItemsCount > 0 && (
@@ -155,6 +159,8 @@ export default function Header({ variant = '' }) {
           aria-label={t('nav.wishlist', 'Wishlist')}
           title={`${t('nav.wishlist', 'Wishlist')}${wishlistCount > 0 ? ` (${wishlistCount})` : ''}`}
           className="travio-icon-circle-btn travio-wishlist-btn"
+          onMouseEnter={() => prefetchRoute('/wishlist')}
+          onFocus={() => prefetchRoute('/wishlist')}
         >
           <span className="material-symbols-rounded" style={{ fontSize: '20px' }}>favorite</span>
           {wishlistCount > 0 && (
@@ -172,6 +178,18 @@ export default function Header({ variant = '' }) {
               type="button"
               className={`travio-profile-trigger ${showProfileMenu ? 'is-open' : ''}`}
               onClick={() => setShowProfileMenu((prev) => !prev)}
+              onMouseEnter={() => {
+                prefetchRoute('/profile');
+                prefetchRoute('/bookings');
+                prefetchRoute('/badges');
+                prefetchRoute('/settings');
+              }}
+              onFocus={() => {
+                prefetchRoute('/profile');
+                prefetchRoute('/bookings');
+                prefetchRoute('/badges');
+                prefetchRoute('/settings');
+              }}
               aria-expanded={showProfileMenu}
               aria-label="User Profile and Menu"
             >
@@ -216,6 +234,21 @@ export default function Header({ variant = '' }) {
                   className="travio-menu-item"
                   onClick={() => {
                     setShowProfileMenu(false);
+                    navigate('/bookings');
+                  }}
+                >
+                  <span className="material-symbols-rounded" style={{ fontSize: '19px', color: '#38bdf8' }}>confirmation_number</span>
+                  <span>{t('nav.myBookings', 'My Bookings')}</span>
+                  {bookingsCount > 0 && (
+                    <span className="travio-menu-badge-pill travio-menu-badge-pill--blue">{bookingsCount}</span>
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  className="travio-menu-item"
+                  onClick={() => {
+                    setShowProfileMenu(false);
                     navigate('/badges');
                   }}
                 >
@@ -225,6 +258,20 @@ export default function Header({ variant = '' }) {
                     <span className="travio-menu-badge-pill">{unlockedBadgesCount}</span>
                   )}
                 </button>
+
+                <button
+                  type="button"
+                  className="travio-menu-item"
+                  onClick={() => {
+                    setShowProfileMenu(false);
+                    navigate('/settings');
+                  }}
+                >
+                  <span className="material-symbols-rounded" style={{ fontSize: '19px', color: '#94a3b8' }}>settings</span>
+                  <span>{t('nav.settings', 'Settings')}</span>
+                </button>
+
+                <div className="travio-menu-divider" role="separator" />
 
                 <button
                   type="button"

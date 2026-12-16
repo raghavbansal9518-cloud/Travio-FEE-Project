@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '../context/LanguageContext';
+import { prefetchRoute } from '../utils/routePrefetch';
 import '../styles/LandingPage.css';
 
 const LandingPage = ({ onComplete }) => {
@@ -9,9 +10,10 @@ const LandingPage = ({ onComplete }) => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    // Small delay ensures the browser paints before we trigger the CSS fade-in
+    // Small delay ensures the browser paints before we trigger the CSS fade-in and warm up Dashboard chunk
     const timer = setTimeout(() => {
       setIsLoaded(true);
+      prefetchRoute('/dashboard');
     }, 100);
     return () => clearTimeout(timer);
   }, []);

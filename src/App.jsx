@@ -1,29 +1,30 @@
-import { Suspense, lazy } from 'react';
+import { Suspense, lazy, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Outlet, Navigate } from 'react-router-dom';
 import { Provider } from 'react-redux';
 import store from './store/store';
+import { routeLoaders, scheduleIdleRoutePrefetch } from './utils/routePrefetch';
 
 // Core Entry Pages
 import LandingPage from './pages/LandingPage';
 
 // Lazy-loaded Route Pages for Code Splitting
-const Dashboard = lazy(() => import('./pages/Dashboard'));
-const AuthPage = lazy(() => import('./pages/AuthPage'));
-const GeoWeather = lazy(() => import('./pages/GeoWeather'));
-const Explore = lazy(() => import('./pages/Explore'));
-const DestinationDetails = lazy(() => import('./pages/DestinationDetails'));
-const BookingsPage = lazy(() => import('./pages/BookingsPage'));
-const Booking = lazy(() => import('./pages/Booking'));
-const TripPlannerPage = lazy(() => import('./pages/TripPlannerPage'));
-const FoodGuide = lazy(() => import('./pages/FoodGuide'));
-const Activities = lazy(() => import('./pages/Activities'));
-const WishlistPage = lazy(() => import('./pages/WishlistPage'));
-const JournalPage = lazy(() => import('./pages/JournalPage'));
-const JournalStoryPage = lazy(() => import('./pages/JournalStoryPage'));
-const BadgesPage = lazy(() => import('./pages/BadgesPage'));
-const SettingsPage = lazy(() => import('./pages/SettingsPage'));
-const ProfilePage = lazy(() => import('./pages/ProfilePage'));
-const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
+const Dashboard = lazy(routeLoaders.dashboard);
+const AuthPage = lazy(routeLoaders.auth);
+const GeoWeather = lazy(routeLoaders.geoWeather);
+const Explore = lazy(routeLoaders.explore);
+const DestinationDetails = lazy(routeLoaders.destinationDetails);
+const BookingsPage = lazy(routeLoaders.bookings);
+const Booking = lazy(routeLoaders.booking);
+const TripPlannerPage = lazy(routeLoaders.tripPlanner);
+const FoodGuide = lazy(routeLoaders.foodGuide);
+const Activities = lazy(routeLoaders.activities);
+const WishlistPage = lazy(routeLoaders.wishlist);
+const JournalPage = lazy(routeLoaders.journal);
+const JournalStoryPage = lazy(routeLoaders.journalStory);
+const BadgesPage = lazy(routeLoaders.badges);
+const SettingsPage = lazy(routeLoaders.settings);
+const ProfilePage = lazy(routeLoaders.profile);
+const NotFoundPage = lazy(routeLoaders.notFound);
 
 // Layout & Shell Components
 import Sidebar from './components/common/Sidebar';
@@ -61,6 +62,8 @@ function RouteLoadingFallback() {
 }
 
 function MainLayout() {
+  useEffect(() => scheduleIdleRoutePrefetch(), []);
+
   return (
     <div className="page-layout home-theme">
       <Sidebar />

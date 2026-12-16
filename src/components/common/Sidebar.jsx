@@ -1,6 +1,7 @@
 import { NavLink } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
+import { prefetchRoute } from '../../utils/routePrefetch';
 
 const Sidebar = () => {
   const [isMobileExpanded, setIsMobileExpanded] = useState(false);
@@ -62,13 +63,13 @@ const Sidebar = () => {
       <nav className="sidebar-nav" aria-label="Main navigation">
         <ul className="nav-list">
           <li>
-            <NavLink to="/dashboard" onClick={closeMobileMenu}>
+            <NavLink to="/dashboard" onClick={closeMobileMenu} onMouseEnter={() => prefetchRoute('/dashboard')} onFocus={() => prefetchRoute('/dashboard')}>
               <span className="material-symbols-rounded">home</span>
               <span className="nav-text">{t('nav.home', 'Home')}</span>
             </NavLink>
           </li>
           <li>
-            <NavLink to="/explore" onClick={closeMobileMenu}>
+            <NavLink to="/explore" onClick={closeMobileMenu} onMouseEnter={() => prefetchRoute('/explore')} onFocus={() => prefetchRoute('/explore')}>
               <span className="material-symbols-rounded">explore</span>
               <span className="nav-text">{t('nav.explore', 'Explore')}</span>
             </NavLink>
@@ -77,46 +78,40 @@ const Sidebar = () => {
           <li className="nav-divider" role="separator" aria-hidden="true" />
 
           <li>
-            <NavLink to="/booking" onClick={closeMobileMenu}>
+            <NavLink to="/booking" onClick={closeMobileMenu} onMouseEnter={() => prefetchRoute('/booking')} onFocus={() => prefetchRoute('/booking')}>
               <span className="material-symbols-rounded">airplane_ticket</span>
               <span className="nav-text">{t('nav.bookTrip', 'Book a Trip')}</span>
             </NavLink>
           </li>
           <li>
-            <NavLink to="/trip-planner" onClick={closeMobileMenu}>
+            <NavLink to="/trip-planner" onClick={closeMobileMenu} onMouseEnter={() => prefetchRoute('/trip-planner')} onFocus={() => prefetchRoute('/trip-planner')}>
               <span className="material-symbols-rounded">luggage</span>
               <span className="nav-text">Trip Planner</span>
             </NavLink>
           </li>
           <li>
-            <NavLink to="/geoweather" onClick={closeMobileMenu}>
+            <NavLink to="/geoweather" onClick={closeMobileMenu} onMouseEnter={() => prefetchRoute('/geoweather')} onFocus={() => prefetchRoute('/geoweather')}>
               <span className="material-symbols-rounded">travel_explore</span>
               <span className="nav-text">{t('nav.geoWeather', 'GeoWeather')}</span>
             </NavLink>
           </li>
           <li>
-            <NavLink to="/food-guide" onClick={closeMobileMenu}>
+            <NavLink to="/food-guide" onClick={closeMobileMenu} onMouseEnter={() => prefetchRoute('/food-guide')} onFocus={() => prefetchRoute('/food-guide')}>
               <span className="material-symbols-rounded">restaurant</span>
               <span className="nav-text">{t('nav.foodGuide', 'Food Guide')}</span>
             </NavLink>
           </li>
           <li>
-            <NavLink to="/journal" onClick={closeMobileMenu}>
+            <NavLink to="/journal" onClick={closeMobileMenu} onMouseEnter={() => prefetchRoute('/journal')} onFocus={() => prefetchRoute('/journal')}>
               <span className="material-symbols-rounded">menu_book</span>
               <span className="nav-text">{t('nav.journal', 'Journal')}</span>
-            </NavLink>
-          </li>
-          <li>
-            <NavLink to="/settings" onClick={closeMobileMenu}>
-              <span className="material-symbols-rounded">settings</span>
-              <span className="nav-text">{t('nav.settings', 'Settings')}</span>
             </NavLink>
           </li>
         </ul>
 
         <div className="sidebar-bottom">
           <div className="premium-section">
-            <NavLink to="/membership" className="premium-btn" onClick={closeMobileMenu}>
+            <NavLink to="/membership" className="premium-btn" onClick={closeMobileMenu} onMouseEnter={() => prefetchRoute('/membership')} onFocus={() => prefetchRoute('/membership')}>
               <span className="material-symbols-rounded">workspace_premium</span>
               <span className="nav-text">{t('nav.getPremium', 'Get Premium')}</span>
             </NavLink>

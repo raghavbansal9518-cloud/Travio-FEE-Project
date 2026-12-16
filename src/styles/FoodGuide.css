@@ -247,7 +247,7 @@
   border: 1px solid var(--fg-border);
   border-radius: 18px;
   padding: 16px 20px;
-  backdrop-filter: blur(16px);
+  backdrop-filter: blur(8px);
   box-shadow: 0 16px 36px rgba(0, 0, 0, 0.5), var(--fg-glow);
   display: flex;
   align-items: center;
@@ -1193,7 +1193,7 @@
   position: fixed;
   inset: 0;
   background: rgba(5, 4, 11, 0.92);
-  backdrop-filter: blur(16px);
+  backdrop-filter: blur(8px);
   z-index: 1050;
   display: grid;
   place-items: center;
@@ -2031,7 +2031,7 @@
   border: 1.5px solid rgba(168, 85, 247, 0.45);
   padding: 8px 18px;
   border-radius: 999px;
-  backdrop-filter: blur(16px);
+  backdrop-filter: blur(8px);
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45), 0 0 15px rgba(168, 85, 247, 0.15);
   transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
   position: relative;
@@ -2108,7 +2108,7 @@
   transform: translateX(-50%);
   width: min(94vw, 1140px);
   background: rgba(14, 11, 24, 0.94);
-  backdrop-filter: blur(20px);
+  backdrop-filter: blur(8px);
   border: 1.5px solid rgba(168, 85, 247, 0.55);
   box-shadow: 0 16px 48px rgba(0, 0, 0, 0.75), 0 0 24px rgba(168, 85, 247, 0.35);
   border-radius: 20px;
@@ -2346,7 +2346,7 @@
   border: 1.5px solid rgba(168, 85, 247, 0.35);
   padding: 6px;
   border-radius: 999px;
-  backdrop-filter: blur(16px);
+  backdrop-filter: blur(8px);
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
   gap: 8px;
 }
@@ -2549,7 +2549,7 @@
   align-items: center;
   background: rgba(14, 10, 26, 0.85);
   border: 1.5px solid rgba(168, 85, 247, 0.4);
-  backdrop-filter: blur(16px);
+  backdrop-filter: blur(8px);
   padding: 18px 24px;
   border-radius: 20px;
   gap: 20px;

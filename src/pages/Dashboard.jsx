@@ -8,6 +8,7 @@ import { useTravel } from '../context/TravelContext';
 import { useLanguage } from '../context/LanguageContext';
 import { getCurrentUser } from '../services/userProfileService';
 import { calculateTravelStats } from '../services/badgeService';
+import { prefetchRoute } from '../utils/routePrefetch';
 import '../styles/Dashboard.css';
 
 // Slideshow items for the Travel Highlights hero card
@@ -440,6 +441,8 @@ const Dashboard = () => {
                   key={action.id}
                   type="button"
                   className="quick-action-tile"
+                  onMouseEnter={() => prefetchRoute(action.route)}
+                  onFocus={() => prefetchRoute(action.route)}
                   onClick={() => navigate(action.route)}
                 >
                   <span className="material-symbols-rounded quick-action-icon">{action.icon}</span>

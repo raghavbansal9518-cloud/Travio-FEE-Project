@@ -180,13 +180,17 @@ describe('Interactive UI Forms & Modals', () => {
     const sidebar = container.querySelector('aside.sidebar');
     expect(sidebar).not.toHaveClass('mobile-expanded');
     expect(sidebar.querySelector('a[href="/badges"]')).toBeNull();
+    expect(sidebar.querySelector('a[href="/settings"]')).toBeNull();
+    expect(sidebar.querySelector('a[href="/booking"]')).not.toBeNull();
     expect(sidebar.querySelector('a[href="/membership"].premium-btn')).not.toBeNull();
 
     fireEvent.click(screen.getByRole('button', { name: /User Profile and Menu/i }));
     const profileMenu = container.querySelector('.travio-profile-menu');
     expect(profileMenu).not.toBeNull();
     expect(profileMenu).toHaveTextContent(/Profile/i);
+    expect(profileMenu).toHaveTextContent(/My Bookings/i);
     expect(profileMenu).toHaveTextContent(/Badges/i);
+    expect(profileMenu).toHaveTextContent(/Settings/i);
     expect(profileMenu).toHaveTextContent(/Logout/i);
 
     fireEvent.click(screen.getByRole('button', { name: /Open navigation menu/i }));

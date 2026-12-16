@@ -43,7 +43,7 @@ export default function Explore() {
   }, [searchParams]);
 
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo(0, 0);
   }, []);
 
   // Calculate active filter count for badge
