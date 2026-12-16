@@ -13,6 +13,8 @@ import AuthPage from '../src/pages/AuthPage';
 import LanguageSelector from '../src/components/common/LanguageSelector';
 import Header from '../src/components/common/Header';
 import Sidebar from '../src/components/common/Sidebar';
+import FlightBooking from '../src/components/booking/FlightBooking';
+import StaySection from '../src/components/booking/StaySection';
 import { loginDemoAccount } from '../src/services/userProfileService';
 
 function PassengerFormWrapper() {
@@ -214,5 +216,73 @@ describe('Interactive UI Forms & Modals', () => {
     expect(container.querySelector('.travio-live-dot-badge')).not.toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /Notifications/i }));
     expect(container.querySelector('.travio-live-dot-badge')).toBeNull();
+  });
+
+  it('allows changing number of travelers in FlightBooking and scales selected booking total', () => {
+    loginDemoAccount();
+    const onSelectBookingItem = vi.fn();
+
+    render(
+      <Provider store={store}>
+        <LanguageProvider>
+          <TravelProvider>
+            <FlightBooking onSelectBookingItem={onSelectBookingItem} />
+          </TravelProvider>
+        </LanguageProvider>
+      </Provider>
+    );
+
+    const travelersBtn = screen.getByRole('button', { name: /Select travelers/i });
+    expect(travelersBtn).toHaveAttribute('aria-expanded', 'false');
+    expect(travelersBtn).toHaveTextContent('1');
+    expect(travelersBtn).toHaveTextContent(/Traveler/i);
+
+    fireEvent.click(travelersBtn);
+    expect(travelersBtn).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('dialog', { name: /TRAVELERS/i })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Increase adults/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Increase children/i }));
+
+    expect(travelersBtn).toHaveTextContent('3');
+    expect(travelersBtn).toHaveTextContent(/Travelers/i);
+
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(travelersBtn).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByRole('dialog', { name: /TRAVELERS/i })).not.toBeInTheDocument();
+
+    const selectButtons = screen.getAllByRole('button', { name: /Select Flight/i });
+    fireEvent.click(selectButtons[0]);
+    expect(onSelectBookingItem).toHaveBeenCalledTimes(1);
+    expect(onSelectBookingItem.mock.calls[0][0].travelersCount).toBe(3);
+  });
+
+  it('allows changing guests and rooms in StaySection and closes on outside click', () => {
+    loginDemoAccount();
+    render(
+      <Provider store={store}>
+        <LanguageProvider>
+          <TravelProvider>
+            <StaySection onSelectBookingItem={vi.fn()} />
+          </TravelProvider>
+        </LanguageProvider>
+      </Provider>
+    );
+
+    const guestsBtn = screen.getByRole('button', { name: /Select guests and rooms/i });
+    expect(guestsBtn).toHaveAttribute('aria-expanded', 'false');
+
+    fireEvent.click(guestsBtn);
+    expect(guestsBtn).toHaveAttribute('aria-expanded', 'true');
+
+    fireEvent.click(screen.getByRole('button', { name: /Increase rooms/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Increase adults/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Increase children/i }));
+
+    expect(guestsBtn).toHaveTextContent(/2 Room • 3 Adults/i);
+    expect(guestsBtn).toHaveTextContent(/\+1 Child/i);
+
+    fireEvent.mouseDown(document.body);
+    expect(guestsBtn).toHaveAttribute('aria-expanded', 'false');
   });
 });
