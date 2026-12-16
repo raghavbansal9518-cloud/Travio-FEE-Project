@@ -1,3 +1,3 @@
-import { createVercelHandler } from '../server/apiProxy.js';
+import { createVercelHandler } from './_proxy.js';
 
 export default createVercelHandler('/api/gemini');

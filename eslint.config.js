@@ -42,7 +42,7 @@ export default [
     }
   },
   {
-    files: ['server.js', 'server/**/*.js', 'api/**/*.js', 'vite.config.js', 'vitest.config.js', 'eslint.config.js'],
+    files: ['server.js', 'api/**/*.js', 'vite.config.js', 'vitest.config.js', 'eslint.config.js'],
     languageOptions: {
       ecmaVersion: 2022,
       sourceType: 'module',

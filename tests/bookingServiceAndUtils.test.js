@@ -25,7 +25,7 @@ import {
   checkLivePNR,
   checkLiveTrainTracking
 } from '../src/services/bookingService';
-import { handleApiProxy } from '../server/apiProxy';
+import { handleApiProxy } from '../api/_proxy.js';
 import { buildGooglePlacePhotoUrl, parseGeminiJsonResponse } from '../src/services/apiService';
 import store from '../src/store/store';
 import { setSelectedBookingCategory, addRecentSearch } from '../src/store/uiSlice';
