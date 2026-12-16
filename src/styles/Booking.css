@@ -1072,6 +1072,11 @@
 }
 
 /* Traveler Selector */
+.travelers-field-block {
+  overflow: visible;
+  z-index: 40;
+}
+
 .traveler-selector-btn {
   background: transparent;
   border: none;
@@ -1116,7 +1121,7 @@
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6), 0 0 20px rgba(56, 189, 248, 0.2);
-  z-index: 50;
+  z-index: 120;
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -3231,6 +3236,12 @@
     min-width: 0;
     width: 100%;
     max-width: 100%;
+  }
+
+  .glass-travelers-popover {
+    left: 0;
+    right: auto;
+    width: min(260px, 100%);
   }
 
   .booking-modal-backdrop {
