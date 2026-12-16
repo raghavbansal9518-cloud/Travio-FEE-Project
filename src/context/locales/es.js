@@ -4738,7 +4738,9 @@ const es = {
     "Zero Carbon Emission": "Cero Emisiones de Carbono",
     "WiFi Hotspot & Sanitized Kit": "WiFi y Kit Desinfectado",
     "17th Century Indo-Portuguese Palace": "Palacio Indo-Portugués del Siglo XVII",
-    "Unified Trip": "Viaje Unificado"
+    "Unified Trip": "Viaje Unificado",
+    "From snow-capped Himalayan peaks to tranquil tropical lagoons, explore your way.": "Desde los picos nevados del Himalaya hasta tranquilas lagunas tropicales, explora a tu manera.",
+    "Curated travel itineraries, world-class stays, and authentic cultural wonders.": "Itinerarios de viaje seleccionados, alojamientos de primer nivel y maravillas culturales auténticas."
   }
 };
 
