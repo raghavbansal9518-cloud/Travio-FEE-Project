@@ -102,6 +102,7 @@ export default function DestinationDetails() {
 
   useEffect(() => {
     window.scrollTo(0, 0);
+    setActiveTab('overview');
 
     // If local match exists, use it immediately
     const local = findLocalDestination(id);
