@@ -33,12 +33,33 @@ export default function StaySection({ onSelectBookingItem }) {
   const [allHotels, setAllHotels] = useState(HOTELS_DATA);
   const [isLiveInventory, setIsLiveInventory] = useState(false);
   const latestSearchIdRef = useRef(0);
+  const guestsRef = useRef(null);
 
   useEffect(() => {
     return () => {
       latestSearchIdRef.current += 1;
     };
   }, []);
+
+  useEffect(() => {
+    if (!showGuestsDropdown) return undefined;
+    const handleOutsideClick = (event) => {
+      if (guestsRef.current && !guestsRef.current.contains(event.target)) {
+        setShowGuestsDropdown(false);
+      }
+    };
+    const handleEscape = (event) => {
+      if (event.key === 'Escape') {
+        setShowGuestsDropdown(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutsideClick);
+    document.addEventListener('keydown', handleEscape);
+    return () => {
+      document.removeEventListener('mousedown', handleOutsideClick);
+      document.removeEventListener('keydown', handleEscape);
+    };
+  }, [showGuestsDropdown]);
 
   // Synchronous 0ms update on pill or date selection (no blocking /api/gemini spinner on mount or click)
   useEffect(() => {
@@ -193,12 +214,23 @@ export default function StaySection({ onSelectBookingItem }) {
             </div>
 
             {/* ROOMS & GUESTS */}
-            <div className="flight-field-block travelers-field-block">
+            <div
+              ref={guestsRef}
+              className="flight-field-block travelers-field-block"
+              onClick={(e) => {
+                if (e.target.closest('.glass-travelers-popover') || e.target.closest('.traveler-selector-btn')) {
+                  return;
+                }
+                setShowGuestsDropdown(prev => !prev);
+              }}
+            >
               <span className="field-subhead">{t('GUESTS & ROOMS', 'GUESTS & ROOMS')}</span>
               <button
                 type="button"
                 className="traveler-selector-btn"
-                onClick={() => setShowGuestsDropdown(!showGuestsDropdown)}
+                aria-label={t('Select guests and rooms')}
+                aria-expanded={showGuestsDropdown}
+                onClick={() => setShowGuestsDropdown(prev => !prev)}
               >
                 <div className="traveler-val-wrap">
                   <span className="traveler-count-big" style={{ fontSize: '18px' }}>
@@ -212,7 +244,12 @@ export default function StaySection({ onSelectBookingItem }) {
               </button>
 
               {showGuestsDropdown && (
-                <div className="glass-travelers-popover">
+                <div
+                  className="glass-travelers-popover"
+                  role="dialog"
+                  aria-label={t('GUESTS & ROOMS', 'GUESTS & ROOMS')}
+                  onClick={(e) => e.stopPropagation()}
+                >
                   <div className="traveler-counter-row">
                     <div>
                       <div className="traveler-type-title">{t('Rooms')}</div>
@@ -222,8 +259,9 @@ export default function StaySection({ onSelectBookingItem }) {
                       <button
                         type="button"
                         className="counter-btn"
+                        aria-label={t('Decrease rooms')}
                         disabled={roomsGuests.rooms <= 1}
-                        onClick={() => setRoomsGuests(p => ({ ...p, rooms: p.rooms - 1 }))}
+                        onClick={() => setRoomsGuests(p => ({ ...p, rooms: Math.max(1, p.rooms - 1) }))}
                       >
                         -
                       </button>
@@ -231,6 +269,7 @@ export default function StaySection({ onSelectBookingItem }) {
                       <button
                         type="button"
                         className="counter-btn"
+                        aria-label={t('Increase rooms')}
                         onClick={() => setRoomsGuests(p => ({ ...p, rooms: p.rooms + 1 }))}
                       >
                         +
@@ -247,8 +286,9 @@ export default function StaySection({ onSelectBookingItem }) {
                       <button
                         type="button"
                         className="counter-btn"
+                        aria-label={t('Decrease adults')}
                         disabled={roomsGuests.adults <= 1}
-                        onClick={() => setRoomsGuests(p => ({ ...p, adults: p.adults - 1 }))}
+                        onClick={() => setRoomsGuests(p => ({ ...p, adults: Math.max(1, p.adults - 1) }))}
                       >
                         -
                       </button>
@@ -256,6 +296,7 @@ export default function StaySection({ onSelectBookingItem }) {
                       <button
                         type="button"
                         className="counter-btn"
+                        aria-label={t('Increase adults')}
                         onClick={() => setRoomsGuests(p => ({ ...p, adults: p.adults + 1 }))}
                       >
                         +
@@ -272,8 +313,9 @@ export default function StaySection({ onSelectBookingItem }) {
                       <button
                         type="button"
                         className="counter-btn"
+                        aria-label={t('Decrease children')}
                         disabled={roomsGuests.children <= 0}
-                        onClick={() => setRoomsGuests(p => ({ ...p, children: p.children - 1 }))}
+                        onClick={() => setRoomsGuests(p => ({ ...p, children: Math.max(0, p.children - 1) }))}
                       >
                         -
                       </button>
@@ -281,6 +323,7 @@ export default function StaySection({ onSelectBookingItem }) {
                       <button
                         type="button"
                         className="counter-btn"
+                        aria-label={t('Increase children')}
                         onClick={() => setRoomsGuests(p => ({ ...p, children: p.children + 1 }))}
                       >
                         +
