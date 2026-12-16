@@ -22,6 +22,29 @@ The platform brings multiple travel-related services together, making travel pla
 - Integrated trip planning and booking.
 - Interactive maps and weather information.
 - Travel journals, wishlists, and achievement badges.
+
+---
+
+## Visual Showcase
+
+<div align="center">
+
+*A unified dark-glassmorphism travel workspace built for discovery, live weather intelligence, and seamless booking.*
+
+| **Personalized Travel Dashboard** | **Explore Global Destinations** |
+| :---: | :---: |
+| <img src="docs/screenshots/homepage.png" alt="Travio Homepage Dashboard" width="100%" /> | <img src="docs/screenshots/explore.png" alt="Travio Explore Destinations" width="100%" /> |
+| *Curated highlights, trip calendar, live weather card, and travel stats* | *Instant destination search, filters, surprise picks, and themed vibes* |
+
+| **Book a Trip — Reservation Engine** | **GeoWeather & Interactive Map** |
+| :---: | :---: |
+| <img src="docs/screenshots/book-a-trip.png" alt="Travio Book a Trip Engine" width="100%" /> | <img src="docs/screenshots/geo-weather.png" alt="Travio GeoWeather Forecast" width="100%" /> |
+| *Flights, trains, buses, cabs, luxury stays, and guided experiences* | *Live Open-Meteo forecasts paired with interactive Leaflet mapping* |
+
+</div>
+
+---
+
 ## Features and Functionalities
 
 ### 1. Authentication and User Management
