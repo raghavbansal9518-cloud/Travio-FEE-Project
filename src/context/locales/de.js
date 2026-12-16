@@ -4717,7 +4717,28 @@ const de = {
     "Sleeper Buses": "Schlafbusse",
     "Live GPS Tracking": "Live-GPS-Tracking",
     "5-Star Beachfront Luxury": "5-Sterne-Strandluxus",
-    "Heritage Luxury": "Traditionsreicher Luxus"
+    "Heritage Luxury": "Traditionsreicher Luxus",
+    "Kashmir": "Kaschmir",
+    "Himachal Pradesh": "Himachal Pradesh",
+    "Rajasthan": "Rajasthan",
+    "Discover places worth travelling to, from iconic wonders to uncharted hidden gems.": "Entdecken Sie sehenswerte Orte, von weltberühmten Wundern bis zu unentdeckten Geheimtipps.",
+    "3rd AC": "3. Klasse AC",
+    "2nd AC": "2. Klasse AC",
+    "1st AC": "1. Klasse AC",
+    "Sleeper": "Schlafwagen",
+    "Semi High-Speed (130 km/h)": "Halbhochgeschwindigkeit (130 km/h)",
+    "Overnight Superfast": "Nacht-Schnellzug",
+    "Volvo Buses": "Volvo-Busse",
+    "Electric Buses": "Elektrobusse",
+    "Electric": "Elektrisch",
+    "Volvo": "Volvo AC",
+    "In-Seat USB Charging": "USB-Anschluss am Sitz",
+    "Doorstep Pickup": "Abholung an der Haustür",
+    "Top Rated Highway Chauffeur": "Top-bewerteter Autobahnfahrer",
+    "Zero Carbon Emission": "Null CO2-Emissionen",
+    "WiFi Hotspot & Sanitized Kit": "WLAN-Hotspot & Hygiene-Set",
+    "17th Century Indo-Portuguese Palace": "Indo-Portugiesischer Palast (17. Jh.)",
+    "Unified Trip": "Kombinierte Reise"
   }
 };
 

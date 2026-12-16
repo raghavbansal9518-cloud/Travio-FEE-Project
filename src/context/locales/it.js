@@ -4717,7 +4717,28 @@ const it = {
     "Sleeper Buses": "Autobus Cuccetta",
     "Live GPS Tracking": "Tracciamento GPS Live",
     "5-Star Beachfront Luxury": "Lusso 5 Stelle Fronte Mare",
-    "Heritage Luxury": "Lusso Storico"
+    "Heritage Luxury": "Lusso Storico",
+    "Kashmir": "Kashmir",
+    "Himachal Pradesh": "Himachal Pradesh",
+    "Rajasthan": "Rajasthan",
+    "Discover places worth travelling to, from iconic wonders to uncharted hidden gems.": "Scopri luoghi che meritano il viaggio, dalle meraviglie iconiche alle gemme nascoste inesplorate.",
+    "3rd AC": "3ª Classe AC",
+    "2nd AC": "2ª Classe AC",
+    "1st AC": "1ª Classe AC",
+    "Sleeper": "Cuccetta",
+    "Semi High-Speed (130 km/h)": "Semi-Alta Velocità (130 km/h)",
+    "Overnight Superfast": "Notturno Superveloce",
+    "Volvo Buses": "Autobus Volvo",
+    "Electric Buses": "Autobus Elettrici",
+    "Electric": "Elettrico",
+    "Volvo": "Volvo AC",
+    "In-Seat USB Charging": "Ricarica USB al Posto",
+    "Doorstep Pickup": "Ritiro a Domicilio",
+    "Top Rated Highway Chauffeur": "Autista Autostradale Più Votato",
+    "Zero Carbon Emission": "Zero Emissioni di Carbonio",
+    "WiFi Hotspot & Sanitized Kit": "Hotspot WiFi & Kit Igienizzato",
+    "17th Century Indo-Portuguese Palace": "Palazzo Indo-Portoghese del XVII Secolo",
+    "Unified Trip": "Viaggio Unificato"
   }
 };
 

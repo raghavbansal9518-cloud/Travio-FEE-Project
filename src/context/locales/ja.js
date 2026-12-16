@@ -4717,7 +4717,28 @@ const ja = {
     "Sleeper Buses": "寝台バス",
     "Live GPS Tracking": "リアルタイムGPS追跡",
     "5-Star Beachfront Luxury": "5つ星ビーチフロント・ラグジュアリー",
-    "Heritage Luxury": "伝統の高級ホテル"
+    "Heritage Luxury": "伝統の高級ホテル",
+    "Kashmir": "カシミール",
+    "Himachal Pradesh": "ヒマーチャル・プラデーシュ州",
+    "Rajasthan": "ラージャスターン州",
+    "Discover places worth travelling to, from iconic wonders to uncharted hidden gems.": "象徴的な名所からまだ見ぬ隠れた秘境まで、旅する価値のある場所を見つけよう。",
+    "3rd AC": "3等AC寝台",
+    "2nd AC": "2等AC寝台",
+    "1st AC": "1等AC個室",
+    "Sleeper": "寝台",
+    "Semi High-Speed (130 km/h)": "準高速鉄道 (130 km/h)",
+    "Overnight Superfast": "夜行特快列車",
+    "Volvo Buses": "ボルボバス",
+    "Electric Buses": "電気バス",
+    "Electric": "電気",
+    "Volvo": "ボルボ AC",
+    "In-Seat USB Charging": "座席USB充電対応",
+    "Doorstep Pickup": "玄関先ピックアップ",
+    "Top Rated Highway Chauffeur": "高評価の長距離ドライバー",
+    "Zero Carbon Emission": "CO2排出ゼロ",
+    "WiFi Hotspot & Sanitized Kit": "車内WiFi＆除菌キット付き",
+    "17th Century Indo-Portuguese Palace": "17世紀インド・ポルトガル様式の宮殿",
+    "Unified Trip": "統合プラン"
   }
 };
 

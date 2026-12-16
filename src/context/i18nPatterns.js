@@ -213,7 +213,7 @@ export function translatePattern(rawText, language, lookupPhrase) {
   if (reviewsMatch) {
     return language === 'ja' ? `${reviewsMatch[1]}${u.reviews}` : `${reviewsMatch[1]} ${u.reviews}`;
   }
-  const cabCapMatch = text.match(/^(\d+)\s+Passengers\s*•\s*(\d+)\s+Bags?$/i);
+  const cabCapMatch = text.match(/^(\d+(?:\s*[-–]\s*\d+)?)\s+Passengers\s*•\s*(\d+)\s+Bags?$/i);
   if (cabCapMatch) {
     const [, pCount, bCount] = cabCapMatch;
     return language === 'ja'
@@ -238,6 +238,22 @@ export function translatePattern(rawText, language, lookupPhrase) {
   const checkInOutMatch = text.match(/^Check-in:\s*(.+?)\s*•\s*Check-out:\s*(.+)$/i);
   if (checkInOutMatch) {
     return `${u.checkIn}: ${checkInOutMatch[1]} • ${u.checkOut}: ${checkInOutMatch[2]}`;
+  }
+  const singleCheckInMatch = text.match(/^Check-in:\s*(.+)$/i);
+  if (singleCheckInMatch) {
+    return `${u.checkIn}: ${singleCheckInMatch[1]}`;
+  }
+  const unifiedTripMatch = text.match(/^(.+?)\s+Unified Trip Itinerary$/i);
+  if (unifiedTripMatch) {
+    const destTranslated = lookupPhrase?.(unifiedTripMatch[1].trim()) || translatePattern(unifiedTripMatch[1].trim(), language, lookupPhrase) || unifiedTripMatch[1].trim();
+    const labelMap = {
+      es: `Itinerario de Viaje Unificado: ${destTranslated}`,
+      fr: `Itinéraire de Voyage Unifié : ${destTranslated}`,
+      de: `Einheitlicher Reiseplan: ${destTranslated}`,
+      it: `Itinerario di Viaggio Unificato: ${destTranslated}`,
+      ja: `${destTranslated} 統合旅行プラン`
+    };
+    return labelMap[language] || text;
   }
   const plusDayMatch = text.match(/^\(\+(\d+)\s+days?\)$/i);
   if (plusDayMatch) {
