@@ -170,4 +170,59 @@ describe('Auth Service & Protected Routing', () => {
       expect(screen.getByText(/404/)).toBeInTheDocument();
     }, { timeout: 4000 });
   });
+
+  it('keeps /dashboard public while redirecting other app options to /auth until signed in', async () => {
+    const { unmount } = render(
+      <Provider store={store}>
+        <LanguageProvider>
+          <TravelProvider>
+            <MemoryRouter initialEntries={['/dashboard']}>
+              <AppRoutes />
+            </MemoryRouter>
+          </TravelProvider>
+        </LanguageProvider>
+      </Provider>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText(/Welcome,/i)).toBeInTheDocument();
+    }, { timeout: 4000 });
+    unmount();
+
+    // Direct navigation to a protected option (e.g. /explore) while logged out redirects to /auth
+    const gatedRender = render(
+      <Provider store={store}>
+        <LanguageProvider>
+          <TravelProvider>
+            <MemoryRouter initialEntries={['/explore']}>
+              <AppRoutes />
+            </MemoryRouter>
+          </TravelProvider>
+        </LanguageProvider>
+      </Provider>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText(/Log in to Travio/i)).toBeInTheDocument();
+    }, { timeout: 4000 });
+    gatedRender.unmount();
+
+    // Signing in once unlocks direct navigation cleanly
+    loginDemoAccount();
+    render(
+      <Provider store={store}>
+        <LanguageProvider>
+          <TravelProvider>
+            <MemoryRouter initialEntries={['/explore']}>
+              <AppRoutes />
+            </MemoryRouter>
+          </TravelProvider>
+        </LanguageProvider>
+      </Provider>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText(/Where will you go next/i)).toBeInTheDocument();
+    }, { timeout: 4000 });
+  });
 });

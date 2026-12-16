@@ -83,37 +83,37 @@ export function AppRoutes() {
         <Route path="/" element={<LandingPage />} />
         <Route path="/auth" element={<AuthPage />} />
 
-        {/* Main App Routes with Persistent Sidebar Navigation */}
+        {/* Public App Route (Accessible without sign-in) */}
         <Route element={<MainLayout />}>
           <Route path="/dashboard" element={<Dashboard />} />
-          <Route path="/explore" element={<Explore />} />
-          <Route path="/destination/:id" element={<DestinationDetails />} />
-          <Route path="/booking" element={<Booking />} />
-          <Route path="/trip-planner" element={<TripPlannerPage />} />
-          <Route path="/trip" element={<Navigate to="/trip-planner" replace />} />
-          <Route path="/hotels" element={<Booking initialCategory="STAY" />} />
-          <Route path="/stays" element={<Booking initialCategory="STAY" />} />
-          <Route path="/flights" element={<Booking initialCategory="MOVE" initialTransport="flights" />} />
-          <Route path="/trains" element={<Booking initialCategory="MOVE" initialTransport="trains" />} />
-          <Route path="/buses" element={<Booking initialCategory="MOVE" initialTransport="buses" />} />
-          <Route path="/cabs" element={<Booking initialCategory="MOVE" initialTransport="cabs" />} />
-          <Route path="/experiences" element={<Booking initialCategory="EXPERIENCE" />} />
-          <Route path="/transport" element={<Navigate to="/booking" replace />} />
-          <Route path="/geoweather" element={<GeoWeather />} />
-          <Route path="/food-guide" element={<FoodGuide />} />
-          <Route path="/activities" element={<Activities />} />
-          <Route path="/wishlist" element={<WishlistPage />} />
-          <Route path="/badges" element={<BadgesPage />} />
-          <Route path="/badges/:badgeId" element={<BadgesPage />} />
 
-          {/* Protected User Routes */}
+          {/* Protected Routes (Require sign-in at least once before accessing) */}
           <Route element={<ProtectedRoute />}>
+            <Route path="/explore" element={<Explore />} />
+            <Route path="/destination/:id" element={<DestinationDetails />} />
+            <Route path="/booking" element={<Booking />} />
+            <Route path="/hotels" element={<Booking initialCategory="STAY" />} />
+            <Route path="/stays" element={<Booking initialCategory="STAY" />} />
+            <Route path="/flights" element={<Booking initialCategory="MOVE" initialTransport="flights" />} />
+            <Route path="/trains" element={<Booking initialCategory="MOVE" initialTransport="trains" />} />
+            <Route path="/buses" element={<Booking initialCategory="MOVE" initialTransport="buses" />} />
+            <Route path="/cabs" element={<Booking initialCategory="MOVE" initialTransport="cabs" />} />
+            <Route path="/experiences" element={<Booking initialCategory="EXPERIENCE" />} />
+            <Route path="/transport" element={<Navigate to="/booking" replace />} />
+            <Route path="/trip-planner" element={<TripPlannerPage />} />
+            <Route path="/trip" element={<Navigate to="/trip-planner" replace />} />
+            <Route path="/geoweather" element={<GeoWeather />} />
+            <Route path="/food-guide" element={<FoodGuide />} />
+            <Route path="/activities" element={<Activities />} />
+            <Route path="/wishlist" element={<WishlistPage />} />
+            <Route path="/badges" element={<BadgesPage />} />
+            <Route path="/badges/:badgeId" element={<BadgesPage />} />
             <Route path="/bookings" element={<BookingsPage />} />
             <Route path="/trips" element={<Navigate to="/bookings" replace />} />
             <Route path="/journal" element={<JournalPage />} />
             <Route path="/journal/:entryId" element={<JournalStoryPage />} />
-            <Route path="/settings" element={<SettingsPage />} />
             <Route path="/profile" element={<ProfilePage />} />
+            <Route path="/settings" element={<SettingsPage />} />
             <Route path="/membership" element={<SettingsPage defaultTab="membership" />} />
           </Route>
         </Route>

@@ -2,7 +2,14 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useLanguage } from '../context/LanguageContext';
 import { SLIDES, CAROUSEL_INTERVAL } from '../data/slides';
-import { loginUser, loginDemoAccount, registerUser, resetPassword } from '../services/userProfileService';
+import {
+  getCurrentUser,
+  isAuthenticatedSession,
+  loginUser,
+  loginDemoAccount,
+  registerUser,
+  resetPassword
+} from '../services/userProfileService';
 import '../styles/AuthPage.css';
 
 const CompassLogoIcon = () => (
@@ -797,17 +804,28 @@ export default function AuthPage({ onLoginSuccess }) {
   const location = useLocation();
   const isMobile = useIsMobile(768);
 
+  const getPostAuthTarget = useCallback(() => {
+    const fromState = location.state?.from;
+    if (fromState?.pathname && fromState.pathname !== '/auth') {
+      return `${fromState.pathname}${fromState.search || ''}${fromState.hash || ''}`;
+    }
+    return '/dashboard';
+  }, [location.state]);
+
+  // Skip login screen if visitor already holds an active authenticated session
+  useEffect(() => {
+    if (isAuthenticatedSession() && Boolean(getCurrentUser())) {
+      navigate(getPostAuthTarget(), { replace: true });
+    }
+  }, [getPostAuthTarget, navigate]);
+
   const redirectAfterAuth = () => {
     if (onLoginSuccess) onLoginSuccess();
-    const fromState = location.state?.from;
-    const targetPath = fromState?.pathname
-      ? `${fromState.pathname}${fromState.search || ''}`
-      : '/dashboard';
-    navigate(targetPath, { replace: true });
+    navigate(getPostAuthTarget(), { replace: true });
   };
 
   const exploreAsGuest = () => {
-    navigate('/explore');
+    navigate('/dashboard');
   };
 
   return isMobile ? (
