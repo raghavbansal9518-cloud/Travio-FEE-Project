@@ -13,16 +13,20 @@ import { searchDestination, KNOWN_GLOBAL_CITY_ALIASES } from '../services/destin
 import { useLanguage } from '../context/LanguageContext';
 import '../styles/Explore.css';
 
+const DESTINATIONS_PER_PAGE = 12;
+
 export default function Explore() {
   const navigate = useNavigate();
   const { t } = useLanguage();
   const [searchParams] = useSearchParams();
   const searchInputRef = useRef(null);
 
-  // Filter States
+  // Filter, Sort & Pagination States
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState(null);
   const [selectedCountry, setSelectedCountry] = useState(null);
+  const [sortBy, setSortBy] = useState('recommended');
+  const [visibleCount, setVisibleCount] = useState(DESTINATIONS_PER_PAGE);
   const [isFilterModalOpen, setIsFilterModalOpen] = useState(false);
   const [advancedFilters, setAdvancedFilters] = useState({
     country: null,
@@ -57,9 +61,9 @@ export default function Explore() {
     return count;
   }, [advancedFilters]);
 
-  // Dynamic Destination Filtering with smart alias and keyword recognition
+  // Dynamic Destination Filtering & Sorting
   const filteredDestinations = useMemo(() => {
-    return DESTINATIONS.filter((dest) => {
+    const matches = DESTINATIONS.filter((dest) => {
       // 1. Search Query Match
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase().trim();
@@ -103,7 +107,7 @@ export default function Explore() {
       // 6. Travel Type Filter
       if (advancedFilters.travelTypes?.length > 0) {
         const matchesType = advancedFilters.travelTypes.some(
-          (t) => dest.travelType?.toLowerCase() === t.toLowerCase()
+          (typeItem) => dest.travelType?.toLowerCase() === typeItem.toLowerCase()
         );
         if (!matchesType) return false;
       }
@@ -130,7 +134,27 @@ export default function Explore() {
 
       return true;
     });
-  }, [searchQuery, selectedCategory, selectedCountry, advancedFilters]);
+
+    if (sortBy === 'rating') {
+      return [...matches].sort((a, b) => (b.rating || 0) - (a.rating || 0));
+    }
+    if (sortBy === 'budgetLow') {
+      return [...matches].sort((a, b) => (a.budgetNum || 0) - (b.budgetNum || 0));
+    }
+    if (sortBy === 'budgetHigh') {
+      return [...matches].sort((a, b) => (b.budgetNum || 0) - (a.budgetNum || 0));
+    }
+    return matches;
+  }, [searchQuery, selectedCategory, selectedCountry, advancedFilters, sortBy]);
+
+  useEffect(() => {
+    setVisibleCount(DESTINATIONS_PER_PAGE);
+  }, [searchQuery, selectedCategory, selectedCountry, advancedFilters, sortBy]);
+
+  const paginatedDestinations = useMemo(
+    () => filteredDestinations.slice(0, visibleCount),
+    [filteredDestinations, visibleCount]
+  );
 
   // Dynamic Google Places + Gemini search when no local destination matches query
   useEffect(() => {
@@ -218,6 +242,44 @@ export default function Explore() {
     }
   };
 
+  const renderSortSelect = () => (
+    <select
+      aria-label={t('Sort destinations')}
+      value={sortBy}
+      onChange={(e) => setSortBy(e.target.value)}
+      className="btn-glass"
+      style={{ padding: '6px 12px', fontSize: '12px', cursor: 'pointer', color: '#ffffff', backgroundColor: '#1a1f2e' }}
+    >
+      <option value="recommended" style={{ backgroundColor: '#161a26', color: '#ffffff' }}>{t('Recommended')}</option>
+      <option value="rating" style={{ backgroundColor: '#161a26', color: '#ffffff' }}>{t('Top Rated')}</option>
+      <option value="budgetLow" style={{ backgroundColor: '#161a26', color: '#ffffff' }}>{t('Budget: Low to High')}</option>
+      <option value="budgetHigh" style={{ backgroundColor: '#161a26', color: '#ffffff' }}>{t('Budget: High to Low')}</option>
+    </select>
+  );
+
+  const renderPaginatedGrid = () => (
+    <>
+      <div className="gems-grid">
+        {paginatedDestinations.map((dest) => (
+          <DestinationCard key={dest.id} destination={dest} isGem={dest.isHiddenGem} />
+        ))}
+      </div>
+      {filteredDestinations.length > paginatedDestinations.length && (
+        <div style={{ display: 'flex', justifyContent: 'center', marginTop: '8px' }}>
+          <button
+            type="button"
+            className="btn-glass"
+            style={{ padding: '10px 22px', fontSize: '13.5px', fontWeight: 600 }}
+            onClick={() => setVisibleCount((prev) => prev + DESTINATIONS_PER_PAGE)}
+          >
+            <i className="fa-solid fa-angles-down" style={{ marginRight: '8px' }}></i>
+            <span>{t('Show More')} ({paginatedDestinations.length} / {filteredDestinations.length})</span>
+          </button>
+        </div>
+      )}
+    </>
+  );
+
   return (
     <>
       {/* Shared Top-Right Header (Sun, Notifications, Purple Profile) */}
@@ -246,14 +308,17 @@ export default function Explore() {
                 {selectedCountry && <span style={{ opacity: 0.8 }}> {t('in')} {t(selectedCountry)}</span>}
                 {dynamicDestination && !filteredDestinations.length && <span style={{ color: '#38bdf8', marginLeft: '6px', fontSize: '12px' }}><i className="fa-solid fa-sparkles"></i> {t('Worldwide Verified')}</span>}
               </div>
-              <button 
-                type="button"
-                className="btn-glass" 
-                style={{ padding: '6px 14px', fontSize: '12px' }}
-                onClick={handleResetAllFilters}
-              >
-                <i className="fa-solid fa-rotate-left"></i> {t('explore.resetAllFilters', 'Reset All Filters')}
-              </button>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                {renderSortSelect()}
+                <button
+                  type="button"
+                  className="btn-glass"
+                  style={{ padding: '6px 14px', fontSize: '12px' }}
+                  onClick={handleResetAllFilters}
+                >
+                  <i className="fa-solid fa-rotate-left"></i> {t('explore.resetAllFilters', 'Reset All Filters')}
+                </button>
+              </div>
             </div>
 
             {isSearchingDynamic ? (
@@ -267,11 +332,7 @@ export default function Explore() {
                 </p>
               </div>
             ) : filteredDestinations.length > 0 ? (
-              <div className="gems-grid">
-                {filteredDestinations.map((dest) => (
-                  <DestinationCard key={dest.id} destination={dest} isGem={dest.isHiddenGem} />
-                ))}
-              </div>
+              renderPaginatedGrid()
             ) : dynamicDestination ? (
               <div className="gems-grid">
                 <DestinationCard 
@@ -312,21 +373,20 @@ export default function Explore() {
                     <i className="fa-solid fa-layer-group" style={{ color: '#a855f7' }}></i>
                     <span>{t('Showing all {count} destinations in {category}', { count: filteredDestinations.length, category: t(selectedCategory) })}</span>
                   </div>
-                  <button 
-                    type="button"
-                    className="btn-glass" 
-                    style={{ padding: '6px 14px', fontSize: '12px' }}
-                    onClick={() => setSelectedCategory(null)}
-                  >
-                    <i className="fa-solid fa-xmark"></i> {t('common.close', 'Close')} {t('explore.allCategories', 'Category')}
-                  </button>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                    {renderSortSelect()}
+                    <button
+                      type="button"
+                      className="btn-glass"
+                      style={{ padding: '6px 14px', fontSize: '12px' }}
+                      onClick={() => setSelectedCategory(null)}
+                    >
+                      <i className="fa-solid fa-xmark"></i> {t('common.close', 'Close')} {t('explore.allCategories', 'Category')}
+                    </button>
+                  </div>
                 </div>
 
-                <div className="gems-grid">
-                  {filteredDestinations.map((dest) => (
-                    <DestinationCard key={dest.id} destination={dest} isGem={dest.isHiddenGem} />
-                  ))}
-                </div>
+                {renderPaginatedGrid()}
               </section>
             ) : null}
 

@@ -4740,7 +4740,12 @@ const ja = {
     "17th Century Indo-Portuguese Palace": "17世紀インド・ポルトガル様式の宮殿",
     "Unified Trip": "統合プラン",
     "From snow-capped Himalayan peaks to tranquil tropical lagoons, explore your way.": "雪を頂くヒマラヤの峰々から静かな南国のラグーンまで、あなたらしい旅を見つけよう。",
-    "Curated travel itineraries, world-class stays, and authentic cultural wonders.": "厳選された旅行プラン、世界水準の滞在、そして本物の文化体験をお届けします。"
+    "Curated travel itineraries, world-class stays, and authentic cultural wonders.": "厳選された旅行プラン、世界水準の滞在、そして本物の文化体験をお届けします。",
+    "Recommended": "おすすめ順",
+    "Budget: Low to High": "予算：安い順",
+    "Budget: High to Low": "予算：高い順",
+    "Sort destinations": "目的地を並べ替え",
+    "Show More": "もっと見る"
   }
 };
 

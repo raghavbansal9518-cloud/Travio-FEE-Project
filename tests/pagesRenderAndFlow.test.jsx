@@ -108,7 +108,20 @@ describe('Travio Pages End-to-End Rendering, Flows & i18n Switching', () => {
 
   it('renders Explore and DestinationDetails routes cleanly', () => {
     const exploreView = renderPage(<Explore />, '/explore');
-    expect(screen.getAllByPlaceholderText(/Search destinations/i).length).toBeGreaterThan(0);
+    const exploreSearch = screen.getByLabelText('Search destinations');
+    expect(exploreSearch).toBeInTheDocument();
+
+    // Filter to Beaches (28 destinations) -> verify pagination & sort controls
+    fireEvent.click(screen.getByRole('heading', { level: 3, name: /^Beaches$/i }));
+    expect(screen.getByLabelText(/Sort destinations/i)).toBeInTheDocument();
+    const showMoreBtn = screen.getByRole('button', { name: /Show More/i });
+    expect(showMoreBtn).toHaveTextContent('12 /');
+    fireEvent.click(showMoreBtn);
+    expect(screen.getByRole('button', { name: /Show More/i })).toHaveTextContent('24 /');
+
+    fireEvent.change(screen.getByLabelText(/Sort destinations/i), { target: { value: 'budgetLow' } });
+    expect(screen.getByLabelText(/Sort destinations/i)).toHaveValue('budgetLow');
+
     exploreView.unmount();
 
     renderPage(

@@ -3,6 +3,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { handleApiProxy } from '../api/_proxy.js';
 import statusHandler from '../api/status.js';
 import {
+  fetchWithRetry,
   parseGeminiJsonResponse,
   buildGooglePlacePhotoUrl,
   fetchWeatherForecast,
@@ -99,5 +100,16 @@ describe('Backend API Proxy (/api/*) & Frontend API Service', () => {
     const rev = await reverseGeocodeCoords(15.2993, 74.124);
     expect(rev.address.city).toBe('Panaji');
     expect(globalThis.fetch.mock.calls[2][0]).toContain('https://nominatim.openstreetmap.org/reverse');
+  });
+
+  it('retries once on transient 5xx responses via fetchWithRetry', async () => {
+    globalThis.fetch = vi
+      .fn()
+      .mockResolvedValueOnce({ ok: false, status: 503 })
+      .mockResolvedValueOnce({ ok: true, status: 200, json: () => Promise.resolve({ ok: true }) });
+
+    const res = await fetchWithRetry('https://example.com/test', undefined, 1);
+    expect(res.ok).toBe(true);
+    expect(globalThis.fetch).toHaveBeenCalledTimes(2);
   });
 });

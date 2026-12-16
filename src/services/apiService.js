@@ -8,6 +8,27 @@
 const DEFAULT_API_TIMEOUT_MS = 3500;
 const STATUS_CACHE_TTL_MS = 60 * 1000;
 
+/**
+ * Fetch helper with bounded retry on network errors or 5xx responses.
+ */
+export async function fetchWithRetry(url, options, retries = 1) {
+  let lastError;
+  for (let attempt = 0; attempt <= retries; attempt += 1) {
+    try {
+      const res = await fetch(url, options);
+      if (res.ok || res.status < 500 || attempt === retries) {
+        return res;
+      }
+    } catch (err) {
+      lastError = err;
+      if (err?.name === 'AbortError' || attempt === retries) {
+        throw err;
+      }
+    }
+  }
+  throw lastError || new Error('Request failed');
+}
+
 let cachedApiStatus = null;
 let cachedApiStatusAt = 0;
 
@@ -154,7 +175,7 @@ export async function fetchWeatherForecast({ lat, lon, compact = false, signal }
     : 'temperature_2m,weather_code,wind_speed_10m,relative_humidity_2m,surface_pressure,is_day';
 
   const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=${currentFields}&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto`;
-  const res = await fetch(url, signal ? { signal } : undefined);
+  const res = await fetchWithRetry(url, signal ? { signal } : undefined, 1);
   if (!res.ok) {
     throw new Error(`Weather API error (${res.status})`);
   }
@@ -165,8 +186,10 @@ export async function fetchWeatherForecast({ lat, lon, compact = false, signal }
  * 6. Open-Meteo City Geocoding Search API
  */
 export async function searchLocationGeocoding(query) {
-  const res = await fetch(
-    `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(query)}&count=1&language=en&format=json`
+  const res = await fetchWithRetry(
+    `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(query)}&count=1&language=en&format=json`,
+    undefined,
+    1
   );
   if (!res.ok) {
     throw new Error(`Geocoding error (${res.status})`);

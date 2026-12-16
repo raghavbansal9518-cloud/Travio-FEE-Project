@@ -4740,7 +4740,12 @@ const de = {
     "17th Century Indo-Portuguese Palace": "Indo-Portugiesischer Palast (17. Jh.)",
     "Unified Trip": "Kombinierte Reise",
     "From snow-capped Himalayan peaks to tranquil tropical lagoons, explore your way.": "Von schneebedeckten Himalaya-Gipfeln bis zu ruhigen tropischen Lagunen – entdecken Sie die Welt auf Ihre Art.",
-    "Curated travel itineraries, world-class stays, and authentic cultural wonders.": "Kuratierte Reiserouten, erstklassige Unterkünfte und authentische kulturelle Wunder."
+    "Curated travel itineraries, world-class stays, and authentic cultural wonders.": "Kuratierte Reiserouten, erstklassige Unterkünfte und authentische kulturelle Wunder.",
+    "Recommended": "Empfohlen",
+    "Budget: Low to High": "Budget: Aufsteigend",
+    "Budget: High to Low": "Budget: Absteigend",
+    "Sort destinations": "Reiseziele sortieren",
+    "Show More": "Mehr anzeigen"
   }
 };
 
