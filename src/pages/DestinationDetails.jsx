@@ -323,11 +323,13 @@ export default function DestinationDetails() {
           {tabs.map((tab) => (
             <button
               key={tab.id}
+              id={`dest-tab-${tab.id}`}
               type="button"
               className={`dest-tab-btn ${activeTab === tab.id ? 'active' : ''}`}
               onClick={() => setActiveTab(tab.id)}
               role="tab"
               aria-selected={activeTab === tab.id}
+              aria-controls={`dest-tabpanel-${tab.id}`}
             >
               <i className={`fa-solid ${tab.icon}`}></i>
               <span>{tab.label}</span>
@@ -339,7 +341,12 @@ export default function DestinationDetails() {
 
         {/* TAB A: OVERVIEW */}
         {activeTab === 'overview' && (
-          <div className="dest-tab-pane">
+          <div
+            id="dest-tabpanel-overview"
+            role="tabpanel"
+            aria-labelledby="dest-tab-overview"
+            className="dest-tab-pane"
+          >
             <div className="overview-grid-layout">
               <div className="overview-main-col">
                 {/* About Box */}
@@ -463,7 +470,12 @@ export default function DestinationDetails() {
 
         {/* TAB B: TOP PLACES TO VISIT */}
         {activeTab === 'places' && (
-          <div className="dest-tab-pane">
+          <div
+            id="dest-tabpanel-places"
+            role="tabpanel"
+            aria-labelledby="dest-tab-places"
+            className="dest-tab-pane"
+          >
             <div className="section-header">
               <div className="hero-tag" style={{ marginBottom: '8px' }}>
                 <i className="fa-solid fa-map-pin"></i> {t('MUST-SEE ATTRACTIONS')}
@@ -526,7 +538,12 @@ export default function DestinationDetails() {
 
         {/* TAB C: ACTIVITIES & SPORTS */}
         {activeTab === 'activities' && (
-          <div className="dest-tab-pane">
+          <div
+            id="dest-tabpanel-activities"
+            role="tabpanel"
+            aria-labelledby="dest-tab-activities"
+            className="dest-tab-pane"
+          >
             <div className="section-header">
               <div className="hero-tag" style={{ marginBottom: '8px' }}>
                 <i className="fa-solid fa-bolt" style={{ color: '#f59e0b' }}></i> {t('ADVENTURE & SPORTS')}
@@ -603,7 +620,12 @@ export default function DestinationDetails() {
 
         {/* TAB D: WHERE TO STAY */}
         {activeTab === 'stay' && (
-          <div className="dest-tab-pane">
+          <div
+            id="dest-tabpanel-stay"
+            role="tabpanel"
+            aria-labelledby="dest-tab-stay"
+            className="dest-tab-pane"
+          >
             <div className="section-header">
               <div className="hero-tag" style={{ marginBottom: '8px' }}>
                 <i className="fa-solid fa-bed"></i> {t('LUXURY STAYS & BOUTIQUE VILLAS')}
@@ -679,7 +701,12 @@ export default function DestinationDetails() {
 
         {/* TAB E: ITINERARY */}
         {activeTab === 'itinerary' && (
-          <div className="dest-tab-pane">
+          <div
+            id="dest-tabpanel-itinerary"
+            role="tabpanel"
+            aria-labelledby="dest-tab-itinerary"
+            className="dest-tab-pane"
+          >
             <div className="section-header" style={{ textAlign: 'center' }}>
               <div className="hero-tag" style={{ marginBottom: '8px' }}>
                 <i className="fa-solid fa-route"></i> {t('CURATED TRIP BLUEPRINT')}
