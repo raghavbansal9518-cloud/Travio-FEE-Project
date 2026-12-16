@@ -15,7 +15,6 @@ export default function Header({ variant = '' }) {
   const { t } = useLanguage();
   const travel = useTravel();
   const wishlistCount = Array.isArray(travel?.wishlist) ? travel.wishlist.length : 0;
-  const tripItemsCount = Number(travel?.tripItemsCount) || 0;
   const bookingsCount = Number(travel?.bookingsCount) || 0;
   const unlockedBadgesCount = Number(travel?.unlockedBadgesCount) || 0;
 
@@ -137,21 +136,6 @@ export default function Header({ variant = '' }) {
             </div>
           )}
         </div>
-
-        {/* Unified Trip Planner Link */}
-        <Link
-          to="/trip-planner"
-          aria-label="Unified Trip Planner"
-          title={`Unified Trip Itinerary${tripItemsCount > 0 ? ` (${tripItemsCount})` : ''}`}
-          className="travio-icon-circle-btn travio-wishlist-btn"
-          onMouseEnter={() => prefetchRoute('/trip-planner')}
-          onFocus={() => prefetchRoute('/trip-planner')}
-        >
-          <span className="material-symbols-rounded" style={{ fontSize: '20px' }}>luggage</span>
-          {tripItemsCount > 0 && (
-            <span className="travio-count-pill">{tripItemsCount}</span>
-          )}
-        </Link>
 
         {/* Wishlist Link */}
         <Link

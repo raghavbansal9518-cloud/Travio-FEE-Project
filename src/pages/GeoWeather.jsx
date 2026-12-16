@@ -5,7 +5,6 @@ import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 import '../styles/GeoWeather.css';
 import Header from '../components/common/Header';
-import LanguageSelector from '../components/common/LanguageSelector';
 import { useLanguage } from '../context/LanguageContext';
 import { useTravel } from '../context/TravelContext';
 import {
@@ -184,6 +183,19 @@ const GeoWeather = () => {
   const [isMapExpanded, setIsMapExpanded] = useState(() => Boolean(initialIncoming));
   const [showDetails, setShowDetails] = useState(false);
   const [showAllRecent, setShowAllRecent] = useState(false);
+  const [activeBgUrl, setActiveBgUrl] = useState('/images/weather/bg_default.webp');
+  const [isCompactViewport, setIsCompactViewport] = useState(() => (
+    typeof window !== 'undefined' ? window.innerWidth <= 640 : false
+  ));
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return undefined;
+    const mq = window.matchMedia('(max-width: 640px)');
+    const update = () => setIsCompactViewport(mq.matches);
+    update();
+    mq.addEventListener('change', update);
+    return () => mq.removeEventListener('change', update);
+  }, []);
 
 
   // Listen for navigation state transitions from Food Guide
@@ -381,20 +393,47 @@ const GeoWeather = () => {
     });
   };
 
+  const targetBgUrl = weatherData?.current
+    ? getBackgroundImage(
+      weatherData.current.weather_code ?? 0,
+      weatherData.current.is_day ?? 1
+    )
+    : '/images/weather/bg_default.webp';
+
+  useEffect(() => {
+    let active = true;
+    const preload = new Image();
+    preload.onload = () => {
+      if (active) setActiveBgUrl(targetBgUrl);
+    };
+    preload.src = targetBgUrl;
+    return () => {
+      active = false;
+    };
+  }, [targetBgUrl]);
+
   const getDayName = (dateStr) => {
     const date = new Date(dateStr);
-    return date.toLocaleDateString(getLocale(language), { weekday: 'long' });
+    return date.toLocaleDateString(getLocale(language), {
+      weekday: isCompactViewport ? 'short' : 'long'
+    });
   };
 
   if (loading && !weatherData) {
     return (
       <>
         <Header />
-        <div className="geoweather-loading">
-          <span className="material-symbols-rounded" style={{ fontSize: '3rem', animation: 'spin 1.5s linear infinite' }}>
-            progress_activity
-          </span>
-          <span>{t('weather.loadingLive', 'Loading live weather...')}</span>
+        <div
+          className="geoweather-container normal-bg"
+          style={{ backgroundImage: `url(${activeBgUrl})` }}
+        >
+          <div className="bg-overlay"></div>
+          <div className="geoweather-loading">
+            <span className="material-symbols-rounded" style={{ fontSize: '3rem', animation: 'spin 1.5s linear infinite' }}>
+              progress_activity
+            </span>
+            <span>{t('weather.loadingLive', 'Loading live weather...')}</span>
+          </div>
         </div>
       </>
     );
@@ -423,8 +462,6 @@ const GeoWeather = () => {
   const isThunderstorm = currentCode >= 95;
   const isRain = (currentCode >= 51 && currentCode <= 67) || (currentCode >= 80 && currentCode <= 82);
   const isSnow = (currentCode >= 71 && currentCode <= 77) || (currentCode >= 85 && currentCode <= 86);
-  const isDay = weatherData?.current?.is_day ?? 1;
-  const bgUrl = getBackgroundImage(currentCode, isDay);
 
   // 7 days forecast from API
   const temps7 = weatherData?.daily?.temperature_2m_max?.slice(0, 7) || [];
@@ -466,10 +503,12 @@ const GeoWeather = () => {
   const currentMin = Math.round(minTemps7[todayIndex] ?? minTemp);
 
   return (
-    <div 
-      className={`geoweather-container ${isThunderstorm ? 'thunderstorm-bg' : 'normal-bg'}`}
-      style={{ backgroundImage: `url(${bgUrl})` }}
-    >
+    <>
+      <Header />
+      <div
+        className={`geoweather-container ${isThunderstorm ? 'thunderstorm-bg' : 'normal-bg'}`}
+        style={{ backgroundImage: `url(${activeBgUrl})` }}
+      >
       <div className="bg-overlay"></div>
       
       {/* Weather & Particle Animations */}
@@ -706,9 +745,8 @@ const GeoWeather = () => {
                 title={t('weather.refresh', 'Refresh Weather Data')}
               >
                 <span className="material-symbols-rounded" style={{ fontSize: '1rem' }}>refresh</span>
-                <span>{t('weather.refreshBtn', 'GeoWeather')}</span>
+                <span>{t('weather.refreshBtn', 'Refresh')}</span>
               </button>
-              <LanguageSelector />
             </div>
           </div>
 
@@ -842,7 +880,8 @@ const GeoWeather = () => {
           </div>
         </div>
       )}
-    </div>
+      </div>
+    </>
   );
 };
 

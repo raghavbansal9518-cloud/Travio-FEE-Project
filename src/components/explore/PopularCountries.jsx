@@ -1,5 +1,6 @@
 import { POPULAR_COUNTRIES } from '../../data/destinationsData';
 import { useLanguage } from '../../context/LanguageContext';
+import { getOptimizedCardImage } from '../../utils/imageUtils';
 
 export default function PopularCountries({ selectedCountry, onSelectCountry }) {
   const { t } = useLanguage();
@@ -34,7 +35,7 @@ export default function PopularCountries({ selectedCountry, onSelectCountry }) {
               tabIndex={0}
               title={`Filter destinations in ${country.name}`}
             >
-              <img src={country.image} alt={country.name} className="country-thumb-circle" loading="lazy" />
+              <img src={getOptimizedCardImage(country.image, 240)} alt={country.name} className="country-thumb-circle" decoding="async" />
               <span className="country-pill-name">{country.name}</span>
               <span className="country-pill-flag">{country.flag}</span>
             </div>

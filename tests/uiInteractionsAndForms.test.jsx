@@ -178,11 +178,14 @@ describe('Interactive UI Forms & Modals', () => {
     );
 
     const sidebar = container.querySelector('aside.sidebar');
+    const header = container.querySelector('header.travio-top-header');
     expect(sidebar).not.toHaveClass('mobile-expanded');
     expect(sidebar.querySelector('a[href="/badges"]')).toBeNull();
     expect(sidebar.querySelector('a[href="/settings"]')).toBeNull();
     expect(sidebar.querySelector('a[href="/booking"]')).not.toBeNull();
+    expect(sidebar.querySelector('a[href="/trip-planner"]')).not.toBeNull();
     expect(sidebar.querySelector('a[href="/membership"].premium-btn')).not.toBeNull();
+    expect(header.querySelector('a[href="/trip-planner"]')).toBeNull();
 
     fireEvent.click(screen.getByRole('button', { name: /User Profile and Menu/i }));
     const profileMenu = container.querySelector('.travio-profile-menu');

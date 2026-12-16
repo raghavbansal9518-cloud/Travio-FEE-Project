@@ -7,6 +7,7 @@ import TripPlannerModal from '../components/explore/TripPlannerModal';
 import BookingCheckoutModal from '../components/booking/BookingCheckoutModal';
 import { useTravel } from '../context/TravelContext';
 import { useLanguage } from '../context/LanguageContext';
+import { getOptimizedCardImage } from '../utils/imageUtils';
 import '../styles/DestinationDetails.css';
 
 const DEFAULT_FALLBACK_IMG = 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1600&auto=format&fit=crop&q=85';
@@ -478,11 +479,11 @@ export default function DestinationDetails() {
               {(destination.topPlaces || []).map((place, idx) => (
                 <div key={idx} className="place-detail-card">
                   <div className="place-img-box">
-                    <img 
-                      src={place.image || DEFAULT_FALLBACK_IMG} 
+                    <img
+                      src={getOptimizedCardImage(place.image || DEFAULT_FALLBACK_IMG, 520)}
                       alt={place.name} 
                       className="place-img" 
-                      loading="lazy" 
+                      decoding="async"
                       onError={handleImgFallback}
                     />
                     <div className="card-top-badges">
@@ -541,11 +542,11 @@ export default function DestinationDetails() {
               {(destination.activities || []).map((act) => (
                 <div key={act.id} className="activity-detail-card">
                   <div className="act-img-box">
-                    <img 
-                      src={act.image || DEFAULT_FALLBACK_IMG} 
+                    <img
+                      src={getOptimizedCardImage(act.image || DEFAULT_FALLBACK_IMG, 520)}
                       alt={act.title} 
                       className="act-img" 
-                      loading="lazy" 
+                      decoding="async"
                       onError={handleImgFallback}
                     />
                     <div className="act-emoji-badge">{act.icon || '🏄'}</div>
@@ -618,11 +619,11 @@ export default function DestinationDetails() {
               {(destination.stays || []).map((stay, idx) => (
                 <div key={idx} className="stay-card">
                   <div className="stay-img-box">
-                    <img 
-                      src={stay.image || DEFAULT_FALLBACK_IMG} 
+                    <img
+                      src={getOptimizedCardImage(stay.image || DEFAULT_FALLBACK_IMG, 520)}
                       alt={stay.name} 
                       className="stay-img" 
-                      loading="lazy" 
+                      decoding="async"
                       onError={handleImgFallback}
                     />
                     <div className="card-top-badges">

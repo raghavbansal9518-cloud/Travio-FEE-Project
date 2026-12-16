@@ -64,6 +64,12 @@ export function prefetchRoute(path) {
       prefetchedKeys.delete(key);
     });
   }
+  if (key === 'geoWeather' && typeof Image !== 'undefined') {
+    ['/images/weather/bg_default.webp', '/images/weather/bg_sunny.webp', '/images/weather/bg_clear.webp'].forEach((src) => {
+      const img = new Image();
+      img.src = src;
+    });
+  }
 }
 
 export function scheduleIdleRoutePrefetch() {

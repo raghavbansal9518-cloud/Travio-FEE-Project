@@ -358,7 +358,6 @@ const Dashboard = () => {
                     src={getTripImage(activeTrip)}
                     alt={activeTrip.destinationName || activeTrip.toCity || activeTrip.title}
                     className="upcoming-trip-thumb"
-                    loading="lazy"
                     decoding="async"
                     onError={(e) => {
                       e.currentTarget.onerror = null;

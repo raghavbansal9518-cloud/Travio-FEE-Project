@@ -3,6 +3,7 @@ import Header from '../components/common/Header';
 import { useNavigate } from 'react-router-dom';
 import { useTravel } from '../context/TravelContext';
 import { useLanguage } from '../context/LanguageContext';
+import { getOptimizedCardImage } from '../utils/imageUtils';
 
 export default function WishlistPage() {
   const navigate = useNavigate();
@@ -411,9 +412,8 @@ export default function WishlistPage() {
                     {/* Media Thumbnail */}
                     <div style={{ position: 'relative', height: '220px' }}>
                       <img
-                        src={dest.cardImage || dest.heroImage || dest.image || 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800&auto=format&fit=crop&q=80'}
+                        src={getOptimizedCardImage(dest.cardImage || dest.heroImage || dest.image || 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800&auto=format&fit=crop&q=80', 520)}
                         alt={dest.name}
-                        loading="lazy"
                         decoding="async"
                         style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '20px 20px 0 0' }}
                         onError={(e) => {

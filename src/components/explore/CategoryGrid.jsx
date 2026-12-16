@@ -1,5 +1,6 @@
 import { CATEGORIES, DESTINATIONS } from '../../data/destinationsData';
 import { useLanguage } from '../../context/LanguageContext';
+import { getOptimizedCardImage } from '../../utils/imageUtils';
 
 export default function CategoryGrid({ selectedCategory, onSelectCategory }) {
   const { t } = useLanguage();
@@ -45,7 +46,7 @@ export default function CategoryGrid({ selectedCategory, onSelectCategory }) {
               tabIndex={0}
               title={`Filter by ${cat.name} (${categoryCount} destinations)`}
             >
-              <img src={cat.image} alt={cat.name} className="category-card-img" loading="lazy" />
+              <img src={getOptimizedCardImage(cat.image, 520)} alt={cat.name} className="category-card-img" decoding="async" />
               <div className="category-overlay">
                 <div className="category-icon-bubble">
                   <i className={`fa-solid ${cat.icon}`}></i>

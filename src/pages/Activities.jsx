@@ -4,6 +4,7 @@ import BookingCheckoutModal from '../components/booking/BookingCheckoutModal';
 import { useNavigate } from 'react-router-dom';
 import { useTravel } from '../context/TravelContext';
 import { useLanguage } from '../context/LanguageContext';
+import { getOptimizedCardImage } from '../utils/imageUtils';
 
 const ACTIVITIES_DATA = [
   {
@@ -347,9 +348,8 @@ export default function Activities() {
                     {/* Media Thumbnail */}
                     <div style={{ position: 'relative', height: '200px', overflow: 'hidden' }}>
                       <img
-                        src={act.image || 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800&auto=format&fit=crop&q=80'}
+                        src={getOptimizedCardImage(act.image || 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800&auto=format&fit=crop&q=80', 520)}
                         alt={act.title}
-                        loading="lazy"
                         decoding="async"
                         onError={(e) => {
                           e.currentTarget.onerror = null;

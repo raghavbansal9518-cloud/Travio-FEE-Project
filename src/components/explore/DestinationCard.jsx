@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { useTravel } from '../../context/TravelContext';
 import { useLanguage } from '../../context/LanguageContext';
+import { getOptimizedCardImage } from '../../utils/imageUtils';
 
 export default function DestinationCard({ destination, isGem = false, aiTag = null }) {
   const navigate = useNavigate();
@@ -43,11 +44,10 @@ export default function DestinationCard({ destination, isGem = false, aiTag = nu
       aria-label={`View details for ${destination.name}`}
     >
       <div className="card-media-box">
-        <img 
-          src={destination.cardImage || destination.heroImage || fallbackImg} 
+        <img
+          src={getOptimizedCardImage(destination.cardImage || destination.heroImage || fallbackImg, 520)}
           alt={`${destination.name}, ${destination.country}`}
           className="card-image"
-          loading="lazy"
           decoding="async"
           onError={handleImgError}
         />

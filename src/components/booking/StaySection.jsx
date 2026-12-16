@@ -4,6 +4,7 @@ import { useTravel } from '../../context/TravelContext';
 import { HOTELS_DATA } from '../../data/bookingData';
 import { getInstantStays, searchLiveStays } from '../../services/bookingService';
 import { getTodayDate, getFutureDate } from '../../utils/dateUtils';
+import { getOptimizedCardImage } from '../../utils/imageUtils';
 
 const POPULAR_HOTEL_DESTINATIONS = [
   'Goa',
@@ -394,10 +395,9 @@ export default function StaySection({ onSelectBookingItem }) {
               {/* Hotel Image with Zoom effect */}
               <div className="hotel-image-wrapper">
                 <img
-                  src={hotel.image}
+                  src={getOptimizedCardImage(hotel.image, 520)}
                   alt={hotel.name}
                   className="hotel-card-img"
-                  loading="lazy"
                   decoding="async"
                   onError={(e) => {
                     e.currentTarget.onerror = null;

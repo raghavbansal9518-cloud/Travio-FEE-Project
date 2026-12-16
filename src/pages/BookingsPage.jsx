@@ -7,6 +7,7 @@ import { printTicketVoucher, downloadTicketVoucher } from '../utils/ticketExport
 import BookingTicketModal from '../components/booking/BookingTicketModal';
 import CancelBookingModal from '../components/booking/CancelBookingModal';
 import { calculateGstBreakdown, getBookingTotal } from '../utils/bookingUtils';
+import { getOptimizedCardImage } from '../utils/imageUtils';
 import '../styles/BookingsPage.css';
 
 // Resolve the visual and ticket labels shared by each transport category.
@@ -581,13 +582,13 @@ export default function BookingsPage({ embedded = false, onBookNewTrip }) {
                   {/* Media Thumbnail */}
                   <div className="booking-card-media">
                     <img
-                      src={
+                      src={getOptimizedCardImage(
                         b.destinationImage ||
-                        'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800&auto=format&fit=crop&q=80'
-                      }
+                        'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800&auto=format&fit=crop&q=80',
+                        520
+                      )}
                       alt={b.destinationName || b.title}
                       className="booking-card-img"
-                      loading="lazy"
                       decoding="async"
                       onError={(e) => {
                         e.currentTarget.onerror = null;

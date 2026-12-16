@@ -3,6 +3,7 @@ import { useState, useMemo, useEffect, useRef } from 'react';
 import { ACTIVITIES_DATA } from '../../data/bookingData';
 import { getInstantExperiences, searchLiveExperiences } from '../../services/bookingService';
 import { getTodayDate } from '../../utils/dateUtils';
+import { getOptimizedCardImage } from '../../utils/imageUtils';
 import { useTravel } from '../../context/TravelContext';
 
 const POPULAR_EXPERIENCE_DESTINATIONS = [
@@ -346,10 +347,9 @@ export default function ExperienceSection({ onSelectBookingItem }) {
                 {/* Image & Badge */}
                 <div className="activity-image-box">
                   <img
-                    src={act.image}
+                    src={getOptimizedCardImage(act.image, 520)}
                     alt={act.name}
                     className="activity-card-img"
-                    loading="lazy"
                     decoding="async"
                     onError={(e) => {
                       e.currentTarget.onerror = null;

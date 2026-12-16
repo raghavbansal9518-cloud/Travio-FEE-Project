@@ -1,5 +1,6 @@
 import { useLanguage } from '../../context/LanguageContext';
 import { FALLBACK_FOOD_IMG } from '../../data/foodGuideData';
+import { getOptimizedCardImage } from '../../utils/imageUtils';
 
 export default function FoodCard({
   dish,
@@ -21,10 +22,9 @@ export default function FoodCard({
     <article className="fg-dish-card">
       <div className="fg-card-image-box">
         <img
-          src={dish.image || FALLBACK_FOOD_IMG}
+          src={getOptimizedCardImage(dish.image || FALLBACK_FOOD_IMG, 520)}
           alt={dish.name}
           className="fg-card-img"
-          loading="lazy"
           decoding="async"
           onError={handleImgError}
         />
