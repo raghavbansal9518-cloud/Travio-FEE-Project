@@ -328,7 +328,8 @@ a:hover {
   will-change: width;
 }
 
-.home-theme .sidebar:hover {
+.home-theme .sidebar:hover,
+.home-theme .sidebar.mobile-expanded {
   width: 240px;
 }
 
@@ -348,7 +349,13 @@ a:hover {
 .home-theme .sidebar:hover .nav-badge,
 .home-theme .sidebar:hover .support-card h4,
 .home-theme .sidebar:hover .support-card p,
-.home-theme .sidebar:hover .support-link span:not(.material-symbols-rounded) {
+.home-theme .sidebar:hover .support-link span:not(.material-symbols-rounded),
+.home-theme .sidebar.mobile-expanded .logo-text,
+.home-theme .sidebar.mobile-expanded .nav-text,
+.home-theme .sidebar.mobile-expanded .nav-badge,
+.home-theme .sidebar.mobile-expanded .support-card h4,
+.home-theme .sidebar.mobile-expanded .support-card p,
+.home-theme .sidebar.mobile-expanded .support-link span:not(.material-symbols-rounded) {
   opacity: 1;
 }
 
@@ -597,12 +604,18 @@ a:hover {
   margin-left: 80px;
 }
 
+@media (min-width: 769px) {
+  .home-theme .sidebar.mobile-expanded ~ .main-content {
+    margin-left: 240px;
+  }
+}
+
 .top-header {
   background-color: rgba(249, 250, 252, 0.96);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 1rem 2rem;
+  padding: 0.85rem 1.75rem;
   position: sticky;
   top: 0;
   z-index: 100;
@@ -625,8 +638,9 @@ a:hover {
 
 .travio-header-search-wrap {
   position: relative;
-  flex: 1;
-  max-width: 460px;
+  flex: 1 1 260px;
+  max-width: 560px;
+  min-width: 0;
   display: flex;
   align-items: center;
 }
@@ -665,10 +679,19 @@ a:hover {
   align-items: center;
   gap: 0.75rem;
   margin-left: auto;
+  flex-shrink: 0;
+}
+
+.travio-actions-divider {
+  width: 1px;
+  height: 22px;
+  background: rgba(255, 255, 255, 0.12);
+  margin: 0 2px;
+  flex-shrink: 0;
 }
 
 .travio-mobile-menu-btn {
-  display: none;
+  display: inline-flex;
   flex-shrink: 0;
 }
 
@@ -793,7 +816,8 @@ a:hover {
   display: inline-flex;
   align-items: center;
   gap: 0.6rem;
-  padding: 5px 12px 5px 6px;
+  height: 40px;
+  padding: 4px 12px 4px 5px;
   border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, 0.12);
   background: rgba(255, 255, 255, 0.05);
@@ -1019,26 +1043,39 @@ a:hover {
   }
 
   .top-header {
-    padding: 0.75rem 0.9rem;
+    padding: 0.7rem 0.9rem;
   }
 
   .travio-top-header {
     flex-wrap: wrap;
     gap: 0.65rem;
     min-height: auto;
+    align-items: center;
+  }
+
+  .travio-mobile-menu-btn {
+    order: 1;
+    width: 36px;
+    height: 36px;
   }
 
   .travio-header-actions {
-    order: 1;
-    width: 100%;
-    flex-wrap: wrap;
+    order: 2;
+    width: auto;
+    flex: 1 1 auto;
+    flex-wrap: nowrap;
     justify-content: flex-end;
-    gap: 0.4rem;
+    gap: 0.45rem;
     min-width: 0;
   }
 
+  .travio-actions-divider {
+    height: 18px;
+    margin: 0;
+  }
+
   .travio-header-search-wrap {
-    order: 2;
+    order: 3;
     flex: 1 1 100%;
     max-width: none;
     min-width: 0;
@@ -1049,8 +1086,13 @@ a:hover {
   }
 
   .travio-icon-circle-btn {
-    width: 34px;
-    height: 34px;
+    width: 36px;
+    height: 36px;
+  }
+
+  .travio-profile-trigger {
+    height: 36px;
+    padding: 3px 6px 3px 4px;
   }
 
   .travio-header-signin-btn {
@@ -1150,6 +1192,10 @@ a:hover {
     justify-content: flex-end;
     gap: 6px;
     min-width: 0;
+  }
+
+  .travio-actions-divider {
+    display: none;
   }
 
   .travio-header-search-wrap {

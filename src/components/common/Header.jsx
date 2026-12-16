@@ -20,6 +20,7 @@ export default function Header({ variant = '' }) {
 
   const [showNotifications, setShowNotifications] = useState(false);
   const [showProfileMenu, setShowProfileMenu] = useState(false);
+  const [sidebarExpanded, setSidebarExpanded] = useState(false);
   const [headerSearch, setHeaderSearch] = useState('');
   const [currentUser, setCurrentUser] = useState(() => getCurrentUser());
   const profileRef = useRef(null);
@@ -50,6 +51,14 @@ export default function Header({ variant = '' }) {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
+  useEffect(() => {
+    const handleSidebarState = (event) => {
+      setSidebarExpanded(Boolean(event?.detail?.expanded));
+    };
+    window.addEventListener('travio_sidebar_state', handleSidebarState);
+    return () => window.removeEventListener('travio_sidebar_state', handleSidebarState);
+  }, []);
+
   const handleLogout = () => {
     logoutCurrentUser();
     setShowProfileMenu(false);
@@ -68,12 +77,15 @@ export default function Header({ variant = '' }) {
     <header className={`top-header travio-top-header${variant ? ` top-header--${variant}` : ''}`}>
       <button
         type="button"
-        className="travio-icon-circle-btn travio-mobile-menu-btn"
+        className={`travio-icon-circle-btn travio-mobile-menu-btn ${sidebarExpanded ? 'is-open' : ''}`}
         onClick={() => window.dispatchEvent(new CustomEvent('travio_toggle_mobile_sidebar'))}
         aria-label="Open navigation menu"
-        title="Menu"
+        aria-expanded={sidebarExpanded}
+        title={sidebarExpanded ? 'Collapse navigation menu' : 'Expand navigation menu'}
       >
-        <span className="material-symbols-rounded" style={{ fontSize: '20px' }}>menu</span>
+        <span className="material-symbols-rounded" style={{ fontSize: '20px' }}>
+          {sidebarExpanded ? 'menu_open' : 'menu'}
+        </span>
       </button>
 
       {variant === 'dashboard' ? (
@@ -151,6 +163,8 @@ export default function Header({ variant = '' }) {
             <span className="travio-count-pill">{wishlistCount}</span>
           )}
         </Link>
+
+        <span className="travio-actions-divider" aria-hidden="true" />
 
         {/* Language Selector */}
         <LanguageSelector />

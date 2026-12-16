@@ -11,19 +11,36 @@ const Sidebar = () => {
     const handleToggleDrawer = () => {
       setIsMobileExpanded((prev) => !prev);
     };
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setIsMobileExpanded(false);
+      }
+    };
     window.addEventListener('travio_toggle_mobile_sidebar', handleToggleDrawer);
+    window.addEventListener('keydown', handleKeyDown);
     return () => {
       window.removeEventListener('travio_toggle_mobile_sidebar', handleToggleDrawer);
+      window.removeEventListener('keydown', handleKeyDown);
     };
   }, []);
 
+  useEffect(() => {
+    window.dispatchEvent(
+      new CustomEvent('travio_sidebar_state', { detail: { expanded: isMobileExpanded } })
+    );
+  }, [isMobileExpanded]);
+
   const handleBrandClick = () => {
-    setIsMobileExpanded(false);
+    if (typeof window !== 'undefined' && window.innerWidth <= 1024) {
+      setIsMobileExpanded(false);
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const closeMobileMenu = () => {
-    setIsMobileExpanded(false);
+    if (typeof window !== 'undefined' && window.innerWidth <= 1024) {
+      setIsMobileExpanded(false);
+    }
   };
 
   return (
