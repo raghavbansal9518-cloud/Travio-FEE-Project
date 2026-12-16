@@ -14,7 +14,7 @@ const DEFAULT_FALLBACK_IMG = 'https://images.unsplash.com/photo-1507525428034-b7
 
 export default function DestinationDetails() {
   const { id } = useParams();
-  const [activeTab, setActiveTab] = useState('places');
+  const [activeTab, setActiveTab] = useState('overview');
   const [isPlannerOpen, setIsPlannerOpen] = useState(false);
   const [checkoutItem, setCheckoutItem] = useState(null);
   const { isWishlisted, toggleWishlist, addBooking, addToTripPlan, isInTripPlan, tripItemsCount } = useTravel();
