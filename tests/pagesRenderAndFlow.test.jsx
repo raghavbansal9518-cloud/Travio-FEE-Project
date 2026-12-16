@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import { MemoryRouter, Routes, Route } from 'react-router-dom';
+import { MemoryRouter, Routes, Route, Link } from 'react-router-dom';
 import { Provider } from 'react-redux';
 import store from '../src/store/store';
 import { LanguageProvider } from '../src/context/LanguageContext';
@@ -209,7 +209,14 @@ describe('Travio Pages End-to-End Rendering, Flows & i18n Switching', () => {
       '/destination/goa'
     );
 
-    fireEvent.click(screen.getByRole('tab', { name: /Places to Visit/i }));
+    const overviewTab = screen.getByRole('tab', { name: /Overview/i });
+    const placesTab = screen.getByRole('tab', { name: /Places to Visit/i });
+    expect(overviewTab).toHaveAttribute('aria-selected', 'true');
+    expect(placesTab).toHaveAttribute('aria-selected', 'false');
+    expect(screen.getByRole('tabpanel', { name: /Overview/i })).toBeInTheDocument();
+
+    fireEvent.click(placesTab);
+    expect(placesTab).toHaveAttribute('aria-selected', 'true');
     expect(screen.getByText(/Top Places to Visit in Goa/i)).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('tab', { name: /Activities/i }));
@@ -217,6 +224,25 @@ describe('Travio Pages End-to-End Rendering, Flows & i18n Switching', () => {
     expect(addButtons.length).toBeGreaterThan(0);
     fireEvent.click(addButtons[0]);
     expect(screen.getByText(/Unified Trip Itinerary has 1 selected services/i)).toBeInTheDocument();
+  });
+
+  it('resets DestinationDetails tab back to Overview when navigating between destinations', () => {
+    renderPage(
+      <>
+        <Link to="/destination/bali">Go to Bali</Link>
+        <Routes>
+          <Route path="/destination/:id" element={<DestinationDetails />} />
+        </Routes>
+      </>,
+      '/destination/goa'
+    );
+
+    fireEvent.click(screen.getByRole('tab', { name: /Places to Visit/i }));
+    expect(screen.getByRole('tab', { name: /Places to Visit/i })).toHaveAttribute('aria-selected', 'true');
+
+    fireEvent.click(screen.getByRole('link', { name: /Go to Bali/i }));
+    expect(screen.getByRole('tab', { name: /Overview/i })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('tabpanel', { name: /Overview/i })).toBeInTheDocument();
   });
 
   it('switches Booking tabs (Stay/Move/Experience), filters FoodGuide dishes, and catches errors via ErrorBoundary', async () => {
