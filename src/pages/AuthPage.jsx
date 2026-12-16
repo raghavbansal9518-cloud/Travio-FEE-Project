@@ -500,7 +500,7 @@ function LoginForm({ onSwitch, onForgotPassword, onSuccess, idPrefix = '' }) {
             </button>
           </div>
 
-          <div className="form-footer-switch form-field" style={{ marginTop: '12px' }}>
+          <div className="form-footer-switch form-field">
             Don't have an account?{' '}
             <button type="button" onClick={onSwitch}>Create Account</button>
           </div>
@@ -574,27 +574,29 @@ function DesktopAuth({ onAuthSuccess, onExploreGuest }) {
       <div className="auth-container" role="main">
         <CarouselPanel current={current} onDotClick={manualGo} />
         <div className="form-panel">
-          <button
-            type="button"
-            onClick={onExploreGuest}
-            className="carousel-logo auth-brand-top-btn"
-          >
-            <div className="carousel-logo__icon">
-              <CompassLogoIcon />
-            </div>
-            <span className="carousel-logo__text">Travio</span>
-          </button>
+          <div className="form-panel__topbar">
+            <button
+              type="button"
+              onClick={onExploreGuest}
+              className="carousel-logo auth-brand-top-btn"
+            >
+              <div className="carousel-logo__icon">
+                <CompassLogoIcon />
+              </div>
+              <span className="carousel-logo__text">Travio</span>
+            </button>
 
-          <button
-            type="button"
-            onClick={onExploreGuest}
-            className="back-to-website-btn auth-skip-btn"
-          >
-            <span>Explore as Guest</span>
-            <ArrowRightIcon />
-          </button>
+            <button
+              type="button"
+              onClick={onExploreGuest}
+              className="back-to-website-btn auth-skip-btn"
+            >
+              <span>Explore as Guest</span>
+              <ArrowRightIcon />
+            </button>
+          </div>
 
-          <div className="form-wrapper" aria-live="polite" style={{ marginTop: '40px' }}>
+          <div className="form-wrapper" aria-live="polite">
             {!transitioning && (
               view === 'signup' ? (
                 <SignUpForm onSwitch={() => switchTo('login')} onSuccess={onAuthSuccess} />
