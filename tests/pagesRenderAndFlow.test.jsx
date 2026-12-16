@@ -19,8 +19,14 @@ import WishlistPage from '../src/pages/WishlistPage';
 import BadgesPage from '../src/pages/BadgesPage';
 import GeoWeather from '../src/pages/GeoWeather';
 import JournalPage from '../src/pages/JournalPage';
+import JournalStoryPage from '../src/pages/JournalStoryPage';
 import ProfilePage from '../src/pages/ProfilePage';
 import SettingsPage from '../src/pages/SettingsPage';
+import ErrorBoundary from '../src/components/common/ErrorBoundary';
+
+function ThrowingComponent() {
+  throw new Error('Test crash recovery');
+}
 
 vi.mock('react-leaflet', () => ({
   MapContainer: ({ children }) => <div data-testid="mock-leaflet-map">{children}</div>,
@@ -184,5 +190,60 @@ describe('Travio Pages End-to-End Rendering, Flows & i18n Switching', () => {
     expect(screen.getByRole('heading', { level: 2, name: /Personal & Travel Credentials/i })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Travel Preferences/i }));
     expect(screen.getByRole('heading', { level: 2, name: /Default Travel Preferences/i })).toBeInTheDocument();
+  });
+
+  it('renders JournalStoryPage and switches DestinationDetails tabs with Add to Trip', () => {
+    const storyView = renderPage(
+      <Routes>
+        <Route path="/journal/:entryId" element={<JournalStoryPage />} />
+      </Routes>,
+      '/journal/demo-interlaken'
+    );
+    expect(screen.getByRole('heading', { level: 1, name: /A Day in Paradise/i })).toBeInTheDocument();
+    storyView.unmount();
+
+    renderPage(
+      <Routes>
+        <Route path="/destination/:id" element={<DestinationDetails />} />
+      </Routes>,
+      '/destination/goa'
+    );
+
+    fireEvent.click(screen.getByRole('tab', { name: /Places to Visit/i }));
+    expect(screen.getByText(/Top Places to Visit in Goa/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('tab', { name: /Activities/i }));
+    const addButtons = screen.getAllByRole('button', { name: /Add to Trip/i });
+    expect(addButtons.length).toBeGreaterThan(0);
+    fireEvent.click(addButtons[0]);
+    expect(screen.getByText(/Unified Trip Itinerary has 1 selected services/i)).toBeInTheDocument();
+  });
+
+  it('switches Booking tabs (Stay/Move/Experience), filters FoodGuide dishes, and catches errors via ErrorBoundary', async () => {
+    const bookingView = renderPage(<Booking />, '/booking');
+    fireEvent.click(screen.getByRole('button', { name: /Move/i }));
+    expect(screen.getByRole('button', { name: /Select Flights/i })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Experience/i }));
+    expect(screen.getByText(/Tours, Attractions & Unforgettable Experiences/i)).toBeInTheDocument();
+    bookingView.unmount();
+
+    const foodView = renderPage(<FoodGuide />, '/food-guide');
+    await waitFor(() => {
+      expect(screen.getByText(/Traditional Goan Fish Curry with Steamed Rice/i)).toBeInTheDocument();
+    });
+    const detailBtns = screen.getAllByRole('button', { name: /Details/i });
+    fireEvent.click(detailBtns[0]);
+    expect(screen.getByText(/Key Ingredients/i)).toBeInTheDocument();
+    foodView.unmount();
+
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    render(
+      <ErrorBoundary>
+        <ThrowingComponent />
+      </ErrorBoundary>
+    );
+    expect(screen.getByText(/Navigation In Flight/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Go to Dashboard/i })).toBeInTheDocument();
+    errorSpy.mockRestore();
   });
 });
