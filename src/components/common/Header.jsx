@@ -79,9 +79,9 @@ export default function Header({ variant = '' }) {
         type="button"
         className={`travio-icon-circle-btn travio-mobile-menu-btn ${sidebarExpanded ? 'is-open' : ''}`}
         onClick={() => window.dispatchEvent(new CustomEvent('travio_toggle_mobile_sidebar'))}
-        aria-label="Open navigation menu"
+        aria-label={t('Open navigation menu')}
         aria-expanded={sidebarExpanded}
-        title={sidebarExpanded ? 'Collapse navigation menu' : 'Expand navigation menu'}
+        title={sidebarExpanded ? t('Collapse navigation menu') : t('Expand navigation menu')}
       >
         <span className="material-symbols-rounded" style={{ fontSize: '20px' }}>
           {sidebarExpanded ? 'menu_open' : 'menu'}
@@ -113,36 +113,38 @@ export default function Header({ variant = '' }) {
           <button
             type="button"
             className={`travio-icon-circle-btn ${showNotifications ? 'is-open' : ''}`}
-            aria-label="Notifications"
+            aria-label={t('header.notifications', 'Notifications')}
             aria-expanded={showNotifications}
             onClick={() => {
               setShowNotifications((prev) => !prev);
               dispatch(markNotificationsRead());
             }}
-            title="Notifications"
+            title={t('header.notifications', 'Notifications')}
           >
             <span className="material-symbols-rounded" style={{ fontSize: '20px' }}>notifications</span>
             {!notificationsRead && <span className="travio-live-dot-badge" aria-hidden="true" />}
           </button>
 
           {showNotifications && (
-            <div className="travio-popover-panel travio-popover-panel--wide" role="region" aria-label="Notifications">
+            <div className="travio-popover-panel travio-popover-panel--wide" role="region" aria-label={t('header.notifications', 'Notifications')}>
               <div className="travio-popover-head">
-                <span>Notifications</span>
+                <span>{t('header.notifications', 'Notifications')}</span>
                 <button
                   type="button"
                   className="travio-popover-close-txt"
                   onClick={() => setShowNotifications(false)}
                 >
-                  Close
+                  {t('header.close', 'Close')}
                 </button>
               </div>
               <div className="travio-notif-list">
                 <div className="travio-notif-card">
-                  <strong style={{ color: '#f59e0b' }}>Travel Highlights:</strong> Curated deals for Bali &amp; Goa packages are available in Explore.
+                  <strong style={{ color: '#f59e0b' }}>{t('Travel Highlights:')}</strong>{' '}
+                  {t('Curated deals for Bali & Goa packages are available in Explore.')}
                 </div>
                 <div className="travio-notif-card">
-                  <strong style={{ color: '#38bdf8' }}>Weather Tip:</strong> Check live forecasts in GeoWeather before finalizing mountain treks.
+                  <strong style={{ color: '#38bdf8' }}>{t('Weather Tip:')}</strong>{' '}
+                  {t('Check live forecasts in GeoWeather before finalizing mountain treks.')}
                 </div>
               </div>
             </div>
@@ -189,7 +191,7 @@ export default function Header({ variant = '' }) {
                 prefetchRoute('/settings');
               }}
               aria-expanded={showProfileMenu}
-              aria-label="User Profile and Menu"
+              aria-label={t('User Profile and Menu')}
             >
               <div className="travio-profile-avatar">
                 {currentUser.avatar ? (

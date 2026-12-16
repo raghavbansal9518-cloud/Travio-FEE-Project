@@ -1,5 +1,59 @@
 import React from 'react';
 
+const ERROR_COPY = {
+  en: {
+    title: 'Navigation In Flight',
+    desc: "We encountered a minor turbulence loading this view. Let's get you back on course.",
+    errorLabel: 'Error:',
+    dashboard: 'Go to Dashboard',
+    reload: 'Reload'
+  },
+  es: {
+    title: 'Navegación en Vuelo',
+    desc: 'Encontramos una pequeña turbulencia al cargar esta vista. Volvamos a tu ruta.',
+    errorLabel: 'Error:',
+    dashboard: 'Ir al Panel',
+    reload: 'Recargar'
+  },
+  fr: {
+    title: 'Navigation en Vol',
+    desc: 'Une légère turbulence est survenue lors du chargement de cette vue. Revenons sur votre itinéraire.',
+    errorLabel: 'Erreur :',
+    dashboard: 'Aller au Tableau de Bord',
+    reload: 'Recharger'
+  },
+  de: {
+    title: 'Navigation im Flug',
+    desc: 'Beim Laden dieser Ansicht ist eine kleine Turbulenz aufgetreten. Kehren wir auf Ihren Kurs zurück.',
+    errorLabel: 'Fehler:',
+    dashboard: 'Zum Dashboard',
+    reload: 'Neu laden'
+  },
+  it: {
+    title: 'Navigazione in Volo',
+    desc: 'Si è verificata una lieve turbolenza durante il caricamento di questa vista. Torniamo in rotta.',
+    errorLabel: 'Errore:',
+    dashboard: 'Vai alla Dashboard',
+    reload: 'Ricarica'
+  },
+  ja: {
+    title: 'ナビゲーション中にエラーが発生しました',
+    desc: 'この画面の読み込み中に一時的な問題が発生しました。元のルートに戻りましょう。',
+    errorLabel: 'エラー:',
+    dashboard: 'ダッシュボードへ',
+    reload: '再読み込み'
+  }
+};
+
+function getBoundaryCopy() {
+  try {
+    const lang = localStorage.getItem('travio_language') || 'en';
+    return ERROR_COPY[lang] || ERROR_COPY.en;
+  } catch {
+    return ERROR_COPY.en;
+  }
+}
+
 export default class ErrorBoundary extends React.Component {
   constructor(props) {
     super(props);
@@ -22,6 +76,7 @@ export default class ErrorBoundary extends React.Component {
 
   render() {
     if (this.state.hasError) {
+      const copy = getBoundaryCopy();
       return (
         <div style={{
           minHeight: '100vh',
@@ -61,10 +116,10 @@ export default class ErrorBoundary extends React.Component {
             </div>
 
             <h2 style={{ fontSize: '1.5rem', marginBottom: '0.75rem', fontWeight: 700 }}>
-              Navigation In Flight
+              {copy.title}
             </h2>
             <p style={{ color: 'rgba(255,255,255,0.7)', fontSize: '0.95rem', lineHeight: '1.6', marginBottom: '1.25rem' }}>
-              We encountered a minor turbulence loading this view. Let's get you back on course.
+              {copy.desc}
             </p>
             {this.state.error && (
               <div style={{
@@ -79,7 +134,7 @@ export default class ErrorBoundary extends React.Component {
                 overflowX: 'auto',
                 fontFamily: 'monospace'
               }}>
-                <strong>Error: </strong>{this.state.error.message || String(this.state.error)}
+                <strong>{copy.errorLabel} </strong>{this.state.error.message || String(this.state.error)}
               </div>
             )}
 
@@ -102,7 +157,7 @@ export default class ErrorBoundary extends React.Component {
                 }}
               >
                 <span className="material-symbols-rounded" style={{ fontSize: '18px' }}>home</span>
-                Go to Dashboard
+                {copy.dashboard}
               </button>
               <button
                 onClick={() => window.location.reload()}
@@ -121,7 +176,7 @@ export default class ErrorBoundary extends React.Component {
                 }}
               >
                 <span className="material-symbols-rounded" style={{ fontSize: '18px' }}>refresh</span>
-                Reload
+                {copy.reload}
               </button>
             </div>
           </div>

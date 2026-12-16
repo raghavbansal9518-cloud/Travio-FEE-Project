@@ -32,28 +32,29 @@ function normalizeSettingsProfile(user) {
 
 function ProfileBadgesShowcase() {
   const { badges, bookingStorageError } = useTravel();
+  const { t } = useLanguage();
   const earned = Array.isArray(badges) ? badges.filter((badge) => badge.unlocked) : [];
 
   return (
     <section className="profile-badges-showcase" aria-labelledby="profile-badges-heading">
       <div className="profile-badges-showcase__heading">
         <div>
-          <h2 id="profile-badges-heading">Travel Achievements</h2>
-          <p>{earned.length} badges earned · private to this browser profile</p>
+          <h2 id="profile-badges-heading">{t('Travel Achievements')}</h2>
+          <p>{t('{count} badges earned · private to this browser profile', { count: earned.length })}</p>
         </div>
-        <Link to="/badges">Explore all badges <span className="material-symbols-rounded" aria-hidden="true">arrow_forward</span></Link>
+        <Link to="/badges">{t('Explore all badges')} <span className="material-symbols-rounded" aria-hidden="true">arrow_forward</span></Link>
       </div>
       {bookingStorageError ? <p className="profile-badges-showcase__message" role="alert">{bookingStorageError}</p> : earned.length ? (
         <div className="profile-badges-showcase__list">
           {earned.slice(0, 5).map((badge) => (
-            <Link key={badge.id} to={`/badges/${badge.id}`} aria-label={`View ${badge.name} badge`}>
+            <Link key={badge.id} to={`/badges/${badge.id}`} aria-label={t('View {name} badge', { name: t(badge.name, badge.name) })}>
               <BadgeArtwork badgeId={badge.id} className="profile-badge-art" />
-              <span>{badge.name}</span>
+              <span>{t(badge.name, badge.name)}</span>
             </Link>
           ))}
         </div>
       ) : (
-        <p className="profile-badges-showcase__message">Complete recorded trips and journal achievements to see your badges here.</p>
+        <p className="profile-badges-showcase__message">{t('Complete recorded trips and journal achievements to see your badges here.')}</p>
       )}
     </section>
   );
@@ -103,12 +104,12 @@ export default function SettingsPage({ defaultTab = 'profile' }) {
         location: profile.homeCity
       });
       if (!saved) {
-        showToast?.('Could not save settings.', 'error');
+        showToast?.(t('Could not save settings.'), 'error');
         return;
       }
-      showToast?.('Settings and preferences saved successfully! 💾', 'success');
+      showToast?.(t('Settings and preferences saved successfully! 💾'), 'success');
     } catch {
-      showToast?.('Could not save settings.', 'error');
+      showToast?.(t('Could not save settings.'), 'error');
     }
   };
 
@@ -175,11 +176,11 @@ export default function SettingsPage({ defaultTab = 'profile' }) {
                   gap: '5px'
                 }}>
                   <span className="material-symbols-rounded" style={{ fontSize: '15px' }}>workspace_premium</span>
-                  TRAVIO ELITE BLACK
+                  {t('TRAVIO ELITE BLACK')}
                 </span>
               </div>
               <p style={{ color: 'var(--text-muted)', margin: '6px 0 0 0', fontSize: '0.95rem' }}>
-                Member #TRV-88219 • 18,450 Travio Miles available • Real-Time Synchronized
+                {t('Member #TRV-88219 • 18,450 Travio Miles available • Real-Time Synchronized')}
               </p>
             </div>
           </div>
@@ -199,7 +200,7 @@ export default function SettingsPage({ defaultTab = 'profile' }) {
             </span>
             <div>
               <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-                Present Live Clock
+                {t('Present Live Clock')}
               </div>
               <div style={{ fontSize: '15px', fontWeight: 800, color: '#38bdf8' }}>
                 {currentTime}
@@ -239,7 +240,7 @@ export default function SettingsPage({ defaultTab = 'profile' }) {
                 }}
               >
                 <span className="material-symbols-rounded" style={{ fontSize: '18px' }}>{tab.icon}</span>
-                <span>{tab.label}</span>
+                <span>{t(tab.label)}</span>
               </button>
             ))}
           </div>
@@ -257,13 +258,13 @@ export default function SettingsPage({ defaultTab = 'profile' }) {
             }}>
               <h2 style={{ fontSize: '1.4rem', fontWeight: 800, margin: '0 0 1.5rem 0', color: 'var(--text-dark)', display: 'flex', alignItems: 'center', gap: '10px' }}>
                 <span className="material-symbols-rounded" style={{ color: '#7c3aed' }}>badge</span>
-                Personal & Travel Credentials
+                {t('Personal & Travel Credentials')}
               </h2>
               
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(260px, 100%), 1fr))', gap: '1.5rem', marginBottom: '2rem' }}>
                 <div>
                   <label htmlFor="settings-name" style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: '8px' }}>
-                    Full Legal Name
+                    {t('Full Legal Name')}
                   </label>
                   <input
                     id="settings-name"
@@ -286,7 +287,7 @@ export default function SettingsPage({ defaultTab = 'profile' }) {
 
                 <div>
                   <label htmlFor="settings-email" style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: '8px' }}>
-                    Account Email (Locked to Session)
+                    {t('Account Email (Locked to Session)')}
                   </label>
                   <input
                     id="settings-email"
@@ -310,7 +311,7 @@ export default function SettingsPage({ defaultTab = 'profile' }) {
 
                 <div>
                   <label htmlFor="settings-phone" style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: '8px' }}>
-                    Mobile Number
+                    {t('Mobile Number')}
                   </label>
                   <input
                     id="settings-phone"
@@ -333,7 +334,7 @@ export default function SettingsPage({ defaultTab = 'profile' }) {
 
                 <div>
                   <label htmlFor="settings-home-city" style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: '8px' }}>
-                    Home Airport / City
+                    {t('Home Airport / City')}
                   </label>
                   <input
                     id="settings-home-city"
@@ -356,7 +357,7 @@ export default function SettingsPage({ defaultTab = 'profile' }) {
 
                 <div>
                   <label htmlFor="settings-passport" style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: '8px' }}>
-                    Passport / Govt ID Number
+                    {t('Passport / Govt ID Number')}
                   </label>
                   <input
                     id="settings-passport"
@@ -397,7 +398,7 @@ export default function SettingsPage({ defaultTab = 'profile' }) {
                 }}
               >
                 <span className="material-symbols-rounded" style={{ fontSize: '18px' }}>save</span>
-                Save Profile Changes
+                {t('Save Profile Changes')}
               </button>
               <ProfileBadgesShowcase />
             </div>
@@ -417,21 +418,21 @@ export default function SettingsPage({ defaultTab = 'profile' }) {
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '1.5rem', position: 'relative', zIndex: 1 }}>
                   <div>
                     <span style={{ fontSize: '12px', fontWeight: 800, color: '#fbbf24', textTransform: 'uppercase', letterSpacing: '1px' }}>
-                      VIP Loyalty Program
+                      {t('VIP Loyalty Program')}
                     </span>
                     <h2 style={{ fontSize: '2rem', fontWeight: 900, margin: '6px 0', color: '#ffffff' }}>
-                      TRAVIO BLACK CONCIERGE
+                      {t('TRAVIO BLACK CONCIERGE')}
                     </h2>
                     <p style={{ color: '#cbd5e1', margin: 0, fontSize: '0.95rem' }}>
-                      Unrestricted priority lounge access, 0% platform surcharge & live transport re-routing guarantee.
+                      {t('Unrestricted priority lounge access, 0% platform surcharge & live transport re-routing guarantee.')}
                     </p>
                   </div>
                   <div style={{ textAlign: 'right' }}>
-                    <span style={{ fontSize: '12px', color: '#cbd5e1', textTransform: 'uppercase' }}>Available Balance</span>
+                    <span style={{ fontSize: '12px', color: '#cbd5e1', textTransform: 'uppercase' }}>{t('Available Balance')}</span>
                     <div style={{ fontSize: '2.4rem', fontWeight: 900, color: '#fbbf24' }}>
-                      18,450 <span style={{ fontSize: '1.2rem', fontWeight: 600 }}>Miles</span>
+                      18,450 <span style={{ fontSize: '1.2rem', fontWeight: 600 }}>{t('Miles')}</span>
                     </div>
-                    <span style={{ fontSize: '12px', color: '#10b981', fontWeight: 700 }}>≈ ₹18,450 redeemable value</span>
+                    <span style={{ fontSize: '12px', color: '#10b981', fontWeight: 700 }}>{t('≈ ₹18,450 redeemable value')}</span>
                   </div>
                 </div>
 
@@ -444,8 +445,8 @@ export default function SettingsPage({ defaultTab = 'profile' }) {
                   ].map((perk, i) => (
                     <div key={i} style={{ background: 'rgba(0, 0, 0, 0.3)', border: '1px solid rgba(255, 255, 255, 0.08)', borderRadius: '16px', padding: '1.2rem' }}>
                       <span className="material-symbols-rounded" style={{ color: '#fbbf24', fontSize: '24px', marginBottom: '8px', display: 'block' }}>{perk.icon}</span>
-                      <h4 style={{ margin: '0 0 4px 0', color: '#ffffff', fontSize: '14px', fontWeight: 700 }}>{perk.title}</h4>
-                      <p style={{ margin: 0, color: '#94a3b8', fontSize: '12px' }}>{perk.desc}</p>
+                      <h4 style={{ margin: '0 0 4px 0', color: '#ffffff', fontSize: '14px', fontWeight: 700 }}>{t(perk.title)}</h4>
+                      <p style={{ margin: 0, color: '#94a3b8', fontSize: '12px' }}>{t(perk.desc)}</p>
                     </div>
                   ))}
                 </div>
@@ -464,13 +465,13 @@ export default function SettingsPage({ defaultTab = 'profile' }) {
             }}>
               <h2 style={{ fontSize: '1.4rem', fontWeight: 800, margin: '0 0 1.5rem 0', color: 'var(--text-dark)', display: 'flex', alignItems: 'center', gap: '10px' }}>
                 <span className="material-symbols-rounded" style={{ color: '#38bdf8' }}>tune</span>
-                Default Travel Preferences
+                {t('Default Travel Preferences')}
               </h2>
 
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(260px, 100%), 1fr))', gap: '1.5rem', marginBottom: '2rem' }}>
                 <div>
                   <label htmlFor="settings-seat-pref" style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: '8px' }}>
-                    Flight Seating Preference
+                    {t('Flight Seating Preference')}
                   </label>
                   <select
                     id="settings-seat-pref"
@@ -488,15 +489,15 @@ export default function SettingsPage({ defaultTab = 'profile' }) {
                       boxSizing: 'border-box'
                     }}
                   >
-                    <option value="Window Seat">Window Seat Guaranteed</option>
-                    <option value="Aisle Seat">Aisle Seat</option>
-                    <option value="Extra Legroom">Extra Legroom (Emergency Exit)</option>
+                    <option value="Window Seat">{t('Window Seat Guaranteed')}</option>
+                    <option value="Aisle Seat">{t('Aisle Seat')}</option>
+                    <option value="Extra Legroom">{t('Extra Legroom (Emergency Exit)')}</option>
                   </select>
                 </div>
 
                 <div>
                   <label htmlFor="settings-dietary" style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: '8px' }}>
-                    In-Flight Dietary Choice
+                    {t('In-Flight Dietary Choice')}
                   </label>
                   <select
                     id="settings-dietary"
@@ -514,17 +515,17 @@ export default function SettingsPage({ defaultTab = 'profile' }) {
                       boxSizing: 'border-box'
                     }}
                   >
-                    <option value="Vegetarian">Pure Vegetarian Meal (AVML)</option>
-                    <option value="Non-Veg">Asian Non-Vegetarian</option>
-                    <option value="Jain">Jain Vegetarian (VJML)</option>
-                    <option value="Vegan">Strict Vegan (VGML)</option>
-                    <option value="Halal">Halal Certified (MOML)</option>
+                    <option value="Vegetarian">{t('Pure Vegetarian Meal (AVML)')}</option>
+                    <option value="Non-Veg">{t('Asian Non-Vegetarian')}</option>
+                    <option value="Jain">{t('Jain Vegetarian (VJML)')}</option>
+                    <option value="Vegan">{t('Strict Vegan (VGML)')}</option>
+                    <option value="Halal">{t('Halal Certified (MOML)')}</option>
                   </select>
                 </div>
 
                 <div>
                   <label htmlFor="settings-currency" style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: '8px' }}>
-                    Display Currency
+                    {t('Display Currency')}
                   </label>
                   <select
                     id="settings-currency"
@@ -542,9 +543,9 @@ export default function SettingsPage({ defaultTab = 'profile' }) {
                       boxSizing: 'border-box'
                     }}
                   >
-                    <option value="INR (₹)">Indian Rupee (INR ₹)</option>
-                    <option value="USD ($)">US Dollar (USD $)</option>
-                    <option value="EUR (€)">Euro (EUR €)</option>
+                    <option value="INR (₹)">{t('Indian Rupee (INR ₹)')}</option>
+                    <option value="USD ($)">{t('US Dollar (USD $)')}</option>
+                    <option value="EUR (€)">{t('Euro (EUR €)')}</option>
                   </select>
                 </div>
 
@@ -560,8 +561,9 @@ export default function SettingsPage({ defaultTab = 'profile' }) {
                     id="settings-language"
                     value={currentLanguage}
                     onChange={(e) => {
+                      const nextLang = languages.find((l) => l.code === e.target.value);
                       changeLanguage(e.target.value);
-                      showToast?.(`Language switched to ${languages.find(l => l.code === e.target.value)?.name}! 🌐`, 'success');
+                      showToast?.(t('Language switched to {lang}! 🌐', { lang: nextLang?.nativeName || nextLang?.name || e.target.value }), 'success');
                     }}
                     style={{
                       width: '100%',
@@ -577,7 +579,7 @@ export default function SettingsPage({ defaultTab = 'profile' }) {
                   >
                     {languages.map((l) => (
                       <option key={l.code} value={l.code} style={{ background: '#1e293b', color: '#fff' }}>
-                        {l.code.toUpperCase()} — {l.name} ({l.nativeName})
+                        {l.code.toUpperCase()} — {t(l.name)} ({l.nativeName})
                       </option>
                     ))}
                   </select>
@@ -619,15 +621,15 @@ export default function SettingsPage({ defaultTab = 'profile' }) {
             }}>
               <h2 style={{ fontSize: '1.4rem', fontWeight: 800, margin: '0 0 1.5rem 0', color: 'var(--text-dark)', display: 'flex', alignItems: 'center', gap: '10px' }}>
                 <span className="material-symbols-rounded" style={{ color: '#10b981' }}>sensors</span>
-                Real-Time Dispatch & Notification Engine
+                {t('Real-Time Dispatch & Notification Engine')}
               </h2>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem', marginBottom: '2rem' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '1.2rem', background: 'rgba(255, 255, 255, 0.03)', borderRadius: '14px', border: '1px solid var(--border-color)' }}>
                   <label htmlFor="settings-sync-live" style={{ cursor: 'pointer', flex: 1 }}>
-                    <span style={{ display: 'block', margin: '0 0 4px 0', fontSize: '15px', fontWeight: 700, color: 'var(--text-dark)' }}>Live Present-Time Transport Anchoring</span>
+                    <span style={{ display: 'block', margin: '0 0 4px 0', fontSize: '15px', fontWeight: 700, color: 'var(--text-dark)' }}>{t('Live Present-Time Transport Anchoring')}</span>
                     <span style={{ display: 'block', margin: 0, fontSize: '12.5px', color: 'var(--text-muted)' }}>
-                      Automatically purges past expired departures and only displays flights, trains, and buses leaving from {currentTime} onwards.
+                      {t('Automatically purges past expired departures and only displays flights, trains, and buses leaving from {time} onwards.', { time: currentTime })}
                     </span>
                   </label>
                   <input
@@ -641,9 +643,9 @@ export default function SettingsPage({ defaultTab = 'profile' }) {
 
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '1.2rem', background: 'rgba(255, 255, 255, 0.03)', borderRadius: '14px', border: '1px solid var(--border-color)' }}>
                   <label htmlFor="settings-sync-whatsapp" style={{ cursor: 'pointer', flex: 1 }}>
-                    <span style={{ display: 'block', margin: '0 0 4px 0', fontSize: '15px', fontWeight: 700, color: 'var(--text-dark)' }}>WhatsApp Smart Boarding Pass Delivery</span>
+                    <span style={{ display: 'block', margin: '0 0 4px 0', fontSize: '15px', fontWeight: 700, color: 'var(--text-dark)' }}>{t('WhatsApp Smart Boarding Pass Delivery')}</span>
                     <span style={{ display: 'block', margin: 0, fontSize: '12.5px', color: 'var(--text-muted)' }}>
-                      Send confirmed PNR tickets, seat passes and driver tracking links straight to {profile.phone}.
+                      {t('Send confirmed PNR tickets, seat passes and driver tracking links straight to {phone}.', { phone: profile.phone })}
                     </span>
                   </label>
                   <input
@@ -657,9 +659,9 @@ export default function SettingsPage({ defaultTab = 'profile' }) {
 
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '1.2rem', background: 'rgba(255, 255, 255, 0.03)', borderRadius: '14px', border: '1px solid var(--border-color)' }}>
                   <label htmlFor="settings-sync-radar" style={{ cursor: 'pointer', flex: 1 }}>
-                    <span style={{ display: 'block', margin: '0 0 4px 0', fontSize: '15px', fontWeight: 700, color: 'var(--text-dark)' }}>Gate Change & Flight Delay Radar</span>
+                    <span style={{ display: 'block', margin: '0 0 4px 0', fontSize: '15px', fontWeight: 700, color: 'var(--text-dark)' }}>{t('Gate Change & Flight Delay Radar')}</span>
                     <span style={{ display: 'block', margin: 0, fontSize: '12.5px', color: 'var(--text-muted)' }}>
-                      Receive instant push notifications 45 minutes prior to boarding and in case of runway delays.
+                      {t('Receive instant push notifications 45 minutes prior to boarding and in case of runway delays.')}
                     </span>
                   </label>
                   <input
@@ -691,7 +693,7 @@ export default function SettingsPage({ defaultTab = 'profile' }) {
                 }}
               >
                 <span className="material-symbols-rounded" style={{ fontSize: '18px' }}>save</span>
-                Save Sync Preferences
+                {t('Save Sync Preferences')}
               </button>
             </div>
           )}

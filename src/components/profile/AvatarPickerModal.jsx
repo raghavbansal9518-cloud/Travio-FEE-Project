@@ -1,4 +1,5 @@
 import { getInitials, PRESET_AVATARS } from '../../services/userProfileService';
+import { useLanguage } from '../../context/LanguageContext';
 
 export default function AvatarPickerModal({
   isOpen,
@@ -16,6 +17,7 @@ export default function AvatarPickerModal({
   onRemoveAvatar,
   userName
 }) {
+  const { t } = useLanguage();
   if (!isOpen) return null;
 
   return (
@@ -29,23 +31,23 @@ export default function AvatarPickerModal({
       >
         <div className="profile-modal-header">
           <div>
-            <h3 id="avatar-modal-title">Choose Your Avatar</h3>
+            <h3 id="avatar-modal-title">{t('Choose Your Avatar')}</h3>
             <p className="avatar-modal-subtitle">
-              Select a minimal illustration, use your initials, or upload a personal photo.
+              {t('Select a minimal illustration, use your initials, or upload a personal photo.')}
             </p>
           </div>
           <button
             type="button"
             className="profile-modal-close-btn"
             onClick={onClose}
-            aria-label="Close"
+            aria-label={t('Close')}
           >
             ✕
           </button>
         </div>
 
         <div className="profile-modal-body">
-          <div className="avatar-category-tabs" role="tablist" aria-label="Avatar options">
+          <div className="avatar-category-tabs" role="tablist" aria-label={t('Avatar options')}>
             <button
               type="button"
               role="tab"
@@ -53,7 +55,7 @@ export default function AvatarPickerModal({
               className={`avatar-category-tab ${avatarCategoryTab === 'illustrations' ? 'active' : ''}`}
               onClick={() => setAvatarCategoryTab('illustrations')}
             >
-              Illustrations
+              {t('Illustrations')}
             </button>
             <button
               type="button"
@@ -62,7 +64,7 @@ export default function AvatarPickerModal({
               className={`avatar-category-tab ${avatarCategoryTab === 'initials' ? 'active' : ''}`}
               onClick={() => setAvatarCategoryTab('initials')}
             >
-              Initials
+              {t('Initials')}
             </button>
             <button
               type="button"
@@ -71,12 +73,12 @@ export default function AvatarPickerModal({
               className={`avatar-category-tab ${avatarCategoryTab === 'upload' ? 'active' : ''}`}
               onClick={() => setAvatarCategoryTab('upload')}
             >
-              Upload Photo
+              {t('Upload Photo')}
             </button>
           </div>
 
           {avatarCategoryTab === 'illustrations' && (
-            <div className="avatar-preset-grid" role="radiogroup" aria-label="Minimal avatar illustrations">
+            <div className="avatar-preset-grid" role="radiogroup" aria-label={t('Minimal avatar illustrations')}>
               {PRESET_AVATARS.map((avatar) => {
                 const isSelected = selectedAvatarUrl === avatar.url;
                 return (
@@ -118,8 +120,8 @@ export default function AvatarPickerModal({
                   {getInitials(userName)}
                 </div>
                 <div className="avatar-initials-meta">
-                  <strong>{userName || 'Traveler'}</strong>
-                  <span>Use automatically generated initials as your profile avatar.</span>
+                  <strong>{userName || t('Traveler')}</strong>
+                  <span>{t('Use automatically generated initials as your profile avatar.')}</span>
                 </div>
                 {selectedAvatarUrl === '' && (
                   <span className="avatar-preset-check" aria-hidden="true">
@@ -140,10 +142,10 @@ export default function AvatarPickerModal({
               >
                 <i className="fa-solid fa-cloud-arrow-up" style={{ fontSize: '26px', color: '#a855f7', marginBottom: '8px' }}></i>
                 <span className="avatar-upload-zone-title">
-                  {isProcessingAvatar ? 'Optimizing photo…' : 'Click to upload a personal photo'}
+                  {isProcessingAvatar ? t('Optimizing photo…') : t('Click to upload a personal photo')}
                 </span>
                 <span className="avatar-upload-zone-hint">
-                  JPEG, PNG, or WEBP · Automatically resized for reliable saving
+                  {t('JPEG, PNG, or WEBP · Automatically resized for reliable saving')}
                 </span>
               </button>
               <input
@@ -156,10 +158,10 @@ export default function AvatarPickerModal({
 
               {selectedAvatarUrl && !PRESET_AVATARS.some((p) => p.url === selectedAvatarUrl) && (
                 <div className="avatar-upload-preview-row">
-                  <img src={selectedAvatarUrl} alt="Uploaded avatar preview" className="avatar-upload-preview-img" />
+                  <img src={selectedAvatarUrl} alt={t('Uploaded avatar preview')} className="avatar-upload-preview-img" />
                   <div className="avatar-upload-preview-info">
-                    <strong>Custom photo ready</strong>
-                    <span>Click Save Changes to update your profile avatar.</span>
+                    <strong>{t('Custom photo ready')}</strong>
+                    <span>{t('Click Save Changes to update your profile avatar.')}</span>
                   </div>
                   <button
                     type="button"
@@ -167,14 +169,14 @@ export default function AvatarPickerModal({
                     disabled={isProcessingAvatar}
                     onClick={() => setSelectedAvatarUrl('')}
                   >
-                    Remove
+                    {t('Remove')}
                   </button>
                 </div>
               )}
 
               {avatarUploadError && (
                 <p className="avatar-upload-error" role="alert">
-                  {avatarUploadError}
+                  {t(avatarUploadError)}
                 </p>
               )}
             </div>
@@ -188,7 +190,7 @@ export default function AvatarPickerModal({
             disabled={isProcessingAvatar}
             onClick={onRemoveAvatar}
           >
-            Reset to Initials
+            {t('Reset to Initials')}
           </button>
 
           <div className="avatar-modal-actions">
@@ -197,7 +199,7 @@ export default function AvatarPickerModal({
               className="profile-btn-cancel"
               onClick={onClose}
             >
-              Cancel
+              {t('Cancel')}
             </button>
             <button
               type="button"
@@ -205,7 +207,7 @@ export default function AvatarPickerModal({
               disabled={isProcessingAvatar}
               onClick={onApplyAvatar}
             >
-              Save Changes
+              {t('Save Changes')}
             </button>
           </div>
         </div>

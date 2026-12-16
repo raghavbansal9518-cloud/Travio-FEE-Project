@@ -39,8 +39,8 @@ export default function DishDetailsModal({
           type="button" 
           className="fg-modal-close" 
           onClick={onClose} 
-          title="Close details"
-          aria-label="Close"
+          title={t('Close details')}
+          aria-label={t('Close')}
         >
           ✕
         </button>
@@ -49,7 +49,7 @@ export default function DishDetailsModal({
         <div className="fg-modal-gallery">
           <img
             src={dish.image || FALLBACK_FOOD_IMG}
-            alt={dish.name}
+            alt={t(dish.name)}
             onError={(e) => {
               e.currentTarget.onerror = null;
               e.currentTarget.src = FALLBACK_FOOD_IMG;
@@ -61,17 +61,17 @@ export default function DishDetailsModal({
         {/* Right Side: Detailed Culinary Info */}
         <div className="fg-modal-info">
           <div className="fg-modal-eyebrow">
-            <span>{destFlag} {dish.destinationName}</span>
+            <span>{destFlag} {t(dish.destinationName)}</span>
             <span>•</span>
-            <span>{dish.cuisine}</span>
+            <span>{t(dish.cuisine)}</span>
           </div>
 
-          <h2>{dish.name}</h2>
+          <h2>{t(dish.name)}</h2>
 
           <div className="fg-modal-stats-bar">
             <div className="fg-modal-stat-pill" style={{ color: '#FBBF24' }}>
               <i className="fa-solid fa-star"></i>
-              <span>{dish.rating} ({dish.reviews?.toLocaleString()} reviews)</span>
+              <span>{dish.rating} ({dish.reviews?.toLocaleString()} {t('reviews')})</span>
             </div>
 
             <div className="fg-modal-stat-pill" style={{ color: '#34D399' }}>
@@ -86,29 +86,29 @@ export default function DishDetailsModal({
 
             <div className="fg-modal-stat-pill" style={{ color: '#C084FC' }}>
               <i className="fa-solid fa-clock"></i>
-              <span>{dish.meal}</span>
+              <span>{t(dish.meal)}</span>
             </div>
           </div>
 
           <p className="fg-modal-desc">
-            {dish.description}
+            {t(dish.description)}
           </p>
 
           {/* Taste & Spice Grid */}
           <div className="fg-taste-spice-grid">
             <div className="fg-taste-item">
               <label>{t('phrases.Taste Profile', 'Taste Profile')}</label>
-              <span>{dish.tasteProfile || 'Rich & authentic regional flavors'}</span>
+              <span>{t(dish.tasteProfile || 'Rich & authentic regional flavors')}</span>
             </div>
 
             <div className="fg-taste-item">
-              <label>{t('phrases.Spice Level', 'Spice Level')} ({dish.spiceLevel || 'Mild'})</label>
+              <label>{t('phrases.Spice Level', 'Spice Level')} ({t(dish.spiceLevel || 'Mild')})</label>
               <div className="fg-spice-dots">
                 {[1, 2, 3].map((lvl) => (
                   <span
                     key={lvl}
                     className={`fg-spice-dot ${lvl <= spiceRating ? 'active' : ''}`}
-                    title={dish.spiceLevel}
+                    title={t(dish.spiceLevel)}
                   />
                 ))}
               </div>
@@ -122,7 +122,7 @@ export default function DishDetailsModal({
                 {t('phrases.Culinary Heritage & Origin', 'Culinary Heritage & Origin')}
               </span>
               <p style={{ fontSize: '13px', color: '#D8B4FE', margin: 0, lineHeight: 1.5 }}>
-                {dish.origin}
+                {t(dish.origin)}
               </p>
             </div>
           )}
@@ -134,7 +134,7 @@ export default function DishDetailsModal({
               <div className="fg-ing-chips">
                 {dish.ingredients.map((ing, i) => (
                   <span key={i} className="fg-ing-chip">
-                    {ing}
+                    {t(ing)}
                   </span>
                 ))}
               </div>
@@ -143,18 +143,18 @@ export default function DishDetailsModal({
 
           {/* Where to Try It */}
           <div className="fg-places-section">
-            <h3>{t('phrases.Where to Try It in', 'Where to Try It in')} {dish.destinationName}</h3>
+            <h3>{t('phrases.Where to Try It in', 'Where to Try It in')} {t(dish.destinationName)}</h3>
             {dish.recommendedPlaces && dish.recommendedPlaces.length > 0 ? (
               dish.recommendedPlaces.map((place, index) => (
                 <div key={index} className="fg-place-item">
                   <div className="fg-place-meta">
-                    <strong>{place.name}</strong>
+                    <strong>{t(place.name)}</strong>
                     <p>
-                      ★ {place.rating} • {place.neighborhood || place.address} • ~{place.distanceKm} km
+                      ★ {place.rating} • {t(place.neighborhood || place.address)} • ~{place.distanceKm} km
                     </p>
                     {place.highlight && (
                       <p style={{ color: '#C084FC', fontSize: '11px', marginTop: '2px' }}>
-                        ✦ {place.highlight}
+                        ✦ {t(place.highlight)}
                       </p>
                     )}
                   </div>
@@ -164,7 +164,7 @@ export default function DishDetailsModal({
                       type="button"
                       className="fg-btn-see-map"
                       onClick={() => onSeeOnMap(place, dish)}
-                      title="See restaurant location on Travio's interactive map"
+                      title={t("See restaurant location on Travio's interactive map")}
                     >
                       <i className="fa-solid fa-location-arrow"></i>
                       <span>{t('phrases.See on Map', 'See on Map')}</span>
@@ -174,7 +174,7 @@ export default function DishDetailsModal({
               ))
             ) : (
               <p style={{ fontSize: '13px', color: 'var(--fg-text-muted)' }}>
-                Recommended dining spots available in local food guide directory.
+                {t('Recommended dining spots available in local food guide directory.')}
               </p>
             )}
           </div>
@@ -196,7 +196,7 @@ export default function DishDetailsModal({
               className={`fg-btn-fav ${isFavourited ? 'favourited' : ''}`}
               style={{ width: '46px', height: '46px' }}
               onClick={() => onToggleFavourite(dish)}
-              title={isFavourited ? 'Remove from favourites' : 'Save to favourites'}
+              title={isFavourited ? t('phrases.Remove from favourites', 'Remove from favourites') : t('phrases.Save to favourites', 'Save to favourites')}
             >
               <i className={`fa-${isFavourited ? 'solid' : 'regular'} fa-heart`} style={{ fontSize: '18px' }}></i>
             </button>

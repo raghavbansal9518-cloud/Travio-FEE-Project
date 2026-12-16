@@ -58,7 +58,7 @@ export default function MoveSection({ onSelectBookingItem, initialTransport = 'f
               type="button"
               className={`transport-tab-card ${isActive ? 'active' : ''} ${opt.animClass}`}
               onClick={() => setActiveTransport(opt.id)}
-              aria-label={`Select ${opt.title} Transport`}
+              aria-label={`${t('Select')} ${opt.title}`}
             >
               <div className="transport-card-bg-glow" />
               

@@ -168,21 +168,21 @@ export default function SeatSelection({ item, onSelectionChange, selectedDetails
       {item.type === 'FLIGHT' && (
         <div className="flight-seatmap-box">
           <div className="seatmap-header">
-            <h4><i className="fa-solid fa-plane"></i> Select {travelersCount > 1 ? `${travelersCount} Seats` : 'Your Preferred Seat'}</h4>
+            <h4><i className="fa-solid fa-plane"></i> {travelersCount > 1 ? t('Select {count} Seats', { count: travelersCount }) : t('Select Your Preferred Seat')}</h4>
             <p>
               {travelersCount > 1
-                ? `Select ${travelersCount} seats for your ${travelersCount} travelers (${selectedSeats.length} of ${travelersCount} selected)`
-                : 'Choose window, aisle, or extra legroom seats in our modern Airbus cabin'}
+                ? t('Select {count} seats for your {count} travelers ({selected} selected)', { count: travelersCount, selected: selectedSeats.length })
+                : t('Choose window, aisle, or extra legroom seats in our modern Airbus cabin')}
             </p>
           </div>
 
           <div className="seat-legend">
             <span className="legend-item"><span className="legend-box available" /> {t('phrases.Available', 'Available')}</span>
             <span className="legend-item">
-              <span className="legend-box selected" /> Selected: {selectedSeats.join(', ')} ({selectedSeats.length}/{travelersCount})
+              <span className="legend-box selected" /> {t('phrases.Selected', 'Selected')}: {selectedSeats.join(', ')} ({selectedSeats.length}/{travelersCount})
             </span>
             <span className="legend-item"><span className="legend-box booked" /> {t('phrases.Booked', 'Booked')}</span>
-            <span className="legend-item"><span className="legend-box extra-leg" /> Extra Legroom (+₹650)</span>
+            <span className="legend-item"><span className="legend-box extra-leg" /> {t('Extra Legroom (+₹650)')}</span>
           </div>
 
           <div className="airplane-fuselage">
@@ -249,48 +249,48 @@ export default function SeatSelection({ item, onSelectionChange, selectedDetails
       {item.type === 'TRAIN' && (
         <div className="train-berth-box">
           <div className="seatmap-header">
-            <h4><i className="fa-solid fa-train"></i> Berth & Coach Preference</h4>
+            <h4><i className="fa-solid fa-train"></i> {t('Berth & Coach Preference')}</h4>
             <p>
               {travelersCount > 1 
-                ? `Preferences for ${travelersCount} Passengers in Coach ${selectedCoach}` 
-                : 'Select your preferred berth type and AC compartment'}
+                ? t('Preferences for {count} Passengers in Coach {coach}', { count: travelersCount, coach: selectedCoach })
+                : t('Select your preferred berth type and AC compartment')}
             </p>
           </div>
 
           <div className="berth-selector-grid">
             <div className="berth-group">
-              <label>Assigned Coach</label>
+              <label>{t('Assigned Coach')}</label>
               <select
                 className="glass-select full-width"
                 value={selectedCoach}
                 onChange={(e) => handleBerthSelect(selectedBerth, e.target.value)}
               >
-                <option value="Coach B2 (3A)">Coach B2 (AC 3 Tier)</option>
-                <option value="Coach A1 (2A)">Coach A1 (AC 2 Tier)</option>
-                <option value="Coach H1 (1A)">Coach H1 (First Class AC)</option>
-                <option value="Executive EC (CC)">Executive Chair Car (EC)</option>
+                <option value="Coach B2 (3A)">{t('Coach B2 (AC 3 Tier)')}</option>
+                <option value="Coach A1 (2A)">{t('Coach A1 (AC 2 Tier)')}</option>
+                <option value="Coach H1 (1A)">{t('Coach H1 (First Class AC)')}</option>
+                <option value="Executive EC (CC)">{t('Executive Chair Car (EC)')}</option>
               </select>
             </div>
 
             <div className="berth-group">
-              <label>Berth Preference</label>
+              <label>{t('Berth Preference')}</label>
               <select
                 className="glass-select full-width"
                 value={selectedBerth}
                 onChange={(e) => handleBerthSelect(e.target.value, selectedCoach)}
               >
-                <option value="Lower Berth">Lower Berth (Senior Friendly)</option>
-                <option value="Middle Berth">Middle Berth</option>
-                <option value="Upper Berth">Upper Berth</option>
-                <option value="Side Lower Berth">Side Lower (Window View)</option>
-                <option value="Side Upper Berth">Side Upper</option>
+                <option value="Lower Berth">{t('Lower Berth (Senior Friendly)')}</option>
+                <option value="Middle Berth">{t('Middle Berth')}</option>
+                <option value="Upper Berth">{t('Upper Berth')}</option>
+                <option value="Side Lower Berth">{t('Side Lower (Window View)')}</option>
+                <option value="Side Upper Berth">{t('Side Upper')}</option>
               </select>
             </div>
           </div>
 
           <div className="berth-preview-pill">
             <i className="fa-solid fa-circle-check"></i>
-            <span>Allocation: <strong>{selectedCoach} • {selectedBerth} {travelersCount > 1 ? `(${travelersCount} Berths)` : ''}</strong></span>
+            <span>{t('Allocation:')} <strong>{t(selectedCoach)} • {t(selectedBerth)} {travelersCount > 1 ? `(${t('{count} Berths', { count: travelersCount })})` : ''}</strong></span>
           </div>
         </div>
       )}
@@ -299,11 +299,11 @@ export default function SeatSelection({ item, onSelectionChange, selectedDetails
       {item.type === 'BUS' && (
         <div className="bus-sleeper-box">
           <div className="seatmap-header">
-            <h4><i className="fa-solid fa-bus"></i> Multi-Axle Sleeper Layout</h4>
+            <h4><i className="fa-solid fa-bus"></i> {t('Multi-Axle Sleeper Layout')}</h4>
             <p>
               {travelersCount > 1 
-                ? `Select ${travelersCount} sleeper berths for ${travelersCount} travelers (${selectedBusSeats.length} of ${travelersCount} selected)`
-                : 'Choose between Lower and Upper Deck single/double berths'}
+                ? t('Select {count} sleeper berths for {count} travelers ({selected} of {count} selected)', { count: travelersCount, selected: selectedBusSeats.length })
+                : t('Choose between Lower and Upper Deck single/double berths')}
             </p>
           </div>
 
@@ -313,20 +313,20 @@ export default function SeatSelection({ item, onSelectionChange, selectedDetails
               className={`deck-tab-btn ${busDeck === 'lower' ? 'active' : ''}`}
               onClick={() => setBusDeck('lower')}
             >
-              Lower Deck (Easy Boarding)
+              {t('Lower Deck (Easy Boarding)')}
             </button>
             <button
               type="button"
               className={`deck-tab-btn ${busDeck === 'upper' ? 'active' : ''}`}
               onClick={() => setBusDeck('upper')}
             >
-              Upper Deck (Quiet Stargazing)
+              {t('Upper Deck (Quiet Stargazing)')}
             </button>
           </div>
 
           <div className="bus-cabin-layout">
             <div className="driver-cabin">
-              <i className="fa-solid fa-dharmachakra"></i> Driver Cabin
+              <i className="fa-solid fa-dharmachakra"></i> {t('Driver Cabin')}
             </div>
 
             <div className="sleeper-berths-grid">
@@ -342,8 +342,8 @@ export default function SeatSelection({ item, onSelectionChange, selectedDetails
                     onClick={() => handleBusSeatSelect(seat)}
                   >
                     <span className="berth-pillow" />
-                    <span className="berth-title">{seat}</span>
-                    <span className="berth-status">{isSelected ? '✓ Selected' : 'Available'}</span>
+                    <span className="berth-title">{t(seat)}</span>
+                    <span className="berth-status">{isSelected ? t('✓ Selected') : t('Available')}</span>
                   </div>
                 );
               })}
@@ -356,8 +356,8 @@ export default function SeatSelection({ item, onSelectionChange, selectedDetails
       {item.type === 'CAB' && (
         <div className="cab-preferences-box">
           <div className="seatmap-header">
-            <h4><i className="fa-solid fa-car-side"></i> Ride Customization & Extras</h4>
-            <p>Personalize your chauffeur journey with certified amenities ({travelersCount} Passenger{travelersCount > 1 ? 's' : ''})</p>
+            <h4><i className="fa-solid fa-car-side"></i> {t('Ride Customization & Extras')}</h4>
+            <p>{t('Personalize your chauffeur journey with certified amenities')} ({travelersCount} {travelersCount > 1 ? t('Passengers') : t('Passenger')})</p>
           </div>
 
           <div className="cab-addons-list">
@@ -376,11 +376,11 @@ export default function SeatSelection({ item, onSelectionChange, selectedDetails
                 >
                   <div className="addon-icon"><i className={`fa-solid ${addon.icon}`}></i></div>
                   <div className="addon-info">
-                    <strong>{addon.id}</strong>
-                    <span>{addon.desc}</span>
+                    <strong>{t(addon.id)}</strong>
+                    <span>{t(addon.desc)}</span>
                   </div>
                   <div className="addon-price">
-                    {addon.price > 0 ? `+₹${addon.price}` : 'Free'}
+                    {addon.price > 0 ? `+₹${addon.price}` : t('Free')}
                   </div>
                   <div className="addon-check">
                     <input type="checkbox" checked={isChecked} readOnly />
@@ -396,8 +396,8 @@ export default function SeatSelection({ item, onSelectionChange, selectedDetails
       {item.type === 'HOTEL' && (
         <div className="hotel-room-pref-box">
           <div className="seatmap-header">
-            <h4><i className="fa-solid fa-hotel"></i> Room Category & Bedding</h4>
-            <p>Choose your luxury suite setup ({travelersCount} Guest{travelersCount > 1 ? 's' : ''})</p>
+            <h4><i className="fa-solid fa-hotel"></i> {t('Room Category & Bedding')}</h4>
+            <p>{t('Choose your luxury suite setup')} ({travelersCount} {travelersCount > 1 ? t('Guests') : t('Guest')})</p>
           </div>
 
           <div className="room-categories-grid">
@@ -412,11 +412,11 @@ export default function SeatSelection({ item, onSelectionChange, selectedDetails
                 onClick={() => handleRoomSelect(r.type, r.cost)}
               >
                 <div className="tier-header">
-                  <strong>{r.type}</strong>
-                  <span className="tier-cost">{r.cost > 0 ? `+₹${r.cost.toLocaleString('en-IN')}` : 'Included'}</span>
+                  <strong>{t(r.type)}</strong>
+                  <span className="tier-cost">{r.cost > 0 ? `+₹${r.cost.toLocaleString('en-IN')}` : t('Included')}</span>
                 </div>
-                <p className="tier-desc">{r.desc}</p>
-                <div className="tier-select-badge">{roomType === r.type ? '✓ Selected' : 'Choose Suite'}</div>
+                <p className="tier-desc">{t(r.desc)}</p>
+                <div className="tier-select-badge">{roomType === r.type ? t('✓ Selected') : t('Choose Suite')}</div>
               </div>
             ))}
           </div>
@@ -427,8 +427,8 @@ export default function SeatSelection({ item, onSelectionChange, selectedDetails
       {item.type === 'EXPERIENCE' && (
         <div className="experience-slot-box">
           <div className="seatmap-header">
-            <h4><i className="fa-solid fa-clock"></i> Timed Admission Slot</h4>
-            <p>Reserve instant entry window to skip general ticketing queues ({travelersCount} Pass{travelersCount > 1 ? 'es' : ''})</p>
+            <h4><i className="fa-solid fa-clock"></i> {t('Timed Admission Slot')}</h4>
+            <p>{t('Reserve instant entry window to skip general ticketing queues')} ({travelersCount} {travelersCount > 1 ? t('Passes') : t('Pass')})</p>
           </div>
 
           <div className="time-slots-grid">
@@ -446,7 +446,7 @@ export default function SeatSelection({ item, onSelectionChange, selectedDetails
                 onClick={() => handleSlotSelect(slot)}
               >
                 <i className="fa-regular fa-clock"></i>
-                <span>{slot}</span>
+                <span>{t(slot)}</span>
               </button>
             ))}
           </div>
@@ -457,8 +457,8 @@ export default function SeatSelection({ item, onSelectionChange, selectedDetails
       {item.type === 'PACKAGE' && (
         <div className="hotel-room-pref-box">
           <div className="seatmap-header">
-            <h4><i className="fa-solid fa-route"></i> Curated Package Inclusions & Upgrades</h4>
-            <p>Tailored for {travelersCount} Traveler{travelersCount > 1 ? 's' : ''} to {item.toCity || item.to}</p>
+            <h4><i className="fa-solid fa-route"></i> {t('Curated Package Inclusions & Upgrades')}</h4>
+            <p>{t('Tailored for {count} Traveler(s) to {city}', { count: travelersCount, city: t(item.toCity || item.to) })}</p>
           </div>
 
           <div className="room-categories-grid">
@@ -473,11 +473,11 @@ export default function SeatSelection({ item, onSelectionChange, selectedDetails
                 onClick={() => handleRoomSelect(p.type, p.cost)}
               >
                 <div className="tier-header">
-                  <strong>{p.type}</strong>
-                  <span className="tier-cost">{p.cost > 0 ? `+₹${p.cost.toLocaleString('en-IN')}` : 'Included'}</span>
+                  <strong>{t(p.type)}</strong>
+                  <span className="tier-cost">{p.cost > 0 ? `+₹${p.cost.toLocaleString('en-IN')}` : t('Included')}</span>
                 </div>
-                <p className="tier-desc">{p.desc}</p>
-                <div className="tier-select-badge">{roomType === p.type ? '✓ Selected' : 'Choose Package'}</div>
+                <p className="tier-desc">{t(p.desc)}</p>
+                <div className="tier-select-badge">{roomType === p.type ? t('✓ Selected') : t('Choose Package')}</div>
               </div>
             ))}
           </div>

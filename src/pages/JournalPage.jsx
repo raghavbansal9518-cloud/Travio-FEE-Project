@@ -30,13 +30,6 @@ function getProfileName() {
   }
 }
 
-function formatDate(date, options = { day: '2-digit', month: 'short', year: 'numeric' }) {
-  if (!date) return 'Date not set';
-  const parsed = new Date(`${date}T12:00:00`);
-  if (Number.isNaN(parsed.getTime())) return date;
-  return new Intl.DateTimeFormat('en', options).format(parsed);
-}
-
 function getCountry(destination) {
   const parts = (destination || '').split(',');
   return parts[parts.length - 1].trim();
@@ -96,6 +89,7 @@ function getInitialData() {
 }
 
 export function JournalEntryForm({ entry, onCancel, onSave }) {
+  const { t, formatDate: formatLocaleDate } = useLanguage();
   const [form, setForm] = useState(() => ({
     title: entry?.title || '',
     destination: entry?.destination || '',
@@ -138,12 +132,12 @@ export function JournalEntryForm({ entry, onCancel, onSave }) {
     const file = event.target.files?.[0];
     if (!file) return;
     if (!file.type.startsWith('image/')) {
-      setError('Choose an image file to use as the cover photo.');
+      setError(t('Choose an image file to use as the cover photo.'));
       event.target.value = '';
       return;
     }
     if (file.size > 1200000) {
-      setError('Please choose an image smaller than 1.2 MB so it can be saved reliably.');
+      setError(t('Please choose an image smaller than 1.2 MB so it can be saved reliably.'));
       event.target.value = '';
       return;
     }
@@ -163,7 +157,7 @@ export function JournalEntryForm({ entry, onCancel, onSave }) {
     };
     reader.onerror = () => {
       imageReaders.current = imageReaders.current.filter((activeReader) => activeReader !== reader);
-      setError('The selected image could not be read. Try another file.');
+      setError(t('The selected image could not be read. Try another file.'));
       setIsReadingImage(false);
     };
     reader.readAsDataURL(file);
@@ -175,15 +169,15 @@ export function JournalEntryForm({ entry, onCancel, onSave }) {
     if (!files.length) return;
     const existing = form.gallery.split('\n').map((url) => url.trim()).filter(Boolean);
     if (files.length + existing.length > 4) {
-      setError('Add up to four additional photos.');
+      setError(t('Add up to four additional photos.'));
       return;
     }
     if (files.some((file) => !file.type.startsWith('image/'))) {
-      setError('Choose image files for the story gallery.');
+      setError(t('Choose image files for the story gallery.'));
       return;
     }
     if (files.some((file) => file.size > 350000)) {
-      setError('Gallery images must each be smaller than 350 KB for local storage.');
+      setError(t('Gallery images must each be smaller than 350 KB for local storage.'));
       return;
     }
 
@@ -193,8 +187,8 @@ export function JournalEntryForm({ entry, onCancel, onSave }) {
       readers.push(reader);
       imageReaders.current = [...imageReaders.current, reader];
       reader.onload = () => resolve(String(reader.result));
-      reader.onerror = () => reject(new Error(`Could not read ${file.name}.`));
-      reader.onabort = () => reject(new Error('Photo upload was cancelled.'));
+      reader.onerror = () => reject(new Error(t('Could not read {name}.', { name: file.name })));
+      reader.onabort = () => reject(new Error(t('Photo upload was cancelled.')));
       reader.readAsDataURL(file);
     });
     setIsReadingImage(true);
@@ -209,7 +203,7 @@ export function JournalEntryForm({ entry, onCancel, onSave }) {
       readers.forEach((reader) => {
         if (reader.readyState === FileReader.LOADING) reader.abort();
       });
-      setError(uploadError.message || 'One of the photos could not be read.');
+      setError(uploadError.message || t('One of the photos could not be read.'));
     } finally {
       imageReaders.current = imageReaders.current.filter((reader) => !readers.includes(reader));
       setIsReadingImage(false);
@@ -220,15 +214,15 @@ export function JournalEntryForm({ entry, onCancel, onSave }) {
     event.preventDefault();
     const status = event.nativeEvent.submitter?.value || 'published';
     if (status === 'published' && (!form.title.trim() || !form.destination.trim() || !form.date || !form.description.trim() || !form.fullStory.trim())) {
-      setError('To publish, add a title, destination, start date, introduction, and full story. You can save an incomplete draft.');
+      setError(t('To publish, add a title, destination, start date, introduction, and full story. You can save an incomplete draft.'));
       return;
     }
     if (form.image && !form.image.startsWith('data:image/') && !/^https?:\/\//i.test(form.image)) {
-      setError('Cover photo must be an image upload or a valid http(s) image URL.');
+      setError(t('Cover photo must be an image upload or a valid http(s) image URL.'));
       return;
     }
     if (form.gallery.split('\n').map((url) => url.trim()).filter(Boolean).some((url) => !url.startsWith('data:image/') && !/^https?:\/\//i.test(url))) {
-      setError('Gallery photos must be image uploads or valid http(s) image URLs.');
+      setError(t('Gallery photos must be image uploads or valid http(s) image URLs.'));
       return;
     }
     onSave({
@@ -275,100 +269,100 @@ export function JournalEntryForm({ entry, onCancel, onSave }) {
       <section className="journal-modal" role="dialog" aria-modal="true" aria-labelledby="journal-modal-title">
         <div className="journal-modal__heading">
           <div>
-            <span className="journal-eyebrow">{entry?.id ? 'YOUR STORY, YOUR WAY' : 'A NEW MEMORY'}</span>
-            <h2 id="journal-modal-title">{entry?.id ? 'Edit journal entry' : 'Create a journal entry'}</h2>
+            <span className="journal-eyebrow">{entry?.id ? t('YOUR STORY, YOUR WAY') : t('A NEW MEMORY')}</span>
+            <h2 id="journal-modal-title">{entry?.id ? t('Edit journal entry') : t('Create a journal entry')}</h2>
           </div>
-          <button className="journal-icon-button" type="button" aria-label="Close dialog" onClick={onCancel}>
+          <button className="journal-icon-button" type="button" aria-label={t('Close dialog')} onClick={onCancel}>
             <span className="material-symbols-rounded">close</span>
           </button>
         </div>
 
         {isPreviewing ? (
           <div className="journal-form-preview">
-            <span className="journal-eyebrow">STORY PREVIEW</span>
-            <h3>{form.title || 'Untitled story'}</h3>
-            <p className="journal-form-preview__destination">{form.destination || 'Destination not set'} · {form.date ? formatDate(form.date) : 'Date not set'}</p>
-            {form.image && <img src={form.image} alt="Story cover preview" />}
-            <p><strong>Introduction</strong><br />{form.description || 'No introduction yet.'}</p>
-            <p><strong>Full story</strong><br />{form.fullStory || 'No story text yet.'}</p>
-            <button className="journal-button journal-button--quiet" type="button" onClick={() => setIsPreviewing(false)}>Back to editor</button>
+            <span className="journal-eyebrow">{t('STORY PREVIEW')}</span>
+            <h3>{form.title || t('Untitled story')}</h3>
+            <p className="journal-form-preview__destination">{form.destination || t('Destination not set')} · {form.date ? formatLocaleDate(form.date) : t('Date not set')}</p>
+            {form.image && <img src={form.image} alt={t('Story cover preview')} />}
+            <p><strong>{t('Introduction')}</strong><br />{form.description || t('No introduction yet.')}</p>
+            <p><strong>{t('Full story')}</strong><br />{form.fullStory || t('No story text yet.')}</p>
+            <button className="journal-button journal-button--quiet" type="button" onClick={() => setIsPreviewing(false)}>{t('Back to editor')}</button>
           </div>
         ) : <form className="journal-form" onSubmit={handleSubmit}>
           <label className="journal-field journal-field--wide">
-            <span>Entry title <b aria-hidden="true">*</b></span>
-            <input autoFocus maxLength={90} value={form.title} onChange={update('title')} placeholder="Give this memory a name" />
+            <span>{t('Entry title')} <b aria-hidden="true">*</b></span>
+            <input autoFocus maxLength={90} value={form.title} onChange={update('title')} placeholder={t('Give this memory a name')} />
           </label>
           <label className="journal-field">
-            <span>Destination <b aria-hidden="true">*</b></span>
-            <input maxLength={100} value={form.destination} onChange={update('destination')} placeholder="City, country" />
+            <span>{t('Destination')} <b aria-hidden="true">*</b></span>
+            <input maxLength={100} value={form.destination} onChange={update('destination')} placeholder={t('City, country')} />
           </label>
           <label className="journal-field">
-            <span>Travel start date <b aria-hidden="true">*</b></span>
+            <span>{t('Travel start date')} <b aria-hidden="true">*</b></span>
             <input type="date" value={form.date} onChange={update('date')} />
           </label>
           <label className="journal-field">
-            <span>Travel end date</span>
+            <span>{t('Travel end date')}</span>
             <input type="date" value={form.endDate} onChange={update('endDate')} />
           </label>
           <label className="journal-field journal-field--wide">
-            <span>Short introduction <b aria-hidden="true">*</b></span>
-            <textarea rows={3} maxLength={1200} value={form.description} onChange={update('description')} placeholder="Set the scene for your story" />
+            <span>{t('Short introduction')} <b aria-hidden="true">*</b></span>
+            <textarea rows={3} maxLength={1200} value={form.description} onChange={update('description')} placeholder={t('Set the scene for your story')} />
           </label>
           <label className="journal-field journal-field--wide">
-            <span>Full travel story <b aria-hidden="true">*</b></span>
-            <textarea rows={6} maxLength={12000} value={form.fullStory} onChange={update('fullStory')} placeholder="Write your story. Separate paragraphs with a blank line." />
+            <span>{t('Full travel story')} <b aria-hidden="true">*</b></span>
+            <textarea rows={6} maxLength={12000} value={form.fullStory} onChange={update('fullStory')} placeholder={t('Write your story. Separate paragraphs with a blank line.')} />
           </label>
           <label className="journal-field journal-field--wide">
-            <span>Cover photo URL</span>
+            <span>{t('Cover photo URL')}</span>
             <input type="url" value={form.image.startsWith('data:') ? '' : form.image} onChange={update('image')} placeholder="https://..." />
-            <span className="journal-field__hint">Or upload an image (up to 1.2 MB).</span>
+            <span className="journal-field__hint">{t('Or upload an image (up to 1.2 MB).')}</span>
             <input className="journal-file-input" type="file" accept="image/*" onChange={handleImageUpload} />
             {form.image && (
               <span className="journal-photo-preview">
-                <img src={form.image} alt="Selected cover photo preview" />
-                <button type="button" onClick={() => setForm((current) => ({ ...current, image: '' }))}>Remove photo</button>
+                <img src={form.image} alt={t('Selected cover photo preview')} />
+                <button type="button" onClick={() => setForm((current) => ({ ...current, image: '' }))}>{t('Remove photo')}</button>
               </span>
             )}
           </label>
           <label className="journal-field journal-field--wide">
-            <span>Additional photo URLs</span>
-            <textarea rows={2} value={form.gallery} onChange={update('gallery')} placeholder="One https:// image URL per line" />
-            <span className="journal-field__hint">Or upload up to four images (350 KB each, for local storage).</span>
+            <span>{t('Additional photo URLs')}</span>
+            <textarea rows={2} value={form.gallery} onChange={update('gallery')} placeholder={t('One https:// image URL per line')} />
+            <span className="journal-field__hint">{t('Or upload up to four images (350 KB each, for local storage).')}</span>
             <input className="journal-file-input" type="file" accept="image/*" multiple onChange={handleGalleryUpload} />
           </label>
           <label className="journal-field">
-            <span>Activities & attractions</span>
-            <textarea rows={3} value={form.activities} onChange={update('activities')} placeholder="One activity per line" />
+            <span>{t('Activities & attractions')}</span>
+            <textarea rows={3} value={form.activities} onChange={update('activities')} placeholder={t('One activity per line')} />
           </label>
           <label className="journal-field">
-            <span>Tips & recommendations</span>
-            <textarea rows={3} value={form.tips} onChange={update('tips')} placeholder="One travel tip per line" />
+            <span>{t('Tips & recommendations')}</span>
+            <textarea rows={3} value={form.tips} onChange={update('tips')} placeholder={t('One travel tip per line')} />
           </label>
           <label className="journal-field">
-            <span>Estimated trip duration</span>
-            <input maxLength={60} value={form.duration} onChange={update('duration')} placeholder="e.g. 5 days" />
+            <span>{t('Estimated trip duration')}</span>
+            <input maxLength={60} value={form.duration} onChange={update('duration')} placeholder={t('e.g. 5 days')} />
           </label>
           <label className="journal-field">
-            <span>Estimated budget</span>
-            <input maxLength={120} value={form.budget} onChange={update('budget')} placeholder="Optional; include currency" />
+            <span>{t('Estimated budget')}</span>
+            <input maxLength={120} value={form.budget} onChange={update('budget')} placeholder={t('Optional; include currency')} />
           </label>
           <label className="journal-field">
-            <span>Visibility</span>
+            <span>{t('Visibility')}</span>
             <select value={form.visibility} onChange={update('visibility')}>
-              <option value="public">Public in this local journal</option>
-              <option value="private">Private to this browser profile</option>
+              <option value="public">{t('Public in this local journal')}</option>
+              <option value="private">{t('Private to this browser profile')}</option>
             </select>
           </label>
           {error && <p className="journal-form-error" role="alert">{error}</p>}
           <div className="journal-form__actions">
-            <button className="journal-button journal-button--quiet" type="button" onClick={onCancel}>Cancel</button>
-            <button className="journal-button journal-button--quiet" type="button" onClick={() => setIsPreviewing(true)}>Preview</button>
+            <button className="journal-button journal-button--quiet" type="button" onClick={onCancel}>{t('Cancel')}</button>
+            <button className="journal-button journal-button--quiet" type="button" onClick={() => setIsPreviewing(true)}>{t('Preview')}</button>
             <button className="journal-button journal-button--quiet" type="submit" value="draft" disabled={isReadingImage}>
-              <span className="material-symbols-rounded" aria-hidden="true">save</span>Save Draft
+              <span className="material-symbols-rounded" aria-hidden="true">save</span>{t('Save Draft')}
             </button>
             <button className="journal-button journal-button--primary" type="submit" value="published" disabled={isReadingImage}>
               <span className="material-symbols-rounded" aria-hidden="true">publish</span>
-              {isReadingImage ? 'Preparing photo…' : (entry?.id && entry?.status === 'published') ? 'Save & Publish' : 'Publish Story'}
+              {isReadingImage ? t('Preparing photo…') : (entry?.id && entry?.status === 'published') ? t('Save & Publish') : t('Publish Story')}
             </button>
           </div>
         </form>}
@@ -378,14 +372,14 @@ export function JournalEntryForm({ entry, onCancel, onSave }) {
 }
 
 function JournalCard({ entry, isDemo, favorite, bookmarked, menuOpen, readOnly, onFavorite, onBookmark, onMenu, onEdit, onDelete, onOpenStory }) {
-  const { t } = useLanguage();
+  const { t, formatDate: formatLocaleDate } = useLanguage();
 
   return (
     <article
       className="journal-card journal-card--clickable"
       role="link"
       tabIndex={0}
-      aria-label={`Read ${entry.title} by ${entry.authorName || 'Travio traveler'}`}
+      aria-label={t('Read {title} by {author}', { title: t(entry.title, entry.title), author: entry.authorName || t('Travio traveler') })}
       onClick={() => onOpenStory(entry)}
       onKeyDown={(event) => {
         if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) {
@@ -396,43 +390,43 @@ function JournalCard({ entry, isDemo, favorite, bookmarked, menuOpen, readOnly, 
     >
       <div className="journal-card__image-wrap">
         <span className="journal-card__image-link">
-          <img src={entry.image || FALLBACK_IMAGE} alt={`${entry.destination} travel memory`} loading="lazy" onError={(event) => {
+          <img src={entry.image || FALLBACK_IMAGE} alt={t('{dest} travel memory', { dest: t(entry.destination) })} loading="lazy" onError={(event) => {
             event.currentTarget.onerror = null;
             event.currentTarget.src = FALLBACK_IMAGE;
           }} />
         </span>
         <span className="journal-card__type">{entry.kind === 'photo' ? t('phrases.Photo', 'Photo') : entry.kind === 'note' ? t('phrases.Note', 'Note') : t('phrases.Trip', 'Trip')}</span>
         {isDemo && <span className="journal-card__demo">{t('phrases.Sample', 'Sample')}</span>}
-        {entry.status === 'draft' && <span className="journal-card__draft">Draft · Private</span>}
+        {entry.status === 'draft' && <span className="journal-card__draft">{t('Draft · Private')}</span>}
         <button className={`journal-card__favorite${favorite ? ' is-favorite' : ''}`} type="button" onClick={(event) => {
           event.stopPropagation();
           onFavorite(entry);
-        }} aria-label={favorite ? 'Remove from favorites' : 'Add to favorites'} aria-pressed={favorite} disabled={readOnly}>
+        }} aria-label={favorite ? t('Remove from favorites') : t('Add to favorites')} aria-pressed={favorite} disabled={readOnly}>
           <span className="material-symbols-rounded" aria-hidden="true">{favorite ? 'favorite' : 'favorite_border'}</span>
         </button>
       </div>
       <div className="journal-card__body">
         <div className="journal-card__meta">
-          <span><span className="material-symbols-rounded" aria-hidden="true">calendar_month</span>{formatDate(entry.date)}</span>
+          <span><span className="material-symbols-rounded" aria-hidden="true">calendar_month</span>{entry.date ? formatLocaleDate(entry.date) : t('Date not set')}</span>
           <span className="journal-card__location">
-            <span className="material-symbols-rounded" aria-hidden="true">location_on</span>{entry.destination}
+            <span className="material-symbols-rounded" aria-hidden="true">location_on</span>{t(entry.destination)}
           </span>
         </div>
         <h2>{t(entry.title, entry.title)}</h2>
-        <p className="journal-card__description">{entry.description}</p>
-        <p className="journal-card__writer">By {entry.authorName || 'Maya Chen'} · Read story</p>
+        <p className="journal-card__description">{t(entry.description)}</p>
+        <p className="journal-card__writer">{t('By')} {entry.authorName || 'Maya Chen'} · {t('Read story')}</p>
         <div className="journal-card__footer">
-          <div className="journal-tags" aria-label="Categories">
+          <div className="journal-tags" aria-label={t('Categories')}>
             {(entry.tags || []).map((tag) => <span className="journal-tag" key={tag}>{t(tag, tag)}</span>)}
           </div>
           <div className="journal-card__menu-wrap">
-            <button className={`journal-icon-button journal-card__bookmark${bookmarked ? ' is-bookmarked' : ''}`} type="button" aria-label={bookmarked ? 'Remove bookmark' : 'Bookmark story'} aria-pressed={bookmarked} disabled={readOnly} onClick={(event) => {
+            <button className={`journal-icon-button journal-card__bookmark${bookmarked ? ' is-bookmarked' : ''}`} type="button" aria-label={bookmarked ? t('Remove bookmark') : t('Bookmark story')} aria-pressed={bookmarked} disabled={readOnly} onClick={(event) => {
               event.stopPropagation();
               onBookmark(entry);
             }}>
               <span className="material-symbols-rounded">{bookmarked ? 'bookmark_added' : 'bookmark_add'}</span>
             </button>
-            <button className="journal-icon-button journal-card__more" type="button" aria-label={`Actions for ${entry.title}`} aria-expanded={menuOpen} onClick={(event) => {
+            <button className="journal-icon-button journal-card__more" type="button" aria-label={t('Actions for {title}', { title: t(entry.title, entry.title) })} aria-expanded={menuOpen} onClick={(event) => {
               event.stopPropagation();
               onMenu(entry.id);
             }} disabled={readOnly}>
@@ -440,8 +434,8 @@ function JournalCard({ entry, isDemo, favorite, bookmarked, menuOpen, readOnly, 
             </button>
             {menuOpen && (
               <div className="journal-card__menu" onClick={(event) => event.stopPropagation()}>
-                {!isDemo && <button type="button" onClick={() => onEdit(entry)}><span className="material-symbols-rounded">edit</span>Edit entry</button>}
-                <button type="button" onClick={() => onDelete(entry)}><span className="material-symbols-rounded">delete</span>{isDemo ? 'Remove sample' : 'Delete entry'}</button>
+                {!isDemo && <button type="button" onClick={() => onEdit(entry)}><span className="material-symbols-rounded">edit</span>{t('Edit entry')}</button>}
+                <button type="button" onClick={() => onDelete(entry)}><span className="material-symbols-rounded">delete</span>{isDemo ? t('Remove sample') : t('Delete entry')}</button>
               </div>
             )}
           </div>
@@ -452,7 +446,7 @@ function JournalCard({ entry, isDemo, favorite, bookmarked, menuOpen, readOnly, 
 }
 
 export default function JournalPage() {
-  const { t } = useLanguage();
+  const { t, formatDate: formatLocaleDate } = useLanguage();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { bookings, wishlist, showToast, refreshBadges } = useTravel();
@@ -550,7 +544,7 @@ export default function JournalPage() {
 
   const handleBookmark = (entry) => {
     if (initialData.error) {
-      showToast('Bookmarks are unavailable until the saved journal can be loaded.', 'error');
+      showToast(t('Bookmarks are unavailable until the saved journal can be loaded.'), 'error');
       return;
     }
     try {
@@ -563,13 +557,13 @@ export default function JournalPage() {
         persistEntries(initialData.userEntries.map((item) => item.id === entry.id ? { ...item, bookmarked: !item.bookmarked } : item));
       }
     } catch (error) {
-      showToast(`Could not update bookmark. ${error.message || 'Please try again.'}`, 'error');
+      showToast(t('Could not update bookmark. {message}', { message: error.message || t('Please try again.') }), 'error');
     }
   };
 
   const handleSave = (entry, setFormError) => {
     if (initialData.error) {
-      setFormError(`Your saved journal could not be loaded. ${initialData.error}`);
+      setFormError(`${t('Your saved journal could not be loaded.')} ${t(initialData.error)}`);
       return;
     }
     try {
@@ -596,7 +590,7 @@ export default function JournalPage() {
           : [savedEntry, ...initialData.userEntries];
         persistEntries(next);
       }
-      showToast(entry.id ? 'Journal entry updated.' : 'Memory saved to your journal.', 'success');
+      showToast(entry.id ? t('Journal entry updated.') : t('Memory saved to your journal.'), 'success');
       setModalEntry(null);
       setIsCreating(false);
       setOpenMenuId(null);
@@ -605,13 +599,13 @@ export default function JournalPage() {
         refreshBadges();
       }
     } catch (error) {
-      setFormError(`Could not save this entry. ${error.message || 'Check available storage and try again.'}`);
+      setFormError(t('Could not save this entry. {message}', { message: error.message || t('Check available storage and try again.') }));
     }
   };
 
   const handleFavorite = (entry) => {
     if (initialData.error) {
-      showToast('Favorites are unavailable until the saved journal can be loaded.', 'error');
+      showToast(t('Favorites are unavailable until the saved journal can be loaded.'), 'error');
       return;
     }
     try {
@@ -624,18 +618,18 @@ export default function JournalPage() {
         persistEntries(initialData.userEntries.map((item) => item.id === entry.id ? { ...item, favorite: !item.favorite } : item));
       }
     } catch (error) {
-      showToast(`Could not update favorite. ${error.message || 'Please try again.'}`, 'error');
+      showToast(t('Could not update favorite. {message}', { message: error.message || t('Please try again.') }), 'error');
     }
   };
 
   const handleDelete = (entry) => {
     if (initialData.error) {
-      showToast('Entries cannot be removed until the saved journal can be loaded.', 'error');
+      showToast(t('Entries cannot be removed until the saved journal can be loaded.'), 'error');
       return;
     }
     const message = entry.isDemo
-      ? `Remove "${entry.title}" from the sample entries on this device?`
-      : `Delete "${entry.title}" from your journal? This cannot be undone.`;
+      ? t('Remove "{title}" from the sample entries on this device?', { title: t(entry.title, entry.title) })
+      : t('Delete "{title}" from your journal? This cannot be undone.', { title: t(entry.title, entry.title) });
     if (!window.confirm(message)) return;
     try {
       if (entry.isDemo) {
@@ -647,13 +641,13 @@ export default function JournalPage() {
         persistEntries(initialData.userEntries.filter((item) => item.id !== entry.id));
       }
       setOpenMenuId(null);
-      showToast(entry.isDemo ? 'Sample entry removed.' : 'Journal entry deleted.', 'success');
+      showToast(entry.isDemo ? t('Sample entry removed.') : t('Journal entry deleted.'), 'success');
       window.dispatchEvent(new Event('travio_data_changed'));
       if (typeof refreshBadges === 'function') {
         refreshBadges();
       }
     } catch (error) {
-      showToast(`Could not delete this entry. ${error.message || 'Please try again.'}`, 'error');
+      showToast(t('Could not delete this entry. {message}', { message: error.message || t('Please try again.') }), 'error');
     }
   };
 
@@ -684,18 +678,18 @@ export default function JournalPage() {
           <span className="material-symbols-rounded journal-hero__plane" aria-hidden="true">flight</span>
           <div className="journal-hero__copy">
             <span className="material-symbols-rounded journal-hero__book" aria-hidden="true">menu_book</span>
-            <div>
-              <span className="journal-eyebrow">YOUR ADVENTURES, BEAUTIFULLY REMEMBERED</span>
-              <h1 id="journal-title">{t('journal.title')}</h1>
-              <p>{t('journal.subtitle')}</p>
+              <div>
+                <span className="journal-eyebrow">{t('YOUR ADVENTURES, BEAUTIFULLY REMEMBERED')}</span>
+                <h1 id="journal-title">{t('journal.title')}</h1>
+                <p>{t('journal.subtitle')}</p>
+              </div>
             </div>
-          </div>
-          <p className="journal-hero__script">Collect Moments<br />Not Things <span aria-hidden="true">♥</span></p>
+          <p className="journal-hero__script">{t('Collect Moments')}<br />{t('Not Things')} <span aria-hidden="true">♥</span></p>
         </section>
 
         <div className="journal-main">
           <div className="journal-toolbar">
-            <div className="journal-tabs" role="group" aria-label="Filter journal entries">
+            <div className="journal-tabs" role="group" aria-label={t('Filter journal entries')}>
               {FILTERS.map((filter) => (
                 <button key={filter.id} type="button" aria-pressed={activeFilter === filter.id} className={`journal-tab${activeFilter === filter.id ? ' is-active' : ''}`} onClick={() => setActiveFilter(filter.id)}>
                   <span className="material-symbols-rounded" aria-hidden="true">{filter.icon}</span>
@@ -711,13 +705,13 @@ export default function JournalPage() {
 
           <div className="journal-search">
             <span className="material-symbols-rounded" aria-hidden="true">search</span>
-            <input type="search" aria-label="Search journal entries" placeholder={t('phrases.Search journal entries...', 'Search titles, destinations, stories or tags…')} value={search} onChange={(event) => setSearch(event.target.value)} />
-            {search && <button type="button" aria-label="Clear journal search" onClick={() => setSearch('')}><span className="material-symbols-rounded">close</span></button>}
+            <input type="search" aria-label={t('Search journal entries')} placeholder={t('phrases.Search journal entries...', 'Search titles, destinations, stories or tags…')} value={search} onChange={(event) => setSearch(event.target.value)} />
+            {search && <button type="button" aria-label={t('Clear journal search')} onClick={() => setSearch('')}><span className="material-symbols-rounded">close</span></button>}
           </div>
 
-          {initialData.error && <div className="journal-notice journal-notice--error" role="alert">{initialData.error} Your saved entries are protected; fix the stored data or browser storage and reload to continue.</div>}
+          {initialData.error && <div className="journal-notice journal-notice--error" role="alert">{t(initialData.error)} {t('Your saved entries are protected; fix the stored data or browser storage and reload to continue.')}</div>}
           <div className="journal-content">
-            <section className="journal-entries" aria-label="Journal entries">
+            <section className="journal-entries" aria-label={t('Journal entries')}>
               <div className="journal-results-heading">
                 <div><span className="journal-eyebrow">{t('phrases.A LITTLE MORE WANDERLUST', 'A LITTLE MORE WANDERLUST')}</span><h2>{t(FILTERS.find((filter) => filter.id === activeFilter)?.label, FILTERS.find((filter) => filter.id === activeFilter)?.label)}</h2></div>
                 <span>{filteredEntries.length} {filteredEntries.length === 1 ? t('phrases.story', 'story') : t('phrases.stories', 'stories')}</span>
@@ -745,14 +739,14 @@ export default function JournalPage() {
               ) : (
                 <div className="journal-empty">
                   <span className="material-symbols-rounded" aria-hidden="true">{search ? 'search_off' : activeFilter === 'favorite' ? 'favorite_border' : 'menu_book'}</span>
-                  <h3>{search ? 'No matching memories' : activeFilter === 'favorite' ? 'No favorites just yet' : `No ${activeFilter === 'all' ? '' : `${activeFilter}s `}entries yet`}</h3>
-                  <p>{search ? 'Try another destination, title, or tag.' : 'Add a memory to start filling this part of your journal.'}</p>
-                  {!search && <button className="journal-button journal-button--primary" type="button" onClick={() => setIsCreating(true)}>Write an entry</button>}
+                  <h3>{search ? t('No matching memories') : activeFilter === 'favorite' ? t('No favorites just yet') : t('No entries yet')}</h3>
+                  <p>{search ? t('Try another destination, title, or tag.') : t('Add a memory to start filling this part of your journal.')}</p>
+                  {!search && <button className="journal-button journal-button--primary" type="button" onClick={() => setIsCreating(true)}>{t('Write an entry')}</button>}
                 </div>
               )}
             </section>
 
-            <aside className="journal-aside" aria-label="Travel journal information">
+            <aside className="journal-aside" aria-label={t('Travel journal information')}>
               <section className="journal-panel journal-stats-panel">
                 <div className="journal-panel__heading"><span className="material-symbols-rounded" aria-hidden="true">bar_chart</span><h2>{t('phrases.Travel Stats', 'Travel Stats')}</h2></div>
                 <div className="journal-stat-grid">
@@ -777,13 +771,13 @@ export default function JournalPage() {
                             event.currentTarget.onerror = null;
                             event.currentTarget.src = FALLBACK_IMAGE;
                           }} />
-                          <span className="journal-recent-destination__copy"><strong>{entry.destination}</strong><small>{formatDate(entry.date, { month: 'short', year: 'numeric' })}</small></span>
+                          <span className="journal-recent-destination__copy"><strong>{t(entry.destination)}</strong><small>{formatLocaleDate(entry.date, { month: 'short', year: 'numeric' })}</small></span>
                           <span className="material-symbols-rounded journal-recent-destination__arrow" aria-hidden="true">chevron_right</span>
                         </button>
                       </li>
                     ))}
                   </ul>
-                ) : <p className="journal-aside-empty">Your recent places will appear here.</p>}
+                ) : <p className="journal-aside-empty">{t('Your recent places will appear here.')}</p>}
               </section>
 
               <figure className="journal-quote">

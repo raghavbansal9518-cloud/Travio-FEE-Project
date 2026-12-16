@@ -311,7 +311,7 @@ export default function Activities() {
           {filteredActivities.length === 0 ? (
             <div style={{ textAlign: 'center', padding: '5rem 2rem', color: 'var(--text-muted)' }}>
               <span className="material-symbols-rounded" style={{ fontSize: '3rem' }}>explore_off</span>
-              <p style={{ fontSize: '1.2rem', marginTop: '10px' }}>No activities match "{searchQuery}"</p>
+              <p style={{ fontSize: '1.2rem', marginTop: '10px' }}>{t('No activities match "{query}"', { query: searchQuery })}</p>
               <button 
                 onClick={() => { setSearchQuery(''); setActiveCategory('all'); }}
                 style={{ marginTop: '10px', background: 'none', border: 'none', color: '#10b981', cursor: 'pointer', fontWeight: 600 }}
@@ -349,7 +349,7 @@ export default function Activities() {
                     <div style={{ position: 'relative', height: '200px', overflow: 'hidden' }}>
                       <img
                         src={getOptimizedCardImage(act.image || 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800&auto=format&fit=crop&q=80', 520)}
-                        alt={act.title}
+                        alt={t(act.title)}
                         decoding="async"
                         onError={(e) => {
                           e.currentTarget.onerror = null;
@@ -385,7 +385,7 @@ export default function Activities() {
                           color: '#38bdf8',
                           border: '1px solid rgba(255, 255, 255, 0.1)'
                         }}>
-                          {act.difficulty}
+                          {t(act.difficulty)}
                         </span>
                       </div>
 
@@ -430,15 +430,15 @@ export default function Activities() {
                           transition: 'all 0.2s ease',
                           zIndex: 5
                         }}
-                        title={isWishlisted(act.id) ? 'Saved in Wishlist' : 'Add to Wishlist'}
-                        aria-label="Toggle Wishlist"
+                        title={isWishlisted(act.id) ? t('Saved in Wishlist') : t('Add to Wishlist')}
+                        aria-label={t('Toggle Wishlist')}
                       >
                         <i className={isWishlisted(act.id) ? 'fa-solid fa-heart' : 'fa-regular fa-heart'}></i>
                       </button>
 
                       <div style={{ position: 'absolute', bottom: '10px', left: '12px', background: 'rgba(0,0,0,0.65)', backdropFilter: 'blur(6px)', padding: '3px 10px', borderRadius: '8px', fontSize: '11px', color: '#fff', fontWeight: 600 }}>
                         <i className="fa-solid fa-clock" style={{ marginRight: '6px', color: '#38bdf8' }}></i>
-                        {act.duration}
+                        {t(act.duration)}
                       </div>
                     </div>
 
@@ -447,13 +447,13 @@ export default function Activities() {
                       <div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', color: 'var(--text-muted)', marginBottom: '4px' }}>
                           <span>{act.flag}</span>
-                          <span>{act.destinationName}</span>
+                          <span>{t(act.destinationName)}</span>
                         </div>
                         <h3 style={{ margin: '0 0 8px 0', fontSize: '1.25rem', fontWeight: 800, color: 'var(--text-dark)', lineHeight: '1.3' }}>
-                          {act.title}
+                          {t(act.title)}
                         </h3>
                         <p style={{ margin: 0, fontSize: '13px', color: 'var(--text-muted)', lineHeight: '1.5' }}>
-                          {act.description}
+                          {t(act.description)}
                         </p>
                       </div>
 
@@ -479,7 +479,7 @@ export default function Activities() {
                               fontSize: '12px',
                               cursor: 'pointer'
                             }}
-                            title="View Destination Details"
+                            title={t('View Destination Details')}
                           >
                             <i className="fa-solid fa-arrow-up-right-from-square"></i>
                           </button>
@@ -517,7 +517,7 @@ export default function Activities() {
                             }}
                           >
                             <i className={`fa-solid ${isInTripPlan('ACTIVITY', act.id) ? 'fa-check' : 'fa-plus'}`}></i>
-                            <span>{isInTripPlan('ACTIVITY', act.id) ? 'In Trip' : 'Trip'}</span>
+                            <span>{isInTripPlan('ACTIVITY', act.id) ? t('In Trip') : t('Trip')}</span>
                           </button>
 
                           <button
@@ -567,7 +567,7 @@ export default function Activities() {
               totalCost: newBooking.amountPaid,
               status: 'confirmed'
             });
-            showToast(`Booked: "${checkoutActivity.title}" for ₹${(newBooking.amountPaid || checkoutActivity.price).toLocaleString('en-IN')}! Saved to My Bookings 🎟️`, 'success');
+            showToast(t('Booked: "{title}" for ₹{amount}! Saved to My Bookings 🎟️', { title: t(checkoutActivity.title), amount: (newBooking.amountPaid || checkoutActivity.price).toLocaleString('en-IN') }), 'success');
           }}
         />
       )}

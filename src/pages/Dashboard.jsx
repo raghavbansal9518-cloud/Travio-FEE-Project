@@ -134,17 +134,18 @@ function getTripImage(booking) {
   return '/images/featured-destination.webp';
 }
 
-function formatShortDate(dateStr) {
+function formatShortDate(dateStr, formatDateFn) {
   if (!dateStr) return '';
+  if (formatDateFn) return formatDateFn(dateStr);
   const d = new Date(dateStr);
   if (Number.isNaN(d.getTime())) return String(dateStr);
   return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
-function formatDateRange(startStr, endStr) {
-  const start = formatShortDate(startStr);
-  const end = formatShortDate(endStr);
-  if (!start) return 'Dates flexible';
+function formatDateRange(startStr, endStr, formatDateFn, flexibleLabel) {
+  const start = formatShortDate(startStr, formatDateFn);
+  const end = formatShortDate(endStr, formatDateFn);
+  if (!start) return flexibleLabel || 'Dates flexible';
   if (!end || start === end) return start;
   return `${start} – ${end}`;
 }
@@ -152,7 +153,7 @@ function formatDateRange(startStr, endStr) {
 const Dashboard = () => {
   const navigate = useNavigate();
   const { bookings, wishlist } = useTravel();
-  const { t } = useLanguage();
+  const { t, formatDate } = useLanguage();
 
   const [currentUser, setCurrentUser] = useState(() => getCurrentUser());
   const [slideIndex, setSlideIndex] = useState(0);
@@ -197,7 +198,7 @@ const Dashboard = () => {
     }
   }, [upcomingTrips.length, tripIndex]);
 
-  const firstName = (currentUser?.name || 'Traveler').trim().split(/\s+/)[0];
+  const firstName = (currentUser?.name || t('Traveler')).trim().split(/\s+/)[0];
   const currentSlide = HIGHLIGHT_SLIDES[slideIndex] || HIGHLIGHT_SLIDES[0];
   const activeTrip = upcomingTrips[tripIndex] || null;
 
@@ -283,7 +284,7 @@ const Dashboard = () => {
               type="button"
               className="slide-arrow slide-arrow--prev"
               onClick={handlePrevSlide}
-              aria-label="Previous highlight"
+              aria-label={t('Previous highlight')}
             >
               <span className="material-symbols-rounded">chevron_left</span>
             </button>
@@ -291,7 +292,7 @@ const Dashboard = () => {
               type="button"
               className="slide-arrow slide-arrow--next"
               onClick={handleNextSlide}
-              aria-label="Next highlight"
+              aria-label={t('Next highlight')}
             >
               <span className="material-symbols-rounded">chevron_right</span>
             </button>
@@ -299,10 +300,10 @@ const Dashboard = () => {
             {/* Slide Foreground Content */}
             <div className="highlights-content">
               <h3 key={currentSlide.id} className="highlights-title">
-                Discover the Magic of{' '}
-                <span className="highlight-place">{currentSlide.name}</span>
+                {t('Discover the Magic of')}{' '}
+                <span className="highlight-place">{t(currentSlide.name)}</span>
               </h3>
-              <p className="highlights-desc">{currentSlide.description}</p>
+              <p className="highlights-desc">{t(currentSlide.description)}</p>
               <button
                 type="button"
                 className="highlights-cta-btn"
@@ -314,14 +315,14 @@ const Dashboard = () => {
             </div>
 
             {/* Slideshow Pagination Dots */}
-            <div className="highlights-dots" role="tablist" aria-label="Travel highlights slides">
+            <div className="highlights-dots" role="tablist" aria-label={t('Travel highlights slides')}>
               {HIGHLIGHT_SLIDES.map((slide, idx) => (
                 <button
                   key={slide.id}
                   type="button"
                   role="tab"
                   aria-selected={idx === slideIndex}
-                  aria-label={`Show ${slide.name}`}
+                  aria-label={t('Show {name}', { name: t(slide.name) })}
                   className={`highlights-dot ${idx === slideIndex ? 'active' : ''}`}
                   onClick={() => setSlideIndex(idx)}
                 />
@@ -356,7 +357,7 @@ const Dashboard = () => {
                 <div className="upcoming-trip-main">
                   <img
                     src={getTripImage(activeTrip)}
-                    alt={activeTrip.destinationName || activeTrip.toCity || activeTrip.title}
+                    alt={t(activeTrip.destinationName || activeTrip.toCity || activeTrip.title)}
                     className="upcoming-trip-thumb"
                     decoding="async"
                     onError={(e) => {
@@ -366,19 +367,19 @@ const Dashboard = () => {
                   />
                   <div className="upcoming-trip-info">
                     <div className="upcoming-trip-title-row">
-                      <h3>{activeTrip.destinationName || activeTrip.toCity || activeTrip.title}</h3>
-                      <span className="trip-status-pill">Upcoming</span>
+                      <h3>{t(activeTrip.destinationName || activeTrip.toCity || activeTrip.title)}</h3>
+                      <span className="trip-status-pill">{t('Upcoming')}</span>
                     </div>
                     <p className="upcoming-trip-dates">
                       <span className="material-symbols-rounded">calendar_today</span>
-                      <span>{formatDateRange(activeTrip.departureDate, activeTrip.returnDate)}</span>
+                      <span>{formatDateRange(activeTrip.departureDate, activeTrip.returnDate, formatDate, t('Dates flexible'))}</span>
                     </p>
                     <p className="upcoming-trip-meta">
                       <span className="material-symbols-rounded">group</span>
                       <span>
                         {activeTrip.travelers || 1}{' '}
-                        {(activeTrip.travelers || 1) === 1 ? 'Traveler' : 'Travelers'}
-                        {activeTrip.type ? ` • ${activeTrip.type}` : ''}
+                        {(activeTrip.travelers || 1) === 1 ? t('Traveler') : t('Travelers')}
+                        {activeTrip.type ? ` • ${t(activeTrip.type)}` : ''}
                       </span>
                     </p>
                     <button
@@ -398,7 +399,7 @@ const Dashboard = () => {
                       <button
                         key={trip.id || idx}
                         type="button"
-                        aria-label={`View trip ${idx + 1}`}
+                        aria-label={t('View trip {index}', { index: idx + 1 })}
                         className={`trip-dot ${idx === tripIndex ? 'active' : ''}`}
                         onClick={() => setTripIndex(idx)}
                       />
@@ -411,8 +412,8 @@ const Dashboard = () => {
                 <div className="empty-trip-icon">
                   <span className="material-symbols-rounded">luggage</span>
                 </div>
-                <p className="empty-trip-title">No upcoming trips booked yet</p>
-                <p className="empty-trip-sub">Plan your next getaway and view your itinerary here.</p>
+                <p className="empty-trip-title">{t('No upcoming trips booked yet')}</p>
+                <p className="empty-trip-sub">{t('Plan your next getaway and view your itinerary here.')}</p>
                 <button
                   type="button"
                   className="trip-details-btn"
@@ -445,7 +446,7 @@ const Dashboard = () => {
                   onClick={() => navigate(action.route)}
                 >
                   <span className="material-symbols-rounded quick-action-icon">{action.icon}</span>
-                  <span className="quick-action-label">{action.label}</span>
+                  <span className="quick-action-label">{t(action.label)}</span>
                 </button>
               ))}
             </div>
@@ -462,10 +463,10 @@ const Dashboard = () => {
                 className="stats-period-select"
                 value={statsPeriod}
                 onChange={(e) => setStatsPeriod(e.target.value)}
-                aria-label="Filter travel stats period"
+                aria-label={t('Filter travel stats period')}
               >
-                <option value="year">This Year</option>
-                <option value="all">All Time</option>
+                <option value="year">{t('This Year')}</option>
+                <option value="all">{t('All Time')}</option>
               </select>
             </header>
 
@@ -502,7 +503,7 @@ const Dashboard = () => {
                 </svg>
                 <div className="stats-ring-center">
                   <span className="stats-ring-value">{displayTrips}</span>
-                  <span className="stats-ring-label">Trips</span>
+                  <span className="stats-ring-label">{t('Trips')}</span>
                 </div>
               </div>
 
@@ -511,21 +512,21 @@ const Dashboard = () => {
                   <span className="material-symbols-rounded stats-metric-icon">flight</span>
                   <div>
                     <div className="stats-metric-num">{displayCountries}</div>
-                    <div className="stats-metric-name">Countries</div>
+                    <div className="stats-metric-name">{t('Countries')}</div>
                   </div>
                 </div>
                 <div className="stats-metric-row">
                   <span className="material-symbols-rounded stats-metric-icon">location_on</span>
                   <div>
                     <div className="stats-metric-num">{displayDestinations}</div>
-                    <div className="stats-metric-name">Destinations</div>
+                    <div className="stats-metric-name">{t('Destinations')}</div>
                   </div>
                 </div>
                 <div className="stats-metric-row">
                   <span className="material-symbols-rounded stats-metric-icon stats-star-icon">star</span>
                   <div>
                     <div className="stats-metric-num">{displayRating}</div>
-                    <div className="stats-metric-name">Avg Rating</div>
+                    <div className="stats-metric-name">{t('Avg Rating')}</div>
                   </div>
                 </div>
               </div>

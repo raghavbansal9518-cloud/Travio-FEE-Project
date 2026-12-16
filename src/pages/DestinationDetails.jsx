@@ -137,20 +137,20 @@ export default function DestinationDetails() {
 
   const highlights = destination?.highlights || [
     {
-      label: 'Visa',
-      value: destination?.country === 'India' ? 'Domestic / No Visa' : 'e-Visa / Visa on Arrival'
+      label: t('Visa'),
+      value: destination?.country === 'India' ? t('Domestic / No Visa') : t('e-Visa / Visa on Arrival')
     },
     {
-      label: 'Language',
-      value: `${destination?.country} local languages, English`
+      label: t('Language'),
+      value: t('{country} local languages, English', { country: t(destination?.country) })
     },
     {
-      label: 'Currency',
-      value: destination?.country === 'India' ? 'Indian Rupee (INR)' : 'Local currency / Cards'
+      label: t('Currency'),
+      value: destination?.country === 'India' ? t('Indian Rupee (INR)') : t('Local currency / Cards')
     },
     {
-      label: 'Ideal For',
-      value: `${destination?.travelType || 'All'} Travelers`
+      label: t('Ideal For'),
+      value: t('{type} Travelers', { type: t(destination?.travelType || 'All') })
     }
   ];
 
@@ -161,10 +161,10 @@ export default function DestinationDetails() {
         <div className="dest-details-container" style={{ textAlign: 'center', padding: '120px 20px' }}>
           <i className="fa-solid fa-compass fa-spin" style={{ fontSize: '46px', color: '#a855f7', marginBottom: '20px' }}></i>
           <h2 style={{ color: '#ffffff', fontFamily: 'var(--font-heading, inherit)', fontSize: '24px' }}>
-            Loading Destination Details...
+            {t('Loading Destination Details...')}
           </h2>
           <p style={{ color: '#8E93A1', fontSize: '14px', marginTop: '8px' }}>
-            Fetching verified attractions, authentic photography, and local insights
+            {t('Fetching verified attractions, authentic photography, and local insights')}
           </p>
         </div>
       </>
@@ -181,7 +181,7 @@ export default function DestinationDetails() {
             {t('explore.noDestinationsFound', 'Destination Not Found')}
           </h2>
           <p style={{ color: '#8E93A1', fontSize: '14px', maxWidth: '420px', margin: '12px auto 24px' }}>
-            We couldn't find verified travel details for "{id}". Try searching for another city, country, or landmark.
+            {t('We couldn\'t find verified travel details for "{id}". Try searching for another city, country, or landmark.', { id })}
           </p>
           <Link to="/explore" className="btn-primary" style={{ display: 'inline-flex' }}>
             {t('common.back', 'Back to Explore')}
@@ -206,19 +206,19 @@ export default function DestinationDetails() {
 
       <div className="dest-details-container">
         {/* Breadcrumb Navigation */}
-        <nav className="dest-breadcrumb" aria-label="Breadcrumb">
+        <nav className="dest-breadcrumb" aria-label={t('Breadcrumb')}>
           <Link to="/dashboard"><i className="fa-solid fa-house"></i> {t('nav.home', 'Home')}</Link>
           <span>/</span>
           <Link to="/explore">{t('nav.explore', 'Explore')}</Link>
           <span>/</span>
-          <span className="current">{destination.name}</span>
+          <span className="current">{t(destination.name)}</span>
         </nav>
 
         {/* 1. CINEMATIC HERO BANNER */}
         <section className="dest-hero-banner">
           <img 
             src={destination.heroImage || destination.cardImage || DEFAULT_FALLBACK_IMG} 
-            alt={`${destination.name}, ${destination.country}`}
+            alt={`${t(destination.name)}, ${t(destination.country)}`}
             className="dest-hero-bg-img"
             fetchPriority="high"
             decoding="async"
@@ -229,16 +229,16 @@ export default function DestinationDetails() {
               <div className="dest-hero-titles">
                 <div className="dest-country-badge">
                   <span>{destination.flag}</span>
-                  <span>{destination.country}</span>
+                  <span>{t(destination.country)}</span>
                 </div>
                 <h1 className="dest-main-name">
-                  {destination.name.toUpperCase()} {destination.flag}
+                  {t(destination.name)} {destination.flag}
                 </h1>
-                <p className="dest-tagline-text">{destination.tagline}</p>
+                <p className="dest-tagline-text">{t(destination.tagline)}</p>
                 {destination.photoAttribution && (
                   <div style={{ marginTop: '4px', fontSize: '11px', color: 'rgba(255,255,255,0.75)', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
                     <i className="fa-solid fa-camera"></i>
-                    <span>Photo by {destination.photoAttribution.name}</span>
+                    <span>{t('Photo by')} {destination.photoAttribution.name}</span>
                   </div>
                 )}
 
@@ -246,22 +246,22 @@ export default function DestinationDetails() {
                 <div className="dest-hero-stats-row">
                   <div className="dest-stat-pill" style={{ color: '#fbbf24' }}>
                     <i className="fa-solid fa-star"></i>
-                    <span>{destination.rating} ({destination.reviews || 1200}+ reviews)</span>
+                    <span>{destination.rating} ({destination.reviews || 1200}+ {t('reviews')})</span>
                   </div>
 
                   <div className="dest-stat-pill">
                     <i className={`fa-solid ${destination.weather.icon || 'fa-sun'}`}></i>
-                    <span>{destination.weather.temp} • {destination.weather.condition}</span>
+                    <span>{destination.weather.temp} • {t(destination.weather.condition)}</span>
                   </div>
 
                   <div className="dest-stat-pill" style={{ color: '#38bdf8' }}>
                     <i className="fa-solid fa-wallet"></i>
-                    <span>{t('details.from', 'From')} {destination.budgetStarting}</span>
+                    <span>{t('details.from', 'From')} {t(destination.budgetStarting)}</span>
                   </div>
 
                   <div className="dest-stat-pill">
                     <i className="fa-solid fa-calendar"></i>
-                    <span>{t('details.bestSeason', 'Best')}: {destination.weather.bestSeason}</span>
+                    <span>{t('details.bestSeason', 'Best')}: {t(destination.weather.bestSeason)}</span>
                   </div>
                 </div>
               </div>
@@ -308,10 +308,10 @@ export default function DestinationDetails() {
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', color: '#f8fafc', fontWeight: 600 }}>
               <span className="material-symbols-rounded" style={{ color: '#a855f7' }}>luggage</span>
-              <span>Your Unified Trip Itinerary has <strong>{tripItemsCount}</strong> selected service{tripItemsCount > 1 ? 's' : ''}.</span>
+              <span>{t('Your Unified Trip Itinerary has {count} selected services.', { count: tripItemsCount })}</span>
             </div>
             <Link to="/trip-planner" className="btn-primary" style={{ textDecoration: 'none' }}>
-              <span>Review Trip &amp; Checkout</span>
+              <span>{t('Review Trip & Checkout')}</span>
               <i className="fa-solid fa-arrow-right"></i>
             </Link>
           </div>
@@ -344,21 +344,21 @@ export default function DestinationDetails() {
                 {/* About Box */}
                 <div className="about-card-box">
                   <div className="hero-tag" style={{ marginBottom: '8px' }}>
-                    <i className="fa-solid fa-earth-americas"></i> DESTINATION PROFILE
+                    <i className="fa-solid fa-earth-americas"></i> {t('DESTINATION PROFILE')}
                   </div>
                   <h2 style={{ fontFamily: 'var(--font-heading, inherit)', fontSize: '26px', fontWeight: 800, color: 'white' }}>
-                    About {destination.name}
+                    {t('About')} {t(destination.name)}
                   </h2>
                   <p className="about-paragraph">
-                    {destination.about || destination.description || destination.tagline}
+                    {t(destination.about || destination.description || destination.tagline)}
                   </p>
 
                   {/* Highlights Specs Matrix */}
                   <div className="highlights-spec-matrix">
                     {highlights.map((h, i) => (
                       <div key={i} className="highlight-spec-item">
-                        <span className="spec-lbl">{h.label}</span>
-                        <span className="spec-val">{h.value}</span>
+                        <span className="spec-lbl">{t(h.label)}</span>
+                        <span className="spec-val">{t(h.value)}</span>
                       </div>
                     ))}
                   </div>
@@ -367,22 +367,22 @@ export default function DestinationDetails() {
                 {/* Traveler Ratings & Highlights (Preserved Review Context) */}
                 <div className="about-card-box" style={{ marginTop: '20px' }}>
                   <div className="hero-tag" style={{ marginBottom: '8px' }}>
-                    <i className="fa-solid fa-star" style={{ color: '#fbbf24' }}></i> TRAVELER RATINGS &amp; REVIEWS
+                    <i className="fa-solid fa-star" style={{ color: '#fbbf24' }}></i> {t('TRAVELER RATINGS & REVIEWS')}
                   </div>
                   <div style={{ display: 'flex', alignItems: 'baseline', gap: '12px', flexWrap: 'wrap', marginBottom: '12px' }}>
                     <span style={{ fontSize: '2rem', fontWeight: 800, color: '#fbbf24' }}>★ {destination.rating}</span>
                     <span style={{ color: '#cbd5e1', fontSize: '14px' }}>
-                      Based on <strong>{destination.reviews || '1,200+'}</strong> verified traveler ratings
+                      {t('Based on {count} verified traveler ratings', { count: destination.reviews || '1,200+' })}
                     </span>
                   </div>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '12px' }}>
                     <div style={{ padding: '12px 14px', borderRadius: '12px', background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)' }}>
-                      <strong style={{ color: '#fff', display: 'block', marginBottom: '4px', fontSize: '13px' }}>Scenic &amp; Sightseeing</strong>
-                      <span style={{ color: '#94a3b8', fontSize: '12.5px' }}>Rated {destination.rating}/5 by visitors exploring {destination.name}.</span>
+                      <strong style={{ color: '#fff', display: 'block', marginBottom: '4px', fontSize: '13px' }}>{t('Scenic & Sightseeing')}</strong>
+                      <span style={{ color: '#94a3b8', fontSize: '12.5px' }}>{t('Rated {rating}/5 by visitors exploring {name}.', { rating: destination.rating, name: t(destination.name) })}</span>
                     </div>
                     <div style={{ padding: '12px 14px', borderRadius: '12px', background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)' }}>
-                      <strong style={{ color: '#fff', display: 'block', marginBottom: '4px', fontSize: '13px' }}>Stays &amp; Hospitality</strong>
-                      <span style={{ color: '#94a3b8', fontSize: '12.5px' }}>Top stays average {destination.stays?.[0]?.rating || destination.rating}/5 guest comfort score.</span>
+                      <strong style={{ color: '#fff', display: 'block', marginBottom: '4px', fontSize: '13px' }}>{t('Stays & Hospitality')}</strong>
+                      <span style={{ color: '#94a3b8', fontSize: '12.5px' }}>{t('Top stays average {rating}/5 guest comfort score.', { rating: destination.stays?.[0]?.rating || destination.rating })}</span>
                     </div>
                   </div>
                 </div>
@@ -391,16 +391,16 @@ export default function DestinationDetails() {
                 {destination.foodCulture && (
                   <div className="about-card-box food-culture-section">
                     <div className="hero-tag" style={{ marginBottom: '8px' }}>
-                      <i className="fa-solid fa-utensils"></i> TASTE & TRADITIONS
+                      <i className="fa-solid fa-utensils"></i> {t('TASTE & TRADITIONS')}
                     </div>
                     <h3 style={{ fontFamily: 'var(--font-heading, inherit)', fontSize: '22px', fontWeight: 800, color: 'white' }}>
-                      {destination.foodCulture.title}
+                      {t(destination.foodCulture.title)}
                     </h3>
                     <div className="food-dishes-grid">
                       {destination.foodCulture.items.map((item, idx) => (
                         <div key={idx} className="dish-card">
-                          <h4 className="dish-name">{item.name}</h4>
-                          <p className="dish-desc">{item.desc}</p>
+                          <h4 className="dish-name">{t(item.name)}</h4>
+                          <p className="dish-desc">{t(item.desc)}</p>
                         </div>
                       ))}
                     </div>
@@ -414,14 +414,14 @@ export default function DestinationDetails() {
                 <div className="side-widget-card">
                   <h3 className="side-widget-title">
                     <i className="fa-solid fa-cloud-sun" style={{ color: '#a855f7' }}></i>
-                    <span>Weather & Best Time</span>
+                    <span>{t('Weather & Best Time')}</span>
                   </h3>
                   <div className="weather-matrix-list">
                     {(destination.weatherDetails || []).map((w, index) => (
                       <div key={index} className="weather-month-row">
                         <div>
-                          <span className="month-name">{w.month}</span>
-                          <div style={{ fontSize: '11px', color: '#8E93A1' }}>{w.desc}</div>
+                          <span className="month-name">{t(w.month)}</span>
+                          <div style={{ fontSize: '11px', color: '#8E93A1' }}>{t(w.desc)}</div>
                         </div>
                         <span className="month-temp">{w.temp}</span>
                       </div>
@@ -433,16 +433,16 @@ export default function DestinationDetails() {
                 <div className="side-widget-card">
                   <h3 className="side-widget-title">
                     <i className="fa-solid fa-wallet" style={{ color: '#38bdf8' }}></i>
-                    <span>Estimated Budget</span>
+                    <span>{t('Estimated Budget')}</span>
                   </h3>
                   <div className="budget-items-list">
                     {(destination.budgetBreakdown || []).map((b, idx) => (
                       <div key={idx} className="budget-item-row">
                         <span className="budget-item-name">
                           <i className={`fa-solid ${b.icon || 'fa-tag'}`}></i>
-                          <span>{b.category}</span>
+                          <span>{t(b.category)}</span>
                         </span>
-                        <span className="budget-item-cost">{b.cost}</span>
+                        <span className="budget-item-cost">{t(b.cost)}</span>
                       </div>
                     ))}
                   </div>
@@ -452,7 +452,7 @@ export default function DestinationDetails() {
                     style={{ width: '100%', marginTop: '16px', justifyContent: 'center' }}
                     onClick={() => setIsPlannerOpen(true)}
                   >
-                    <span>Customize My Budget</span>
+                    <span>{t('Customize My Budget')}</span>
                   </button>
                 </div>
               </div>
@@ -465,13 +465,13 @@ export default function DestinationDetails() {
           <div className="dest-tab-pane">
             <div className="section-header">
               <div className="hero-tag" style={{ marginBottom: '8px' }}>
-                <i className="fa-solid fa-map-pin"></i> MUST-SEE ATTRACTIONS
+                <i className="fa-solid fa-map-pin"></i> {t('MUST-SEE ATTRACTIONS')}
               </div>
               <h2 style={{ fontFamily: 'var(--font-heading, inherit)', fontSize: '28px', fontWeight: 800, color: 'white' }}>
-                Top Places to Visit in {destination.name}
+                {t('Top Places to Visit in {name}', { name: t(destination.name) })}
               </h2>
               <p style={{ color: '#8E93A1', fontSize: '14px' }}>
-                Iconic landmarks, scenic vistas, and cultural shrines to include in your trip.
+                {t('Iconic landmarks, scenic vistas, and cultural shrines to include in your trip.')}
               </p>
             </div>
 
@@ -481,22 +481,22 @@ export default function DestinationDetails() {
                   <div className="place-img-box">
                     <img
                       src={getOptimizedCardImage(place.image || DEFAULT_FALLBACK_IMG, 520)}
-                      alt={place.name} 
-                      className="place-img" 
+                      alt={t(place.name)}
+                      className="place-img"
                       decoding="async"
                       onError={handleImgFallback}
                     />
                     <div className="card-top-badges">
                       <span className="rating-pill" style={{ color: 'white' }}>
-                        <i className="fa-solid fa-clock"></i> {place.time}
+                        <i className="fa-solid fa-clock"></i> {t(place.time)}
                       </span>
                     </div>
                   </div>
                   <div className="place-content-box">
-                    <h3 className="place-name">{place.name}</h3>
-                    <p className="place-desc">{place.desc}</p>
+                    <h3 className="place-name">{t(place.name)}</h3>
+                    <p className="place-desc">{t(place.desc)}</p>
                     <div className="place-meta-footer">
-                      <span><i className="fa-solid fa-ticket"></i> Entry: {place.ticket}</span>
+                      <span><i className="fa-solid fa-ticket"></i> {t('Entry:')} {t(place.ticket)}</span>
                       <button
                         type="button"
                         className="btn-glass"
@@ -513,7 +513,7 @@ export default function DestinationDetails() {
                         }, destination)}
                       >
                         <i className={`fa-solid ${isInTripPlan('ACTIVITY', `${destination.id}-place-${place.name}`) ? 'fa-check' : 'fa-plus'}`}></i>
-                        <span>{isInTripPlan('ACTIVITY', `${destination.id}-place-${place.name}`) ? 'In Trip' : 'Add Stop'}</span>
+                        <span>{isInTripPlan('ACTIVITY', `${destination.id}-place-${place.name}`) ? t('In Trip') : t('Add Stop')}</span>
                       </button>
                     </div>
                   </div>
@@ -528,13 +528,13 @@ export default function DestinationDetails() {
           <div className="dest-tab-pane">
             <div className="section-header">
               <div className="hero-tag" style={{ marginBottom: '8px' }}>
-                <i className="fa-solid fa-bolt" style={{ color: '#f59e0b' }}></i> ADVENTURE & SPORTS
+                <i className="fa-solid fa-bolt" style={{ color: '#f59e0b' }}></i> {t('ADVENTURE & SPORTS')}
               </div>
               <h2 style={{ fontFamily: 'var(--font-heading, inherit)', fontSize: '28px', fontWeight: 800, color: 'white' }}>
-                Things to Do in {destination.name}
+                {t('Things to Do in {name}', { name: t(destination.name) })}
               </h2>
               <p style={{ color: '#8E93A1', fontSize: '14px' }}>
-                High-octane water sports, mountain trails, and immersive local adventures.
+                {t('High-octane water sports, mountain trails, and immersive local adventures.')}
               </p>
             </div>
 
@@ -544,25 +544,25 @@ export default function DestinationDetails() {
                   <div className="act-img-box">
                     <img
                       src={getOptimizedCardImage(act.image || DEFAULT_FALLBACK_IMG, 520)}
-                      alt={act.title} 
-                      className="act-img" 
+                      alt={t(act.title)}
+                      className="act-img"
                       decoding="async"
                       onError={handleImgFallback}
                     />
                     <div className="act-emoji-badge">{act.icon || '🏄'}</div>
-                    <div className="act-price-pill">From {act.price}</div>
+                    <div className="act-price-pill">{t('From')} {t(act.price)}</div>
                   </div>
                   <div className="act-body">
-                    <h3 className="act-title">{act.title}</h3>
+                    <h3 className="act-title">{t(act.title)}</h3>
                     <div className="act-loc">
                       <i className="fa-solid fa-location-dot"></i>
-                      <span>{act.location}</span>
+                      <span>{t(act.location)}</span>
                     </div>
-                    <p className="act-desc">{act.desc}</p>
+                    <p className="act-desc">{t(act.desc)}</p>
                     <div className="act-tags-row">
                       <span className="act-tag-item"><i className="fa-solid fa-star" style={{ color: '#fbbf24' }}></i> {act.rating || 4.8}</span>
-                      <span className="act-tag-item"><i className="fa-solid fa-stopwatch"></i> {act.duration}</span>
-                      <span className="act-tag-item"><i className="fa-solid fa-gauge-high"></i> {act.difficulty}</span>
+                      <span className="act-tag-item"><i className="fa-solid fa-stopwatch"></i> {t(act.duration)}</span>
+                      <span className="act-tag-item"><i className="fa-solid fa-gauge-high"></i> {t(act.difficulty)}</span>
                     </div>
                     <div style={{ display: 'flex', gap: '8px', marginTop: '12px', flexWrap: 'wrap' }}>
                       <button
@@ -572,7 +572,7 @@ export default function DestinationDetails() {
                         onClick={() => handleBookExperience(act)}
                       >
                         <i className="fa-solid fa-credit-card" style={{ marginRight: '6px' }}></i>
-                        <span>Book Experience</span>
+                        <span>{t('Book Experience')}</span>
                       </button>
                       <button
                         type="button"
@@ -590,7 +590,7 @@ export default function DestinationDetails() {
                         }, destination)}
                       >
                         <i className={`fa-solid ${isInTripPlan('EXPERIENCE', act.id || `${destination.id}-act-${act.title}`) ? 'fa-check' : 'fa-plus'}`}></i>
-                        <span>{isInTripPlan('EXPERIENCE', act.id || `${destination.id}-act-${act.title}`) ? 'In Trip' : 'Add to Trip'}</span>
+                        <span>{isInTripPlan('EXPERIENCE', act.id || `${destination.id}-act-${act.title}`) ? t('In Trip') : t('Add to Trip')}</span>
                       </button>
                     </div>
                   </div>
@@ -605,13 +605,13 @@ export default function DestinationDetails() {
           <div className="dest-tab-pane">
             <div className="section-header">
               <div className="hero-tag" style={{ marginBottom: '8px' }}>
-                <i className="fa-solid fa-bed"></i> LUXURY STAYS & BOUTIQUE VILLAS
+                <i className="fa-solid fa-bed"></i> {t('LUXURY STAYS & BOUTIQUE VILLAS')}
               </div>
               <h2 style={{ fontFamily: 'var(--font-heading, inherit)', fontSize: '28px', fontWeight: 800, color: 'white' }}>
-                Where to Stay in {destination.name}
+                {t('Where to Stay in {name}', { name: t(destination.name) })}
               </h2>
               <p style={{ color: '#8E93A1', fontSize: '14px' }}>
-                Curated luxury resorts, cliffside suites, and eco-lodges with world-class hospitality.
+                {t('Curated luxury resorts, cliffside suites, and eco-lodges with world-class hospitality.')}
               </p>
             </div>
 
@@ -621,29 +621,29 @@ export default function DestinationDetails() {
                   <div className="stay-img-box">
                     <img
                       src={getOptimizedCardImage(stay.image || DEFAULT_FALLBACK_IMG, 520)}
-                      alt={stay.name} 
-                      className="stay-img" 
+                      alt={t(stay.name)}
+                      className="stay-img"
                       decoding="async"
                       onError={handleImgFallback}
                     />
                     <div className="card-top-badges">
                       <div className="rating-pill">
-                        <i className="fa-solid fa-star"></i> {stay.rating} ({stay.reviewsCount || '340+'} reviews)
+                        <i className="fa-solid fa-star"></i> {stay.rating} ({stay.reviewsCount || '340+'} {t('reviews')})
                       </div>
                     </div>
                   </div>
                   <div className="stay-body">
                     <div className="stay-title-row">
-                      <h3 className="stay-name">{stay.name}</h3>
+                      <h3 className="stay-name">{t(stay.name)}</h3>
                     </div>
-                    <span className="stay-type">{stay.type}</span>
+                    <span className="stay-type">{t(stay.type)}</span>
                     <div className="stay-amenities-wrap">
                       {stay.amenities.map((amenity, i) => (
-                        <span key={i} className="amenity-chip">{amenity}</span>
+                        <span key={i} className="amenity-chip">{t(amenity)}</span>
                       ))}
                     </div>
                     <div className="stay-rate-row" style={{ flexWrap: 'wrap', gap: '8px' }}>
-                      <span className="stay-price">{stay.price}</span>
+                      <span className="stay-price">{t(stay.price)}</span>
                       <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
                         <button
                           type="button"
@@ -661,11 +661,11 @@ export default function DestinationDetails() {
                           }, destination)}
                         >
                           <i className={`fa-solid ${isInTripPlan('HOTEL', `${destination.id}-stay-${stay.name}`) ? 'fa-check' : 'fa-plus'}`}></i>
-                          <span>{isInTripPlan('HOTEL', `${destination.id}-stay-${stay.name}`) ? 'In Trip' : 'Add to Trip'}</span>
+                          <span>{isInTripPlan('HOTEL', `${destination.id}-stay-${stay.name}`) ? t('In Trip') : t('Add to Trip')}</span>
                         </button>
                         <button type="button" className="btn-primary" onClick={() => handleReserveStay(stay)}>
                           <i className="fa-solid fa-credit-card" style={{ marginRight: '6px' }}></i>
-                          Reserve
+                          {t('Reserve')}
                         </button>
                       </div>
                     </div>
@@ -681,13 +681,13 @@ export default function DestinationDetails() {
           <div className="dest-tab-pane">
             <div className="section-header" style={{ textAlign: 'center' }}>
               <div className="hero-tag" style={{ marginBottom: '8px' }}>
-                <i className="fa-solid fa-route"></i> CURATED TRIP BLUEPRINT
+                <i className="fa-solid fa-route"></i> {t('CURATED TRIP BLUEPRINT')}
               </div>
               <h2 style={{ fontFamily: 'var(--font-heading, inherit)', fontSize: '28px', fontWeight: 800, color: 'white' }}>
-                Suggested Itinerary for {destination.name}
+                {t('Suggested Itinerary for {name}', { name: t(destination.name) })}
               </h2>
               <p style={{ color: '#8E93A1', fontSize: '14px' }}>
-                A perfectly balanced 4-day exploration of highlights, meals, and adventures.
+                {t('A perfectly balanced 4-day exploration of highlights, meals, and adventures.')}
               </p>
             </div>
 
@@ -695,12 +695,12 @@ export default function DestinationDetails() {
               {(destination.itinerary || []).map((itin, index) => (
                 <div key={index} className="itinerary-day-card">
                   <div className="itinerary-day-circle">{index + 1}</div>
-                  <h3 className="itin-day-title">{itin.day}: {itin.title}</h3>
+                  <h3 className="itin-day-title">{t(itin.day)}: {t(itin.title)}</h3>
                   <ul className="itin-activities-list">
                     {itin.activities.map((act, aIdx) => (
                       <li key={aIdx}>
                         <i className="fa-solid fa-check"></i>
-                        <span>{act}</span>
+                        <span>{t(act)}</span>
                       </li>
                     ))}
                   </ul>
@@ -715,7 +715,7 @@ export default function DestinationDetails() {
                 style={{ padding: '14px 36px', fontSize: '15px' }}
                 onClick={() => setIsPlannerOpen(true)}
               >
-                <span>Adopt This Itinerary with Travio AI</span>
+                <span>{t('Adopt This Itinerary with Travio AI')}</span>
                 <i className="fa-solid fa-wand-magic-sparkles"></i>
               </button>
             </div>

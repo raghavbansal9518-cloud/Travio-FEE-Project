@@ -59,7 +59,7 @@ const Sidebar = () => {
           <span className="material-symbols-rounded logo-icon">flight_takeoff</span>
           <div className="logo-text">
             <h1>Travio</h1>
-            <p>Explore. Plan. Travel.</p>
+            <p>{t('Explore. Plan. Travel.')}</p>
           </div>
         </NavLink>
 
@@ -68,7 +68,7 @@ const Sidebar = () => {
           className="sidebar-mobile-toggle"
           onClick={() => setIsMobileExpanded((prev) => !prev)}
           aria-expanded={isMobileExpanded}
-          aria-label={isMobileExpanded ? 'Collapse navigation menu' : 'Expand navigation menu'}
+          aria-label={isMobileExpanded ? t('Collapse navigation menu') : t('Expand navigation menu')}
         >
           <span className="material-symbols-rounded">
             {isMobileExpanded ? 'chevron_left' : 'menu'}
@@ -77,7 +77,7 @@ const Sidebar = () => {
       </div>
 
       {/* Main Navigation Links */}
-      <nav className="sidebar-nav" aria-label="Main navigation">
+      <nav className="sidebar-nav" aria-label={t('Main navigation')}>
         <ul className="nav-list">
           <li>
             <NavLink to="/dashboard" onClick={closeMobileMenu} onMouseEnter={() => prefetchRoute('/dashboard')} onFocus={() => prefetchRoute('/dashboard')}>
@@ -103,7 +103,7 @@ const Sidebar = () => {
           <li>
             <NavLink to="/trip-planner" onClick={closeMobileMenu} onMouseEnter={() => prefetchRoute('/trip-planner')} onFocus={() => prefetchRoute('/trip-planner')}>
               <span className="material-symbols-rounded">luggage</span>
-              <span className="nav-text">Trip Planner</span>
+              <span className="nav-text">{t('Trip Planner')}</span>
             </NavLink>
           </li>
           <li>

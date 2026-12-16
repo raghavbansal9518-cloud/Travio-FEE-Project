@@ -129,11 +129,11 @@ export default function StaySection({ onSelectBookingItem }) {
         <div className="stay-sub-header">
           <div className="stay-title-tag">
             <span className="material-symbols-rounded">apartment</span>
-            <span>Worldwide Luxury Stays & Resort Escapes</span>
+            <span>{t('Worldwide Luxury Stays & Resort Escapes')}</span>
           </div>
           <span className="stay-verified-badge">
             <span className="material-symbols-rounded">verified</span>
-            <span>Best Price Guarantee</span>
+            <span>{t('Best Price Guarantee')}</span>
           </span>
         </div>
 
@@ -156,17 +156,17 @@ export default function StaySection({ onSelectBookingItem }) {
                     );
                     setSelectedDestinationFilter(match || '');
                   }}
-                  placeholder="City, Resort or Destination"
+                  placeholder={t('City, Resort or Destination')}
                 />
               </div>
-              <span className="field-airport-desc">India & International Luxury Hotels</span>
+              <span className="field-airport-desc">{t('India & International Luxury Hotels')}</span>
             </div>
 
             {/* CHECK-IN */}
             <div className="flight-field-block date-field-block">
               <span className="field-subhead">{t('CHECK-IN', 'CHECK-IN')}</span>
               <div className="date-box single-date-box">
-                <span className="date-label-tiny">ARRIVAL</span>
+                <span className="date-label-tiny">{t('ARRIVAL')}</span>
                 <input
                   type="date"
                   className="glass-date-input"
@@ -181,7 +181,7 @@ export default function StaySection({ onSelectBookingItem }) {
             <div className="flight-field-block date-field-block">
               <span className="field-subhead">{t('CHECK-OUT', 'CHECK-OUT')}</span>
               <div className="date-box single-date-box">
-                <span className="date-label-tiny">DEPARTURE</span>
+                <span className="date-label-tiny">{t('DEPARTURE')}</span>
                 <input
                   type="date"
                   className="glass-date-input"
@@ -202,10 +202,10 @@ export default function StaySection({ onSelectBookingItem }) {
               >
                 <div className="traveler-val-wrap">
                   <span className="traveler-count-big" style={{ fontSize: '18px' }}>
-                    {roomsGuests.rooms} Room • {roomsGuests.adults} Adults
+                    {roomsGuests.rooms} {t('Room')} • {roomsGuests.adults} {t('Adults')}
                   </span>
                   {roomsGuests.children > 0 && (
-                    <span className="traveler-label-text">+{roomsGuests.children} Child</span>
+                    <span className="traveler-label-text">+{roomsGuests.children} {t('Child')}</span>
                   )}
                 </div>
                 <span className="material-symbols-rounded">expand_more</span>
@@ -215,8 +215,8 @@ export default function StaySection({ onSelectBookingItem }) {
                 <div className="glass-travelers-popover">
                   <div className="traveler-counter-row">
                     <div>
-                      <div className="traveler-type-title">Rooms</div>
-                      <div className="traveler-type-hint">Private Suites</div>
+                      <div className="traveler-type-title">{t('Rooms')}</div>
+                      <div className="traveler-type-hint">{t('Private Suites')}</div>
                     </div>
                     <div className="counter-controls">
                       <button
@@ -240,8 +240,8 @@ export default function StaySection({ onSelectBookingItem }) {
 
                   <div className="traveler-counter-row">
                     <div>
-                      <div className="traveler-type-title">Adults</div>
-                      <div className="traveler-type-hint">Age 18+</div>
+                      <div className="traveler-type-title">{t('Adults')}</div>
+                      <div className="traveler-type-hint">{t('Age 18+')}</div>
                     </div>
                     <div className="counter-controls">
                       <button
@@ -265,8 +265,8 @@ export default function StaySection({ onSelectBookingItem }) {
 
                   <div className="traveler-counter-row">
                     <div>
-                      <div className="traveler-type-title">Children</div>
-                      <div className="traveler-type-hint">Age 0-17</div>
+                      <div className="traveler-type-title">{t('Children')}</div>
+                      <div className="traveler-type-hint">{t('Age 0-17')}</div>
                     </div>
                     <div className="counter-controls">
                       <button
@@ -293,7 +293,7 @@ export default function StaySection({ onSelectBookingItem }) {
                     className="popover-done-btn"
                     onClick={() => setShowGuestsDropdown(false)}
                   >
-                    Done
+                    {t('Done')}
                   </button>
                 </div>
               )}
@@ -303,7 +303,7 @@ export default function StaySection({ onSelectBookingItem }) {
             <div className="flight-field-block price-slider-block">
               <div className="field-header-split">
                 <span className="field-subhead">{t('PRICE PER NIGHT', 'PRICE PER NIGHT')}</span>
-                <span className="price-slider-readout">Up to ₹{maxPrice.toLocaleString('en-IN')}</span>
+                <span className="price-slider-readout">{t('Up to')} ₹{maxPrice.toLocaleString('en-IN')}</span>
               </div>
               <input
                 type="range"
@@ -321,7 +321,7 @@ export default function StaySection({ onSelectBookingItem }) {
           <div className="booking-action-next-row">
             <div className="form-perks-info">
               <span className="material-symbols-rounded">hotel</span>
-              <span>Free Cancellation on Most Stays • Complimentary Breakfast & Spa Privileges</span>
+              <span>{t('Free Cancellation on Most Stays • Complimentary Breakfast & Spa Privileges')}</span>
             </div>
 
             <div className="flight-submit-container">
@@ -333,7 +333,7 @@ export default function StaySection({ onSelectBookingItem }) {
                 <span className="material-symbols-rounded">
                   {isSearching ? 'sync' : 'search'}
                 </span>
-                <span>{isSearching ? 'Searching...' : t('SEARCH STAYS', 'SEARCH STAYS')}</span>
+                <span>{isSearching ? t('Searching...') : t('SEARCH STAYS', 'SEARCH STAYS')}</span>
               </button>
             </div>
           </div>
@@ -344,7 +344,7 @@ export default function StaySection({ onSelectBookingItem }) {
       <div className="popular-destinations-bar">
         <div className="destinations-bar-label">
           <span className="material-symbols-rounded">trending_up</span>
-          <span>Popular Stay Destinations:</span>
+          <span>{t('Popular Stay Destinations:')}</span>
         </div>
         <div className="destinations-pill-scroll">
           {POPULAR_HOTEL_DESTINATIONS.map((dest) => (
@@ -355,7 +355,7 @@ export default function StaySection({ onSelectBookingItem }) {
               onClick={() => handleDestinationPillClick(dest)}
             >
               <span className="material-symbols-rounded pill-dot-icon">fiber_manual_record</span>
-              <span>{dest}</span>
+              <span>{t(dest)}</span>
             </button>
           ))}
           <button
@@ -367,7 +367,7 @@ export default function StaySection({ onSelectBookingItem }) {
               setAllHotels(HOTELS_DATA);
             }}
           >
-            <span>Show All</span>
+            <span>{t('Show All')}</span>
           </button>
         </div>
       </div>
@@ -377,15 +377,15 @@ export default function StaySection({ onSelectBookingItem }) {
         <div className="section-title-row">
           <div>
             <h3 className="section-heading">
-              Luxury Hotels & Resorts {selectedDestinationFilter ? `in ${selectedDestinationFilter}` : ''}
+              {t('Luxury Hotels & Resorts')} {selectedDestinationFilter ? `${t('in')} ${t(selectedDestinationFilter)}` : ''}
             </h3>
             <p className="section-subtext">
-              Showing {filteredHotels.length} hand-picked luxury suites & villas with exclusive TRAVIO perks
+              {t('Showing {count} hand-picked luxury suites & villas with exclusive TRAVIO perks', { count: filteredHotels.length })}
             </p>
           </div>
           <div className="hotel-guarantee-pill">
             <span className="material-symbols-rounded">{isLiveInventory ? 'sensors' : 'spa'}</span>
-            <span>{isLiveInventory ? '● LIVE AI Stays • ' : 'Sample Stays • '}Breakfast & Spa Credits</span>
+            <span>{isLiveInventory ? t('● LIVE AI Stays • Breakfast & Spa Credits') : t('Sample Stays • Breakfast & Spa Credits')}</span>
           </div>
         </div>
 
@@ -396,7 +396,7 @@ export default function StaySection({ onSelectBookingItem }) {
               <div className="hotel-image-wrapper">
                 <img
                   src={getOptimizedCardImage(hotel.image, 520)}
-                  alt={hotel.name}
+                  alt={t(hotel.name)}
                   className="hotel-card-img"
                   decoding="async"
                   onError={(e) => {
@@ -405,7 +405,7 @@ export default function StaySection({ onSelectBookingItem }) {
                   }}
                 />
                 <div className="hotel-image-overlay" />
-                <span className="hotel-tag-badge">{hotel.tag}</span>
+                <span className="hotel-tag-badge">{t(hotel.tag)}</span>
                 <button
                   type="button"
                   className={`hotel-wishlist-btn ${isWishlisted(`hotel-${hotel.id}`) ? 'active' : ''}`}
@@ -429,8 +429,8 @@ export default function StaySection({ onSelectBookingItem }) {
                       status: 'saved'
                     });
                   }}
-                  title={isWishlisted(`hotel-${hotel.id}`) ? 'Remove from Wishlist' : 'Save to Wishlist'}
-                  aria-label="Save to Wishlist"
+                  title={isWishlisted(`hotel-${hotel.id}`) ? t('Remove from Wishlist') : t('Save to Wishlist')}
+                  aria-label={t('Save to Wishlist')}
                 >
                   <span className="material-symbols-rounded" style={{ color: isWishlisted(`hotel-${hotel.id}`) ? '#f43f5e' : 'inherit' }}>
                     favorite
@@ -441,7 +441,7 @@ export default function StaySection({ onSelectBookingItem }) {
               {/* Hotel Card Body */}
               <div className="hotel-card-body">
                 <div className="hotel-title-row">
-                  <h4 className="hotel-name">{hotel.name}</h4>
+                  <h4 className="hotel-name">{t(hotel.name)}</h4>
                   <div className="hotel-rating-box">
                     <span className="material-symbols-rounded">star</span>
                     <span className="rating-num">{hotel.rating}</span>
@@ -451,14 +451,14 @@ export default function StaySection({ onSelectBookingItem }) {
 
                 <div className="hotel-location-row">
                   <span className="material-symbols-rounded">location_on</span>
-                  <span>{hotel.location}</span>
+                  <span>{t(hotel.location)}</span>
                 </div>
 
                 {/* Amenities Badges */}
                 <div className="hotel-amenities-cloud">
                   {hotel.amenities.map((amenity, i) => (
                     <span key={i} className="hotel-amenity-chip">
-                      {amenity}
+                      {t(amenity)}
                     </span>
                   ))}
                 </div>
@@ -470,9 +470,9 @@ export default function StaySection({ onSelectBookingItem }) {
                     <div className="price-current-row">
                       <span className="curr-sym">₹</span>
                       <span className="price-val">{hotel.pricePerNight.toLocaleString('en-IN')}</span>
-                      <span className="per-night">/ night</span>
+                      <span className="per-night">{t('/ night')}</span>
                     </div>
-                    <span className="tax-subtext">+ ₹{Math.round(hotel.pricePerNight * 0.12).toLocaleString('en-IN')} taxes & fees</span>
+                    <span className="tax-subtext">+ ₹{Math.round(hotel.pricePerNight * 0.12).toLocaleString('en-IN')} {t('taxes & fees')}</span>
                   </div>
 
                   <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
@@ -494,7 +494,7 @@ export default function StaySection({ onSelectBookingItem }) {
                         image: hotel.image
                       }, { name: hotel.destination || hotel.location, heroImage: hotel.image })}
                     >
-                      <span>{isInTripPlan('HOTEL', `hotel-${hotel.id}`) ? '✓ In Trip' : '+ Add to Trip'}</span>
+                      <span>{isInTripPlan('HOTEL', `hotel-${hotel.id}`) ? t('✓ In Trip') : t('+ Add to Trip')}</span>
                     </button>
 
                     <button

@@ -10,7 +10,7 @@ export default function CategoryGrid({ selectedCategory, onSelectCategory }) {
       <div className="category-header-bar">
         <div className="section-header" style={{ marginBottom: 0 }}>
           <div className="section-tag">
-            <i className="fa-solid fa-layer-group"></i> THEMES & VIBES
+            <i className="fa-solid fa-layer-group"></i> {t('THEMES & VIBES')}
           </div>
           <h2 className="section-title">{t('explore.allCategories', 'EXPLORE BY CATEGORY')}</h2>
         </div>
@@ -21,7 +21,7 @@ export default function CategoryGrid({ selectedCategory, onSelectCategory }) {
             className="category-reset-btn"
             onClick={() => onSelectCategory(null)}
           >
-            <i className="fa-solid fa-rotate-left"></i> {t('explore.allCategories', 'Show All Categories')}
+            <i className="fa-solid fa-rotate-left"></i> {t('Show All Categories')}
           </button>
         )}
       </div>
@@ -44,15 +44,15 @@ export default function CategoryGrid({ selectedCategory, onSelectCategory }) {
               }}
               role="button"
               tabIndex={0}
-              title={`Filter by ${cat.name} (${categoryCount} destinations)`}
+              title={t('Filter by {name} ({count} destinations)', { name: t(cat.name, cat.name), count: categoryCount })}
             >
-              <img src={getOptimizedCardImage(cat.image, 520)} alt={cat.name} className="category-card-img" decoding="async" />
+              <img src={getOptimizedCardImage(cat.image, 520)} alt={t(cat.name, cat.name)} className="category-card-img" decoding="async" />
               <div className="category-overlay">
                 <div className="category-icon-bubble">
                   <i className={`fa-solid ${cat.icon}`}></i>
                 </div>
                 <h3 className="category-title">{t(cat.name, cat.name)}</h3>
-                <span className="category-count">{categoryCount} {t('explore.destinationsMatching', 'Destinations')}</span>
+                <span className="category-count">{categoryCount} {t('Destinations')}</span>
               </div>
             </div>
           );

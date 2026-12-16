@@ -30,7 +30,7 @@ export default function BankOtpModal({ paymentDetails, passengerPhone = '', onSu
   const handleAuthorize = (e) => {
     e.preventDefault();
     if (!otp.trim() || otp.trim().length < 4) {
-      setErrorMsg('Please enter the 6-digit OTP received on your mobile');
+      setErrorMsg(t('Please enter the 6-digit OTP received on your mobile'));
       return;
     }
 
@@ -44,46 +44,46 @@ export default function BankOtpModal({ paymentDetails, passengerPhone = '', onSu
 
   return (
     <div className="bank-otp-overlay">
-      <div className="bank-otp-card" role="dialog" aria-modal="true" aria-label="Demo 3D-Secure Bank Verification">
+      <div className="bank-otp-card" role="dialog" aria-modal="true" aria-label={t('Demo 3D-Secure Bank Verification')}>
         <div className="bank-header-row">
           <div className="bank-brand">
             <span className="material-symbols-rounded bank-logo-icon">account_balance</span>
             <div>
-              <h5>TRAVIO DEMO 3D-SECURE CHECK</h5>
-              <span>Simulated OTP Verification (No real bank charge)</span>
+              <h5>{t('TRAVIO DEMO 3D-SECURE CHECK')}</h5>
+              <span>{t('Simulated OTP Verification (No real bank charge)')}</span>
             </div>
           </div>
-          <button type="button" className="bank-close-btn" onClick={onCancel} disabled={isProcessing} aria-label="Cancel verification">
+          <button type="button" className="bank-close-btn" onClick={onCancel} disabled={isProcessing} aria-label={t('Cancel verification')}>
             <i className="fa-solid fa-xmark"></i>
           </button>
         </div>
 
         <div className="txn-summary-box">
           <div className="txn-row">
-            <span>Merchant</span>
-            <strong>TRAVIO TRAVELS DEMO</strong>
+            <span>{t('Merchant')}</span>
+            <strong>{t('TRAVIO TRAVELS DEMO')}</strong>
           </div>
           <div className="txn-row">
-            <span>Payment Mode</span>
-            <strong>{paymentDetails?.details || 'Online Payment Gateway'}</strong>
+            <span>{t('Payment Mode')}</span>
+            <strong>{t(paymentDetails?.details || 'Online Payment Gateway')}</strong>
           </div>
           <div className="txn-row">
-            <span>Transaction Ref</span>
+            <span>{t('Transaction Ref')}</span>
             <code>{txnRef}</code>
           </div>
           <div className="txn-row total-highlight">
-            <span>Amount to Authorize</span>
+            <span>{t('Amount to Authorize')}</span>
             <strong className="amt-val">₹{paymentDetails?.amountPaid?.toLocaleString('en-IN')}</strong>
           </div>
         </div>
 
         <form onSubmit={handleAuthorize} className="otp-form-content">
           <p className="otp-sent-notice">
-            Simulated OTP check for mobile ending in <strong>••••••{maskedLast4}</strong>
+            {t('Simulated OTP check for mobile ending in')} <strong>••••••{maskedLast4}</strong>
           </p>
 
           <div className="reusable-form-group">
-            <label htmlFor="demo-bank-otp-input">Enter 6-Digit Demo OTP</label>
+            <label htmlFor="demo-bank-otp-input">{t('Enter 6-Digit Demo OTP')}</label>
             <div className="otp-input-wrap">
               <input
                 id="demo-bank-otp-input"
@@ -105,7 +105,7 @@ export default function BankOtpModal({ paymentDetails, passengerPhone = '', onSu
                 onClick={handleAutoFill}
                 disabled={isProcessing}
               >
-                Auto-fill Demo OTP (849201)
+                {t('Auto-fill Demo OTP (849201)')}
               </button>
             </div>
             {errorMsg && <p className="form-error-msg">{errorMsg}</p>}
@@ -114,7 +114,7 @@ export default function BankOtpModal({ paymentDetails, passengerPhone = '', onSu
           <div className="otp-actions-row">
             <span className="otp-timer-lbl">
               {timer > 0 ? (
-                <>Resend code in <strong>{timer}s</strong></>
+                <>{t('Resend code in')} <strong>{timer}s</strong></>
               ) : (
                 <button
                   type="button"
@@ -124,7 +124,7 @@ export default function BankOtpModal({ paymentDetails, passengerPhone = '', onSu
                     handleAutoFill();
                   }}
                 >
-                  {t('Resend OTP')} Now
+                  {t('Resend OTP Now')}
                 </button>
               )}
             </span>
@@ -137,7 +137,7 @@ export default function BankOtpModal({ paymentDetails, passengerPhone = '', onSu
               onClick={onCancel}
               disabled={isProcessing}
             >
-              Cancel Payment
+              {t('Cancel Payment')}
             </button>
 
             <button
@@ -148,12 +148,12 @@ export default function BankOtpModal({ paymentDetails, passengerPhone = '', onSu
               {isProcessing ? (
                 <>
                   <i className="fa-solid fa-circle-notch fa-spin"></i>
-                  <span>Authorizing Demo Payment...</span>
+                  <span>{t('Authorizing Demo Payment...')}</span>
                 </>
               ) : (
                 <>
                   <i className="fa-solid fa-shield-check"></i>
-                  <span>Authorize ₹{paymentDetails?.amountPaid?.toLocaleString('en-IN')}</span>
+                  <span>{t('Authorize')} ₹{paymentDetails?.amountPaid?.toLocaleString('en-IN')}</span>
                 </>
               )}
             </button>

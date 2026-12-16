@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
 
 const TravelCalendar = () => {
-  const { language } = useLanguage();
+  const { language, locale, t } = useLanguage();
   // --- State ---
   // currentDate controls which month is being viewed
   const [currentDate, setCurrentDate] = useState(new Date());
@@ -11,11 +11,11 @@ const TravelCalendar = () => {
   const [selectedDay, setSelectedDay] = useState(new Date().getDate());
 
   // Weekday labels formatted according to active language
-  const getWeekdayLabels = (locale) => {
+  const getWeekdayLabels = (loc) => {
     try {
       const baseDate = new Date(2023, 0, 1); // Sunday, Jan 1, 2023
       const labels = [];
-      const formatter = new Intl.DateTimeFormat(locale, { weekday: 'short' });
+      const formatter = new Intl.DateTimeFormat(loc, { weekday: 'short' });
       for (let i = 0; i < 7; i++) {
         const d = new Date(baseDate);
         d.setDate(baseDate.getDate() + i);
@@ -27,13 +27,13 @@ const TravelCalendar = () => {
     }
   };
 
-  const daysOfWeek = getWeekdayLabels(language);
+  const daysOfWeek = getWeekdayLabels(locale);
   
   // Hardcoded events for demonstration purposes
   const events = {
-    10: { icon: 'flight_takeoff', name: 'Trip to Bali' },
-    12: { icon: 'hotel', name: 'Check-in' },
-    24: { icon: 'flight_land', name: 'Return Flight' }
+    10: { icon: 'flight_takeoff', name: t('Trip to Bali') },
+    12: { icon: 'hotel', name: t('Check-in') },
+    24: { icon: 'flight_land', name: t('Return Flight') }
   };
 
   // --- Handlers ---
@@ -56,7 +56,7 @@ const TravelCalendar = () => {
   const daysInMonth = getDaysInMonth(year, month);
   const firstDay = getFirstDayOfMonth(year, month);
 
-  const monthName = currentDate.toLocaleString(language || 'en', { month: 'short' });
+  const monthName = currentDate.toLocaleString(locale || language || 'en', { month: 'short' });
 
   // --- Render Function ---
   const renderCells = () => {
@@ -114,14 +114,14 @@ const TravelCalendar = () => {
       <header className="calendar-header">
         <div className="calendar-title-group">
           <span className="material-symbols-rounded widget-title-icon">calendar_month</span>
-          <h3>Your Calendar</h3>
+          <h3>{t('Your Calendar')}</h3>
         </div>
         <div className="calendar-month-controls">
-          <button type="button" onClick={handlePrevMonth} aria-label="Previous Month">
+          <button type="button" onClick={handlePrevMonth} aria-label={t('Previous Month')}>
             <span className="material-symbols-rounded">chevron_left</span>
           </button>
           <span className="calendar-month-label">{monthName} {year}</span>
-          <button type="button" onClick={handleNextMonth} aria-label="Next Month">
+          <button type="button" onClick={handleNextMonth} aria-label={t('Next Month')}>
             <span className="material-symbols-rounded">chevron_right</span>
           </button>
         </div>

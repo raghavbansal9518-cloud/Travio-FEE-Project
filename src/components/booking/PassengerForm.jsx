@@ -54,36 +54,36 @@ export default function PassengerForm({
 
     if (name === 'fullName') {
       if (!value.trim()) {
-        error = 'Full name is required';
+        error = t('Full name is required');
       } else if (value.trim().length < 3) {
-        error = 'Name must be at least 3 characters';
+        error = t('Name must be at least 3 characters');
       } else if (!/^[a-zA-Z\s]+$/.test(value)) {
-        error = 'Name can only contain alphabetic characters';
+        error = t('Name can only contain alphabetic characters');
       }
     }
 
     if (name === 'email') {
       if (!value.trim()) {
-        error = 'Email address is required';
+        error = t('Email address is required');
       } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim())) {
-        error = 'Please enter a valid email address';
+        error = t('Please enter a valid email address');
       }
     }
 
     if (name === 'phone') {
       if (!value.trim()) {
-        error = 'Phone number is required';
+        error = t('Phone number is required');
       } else if (!/^\d{10}$/.test(value.replace(/\D/g, ''))) {
-        error = 'Enter a valid 10-digit mobile number';
+        error = t('Enter a valid 10-digit mobile number');
       }
     }
 
     if (name === 'age') {
       const ageNum = parseInt(value, 10);
       if (!value) {
-        error = 'Age is required';
+        error = t('Age is required');
       } else if (isNaN(ageNum) || ageNum < 1 || ageNum > 120) {
-        error = 'Enter a realistic age between 1 and 120';
+        error = t('Enter a realistic age between 1 and 120');
       }
     }
 
@@ -111,24 +111,24 @@ export default function PassengerForm({
     const code = promoInput.trim().toUpperCase();
 
     if (!code) {
-      setPromoMessage({ type: 'error', text: 'Please enter a promo code' });
+      setPromoMessage({ type: 'error', text: t('Please enter a promo code') });
       return;
     }
 
     if (code === 'TRAVIO500') {
       setAppliedPromo('TRAVIO500');
       setPromoDiscount(500);
-      setPromoMessage({ type: 'success', text: '₹500 instant discount applied!' });
+      setPromoMessage({ type: 'success', text: t('₹500 instant discount applied!') });
     } else if (code === 'FIRSTFLY') {
       setAppliedPromo('FIRSTFLY');
       setPromoDiscount(750);
-      setPromoMessage({ type: 'success', text: '₹750 First Flight discount applied!' });
+      setPromoMessage({ type: 'success', text: t('₹750 First Flight discount applied!') });
     } else if (code === 'EXPLORE10') {
       setAppliedPromo('EXPLORE10');
       setPromoDiscount(1000);
-      setPromoMessage({ type: 'success', text: '₹1,000 Special Explorer discount applied!' });
+      setPromoMessage({ type: 'success', text: t('₹1,000 Special Explorer discount applied!') });
     } else {
-      setPromoMessage({ type: 'error', text: 'Invalid promo code. Try "TRAVIO500" or "EXPLORE10"' });
+      setPromoMessage({ type: 'error', text: t('Invalid promo code. Try "TRAVIO500" or "EXPLORE10"') });
     }
   };
 
@@ -143,7 +143,7 @@ export default function PassengerForm({
     <div className="passenger-form-container">
       <div className="form-section-intro">
         <h4><i className="fa-solid fa-user-shield"></i> {t('Primary Traveler & Contact Information', 'Primary Traveler & Contact Information')}</h4>
-        <p>E-ticket confirmation and live SMS gate alerts will be sent to these details</p>
+        <p>{t('E-ticket confirmation and live SMS gate alerts will be sent to these details')}</p>
       </div>
 
       <div className="form-grid-2col">
@@ -156,7 +156,7 @@ export default function PassengerForm({
           onChange={handleChange}
           onBlur={handleBlur}
           error={errors.fullName}
-          placeholder="e.g. Aarav Sharma"
+          placeholder={t('e.g. Aarav Sharma')}
         />
 
         {/* Email */}
@@ -169,7 +169,7 @@ export default function PassengerForm({
           onChange={handleChange}
           onBlur={handleBlur}
           error={errors.email}
-          placeholder="e.g. aarav.sharma@example.com"
+          placeholder={t('e.g. aarav.sharma@example.com')}
         />
 
         {/* Mobile Number */}
@@ -205,7 +205,7 @@ export default function PassengerForm({
           <div className="reusable-form-group gender-field">
             <label className="form-label">
               <i className="fa-solid fa-venus-mars form-label-icon"></i>
-              <span>Gender</span>
+              <span>{t('Gender')}</span>
             </label>
             <div className="gender-pill-selector">
               {['Male', 'Female', 'Other'].map((g) => (
@@ -215,7 +215,7 @@ export default function PassengerForm({
                   className={`gender-chip ${formData.gender === g ? 'active' : ''}`}
                   onClick={() => setFormData((prev) => ({ ...prev, gender: g }))}
                 >
-                  {g}
+                  {t(g)}
                 </button>
               ))}
             </div>
@@ -237,10 +237,10 @@ export default function PassengerForm({
           </div>
           <div className="checkbox-content">
             <div className="cb-title-row">
-              <strong>Comprehensive Travel & Medical Insurance</strong>
-              <span className="price-tag">+₹199 / traveler</span>
+              <strong>{t('Comprehensive Travel & Medical Insurance')}</strong>
+              <span className="price-tag">+₹199 / {t('traveler')}</span>
             </div>
-            <p>Covers emergency medical hospitalization (₹5,00,000), baggage loss, and 100% trip cancellation refund.</p>
+            <p>{t('Covers emergency medical hospitalization (₹5,00,000), baggage loss, and 100% trip cancellation refund.')}</p>
           </div>
         </label>
 
@@ -256,10 +256,10 @@ export default function PassengerForm({
           </div>
           <div className="checkbox-content">
             <div className="cb-title-row">
-              <strong>Green Travel Carbon Offset Badge 🌲</strong>
+              <strong>{t('Green Travel Carbon Offset Badge 🌲')}</strong>
               <span className="price-tag">+₹49</span>
             </div>
-            <p>Plant a native tree in the Western Ghats to neutralize this journey's carbon footprint.</p>
+            <p>{t('Plant a native tree in the Western Ghats to neutralize this journey\'s carbon footprint.')}</p>
           </div>
         </label>
       </div>
@@ -268,7 +268,7 @@ export default function PassengerForm({
       <div className="promo-code-card">
         <div className="promo-header">
           <i className="fa-solid fa-tags"></i>
-          <span>Have a Promo Code or Voucher?</span>
+          <span>{t('Have a Promo Code or Voucher?')}</span>
         </div>
 
         {!appliedPromo ? (
@@ -277,20 +277,20 @@ export default function PassengerForm({
               type="text"
               value={promoInput}
               onChange={(e) => setPromoInput(e.target.value)}
-              placeholder="Try code: TRAVIO500 or EXPLORE10"
+              placeholder={t('Try code: TRAVIO500 or EXPLORE10')}
               className="promo-text-input"
             />
             <button type="submit" className="btn-apply-promo">
-              Apply Code
+              {t('Apply Code')}
             </button>
           </form>
         ) : (
           <div className="applied-promo-pill">
             <span className="promo-badge-text">
-              <i className="fa-solid fa-circle-check"></i> Code <strong>{appliedPromo}</strong> applied (-₹{promoDiscount})
+              <i className="fa-solid fa-circle-check"></i> {t('Code {code} applied (-₹{amount})', { code: appliedPromo, amount: promoDiscount })}
             </span>
             <button type="button" className="btn-remove-promo" onClick={handleRemovePromo}>
-              Remove
+              {t('Remove')}
             </button>
           </div>
         )}

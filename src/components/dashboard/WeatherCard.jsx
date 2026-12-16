@@ -135,18 +135,18 @@ const WeatherCard = () => {
 
         <div className="weather-center">
           <div className="weather-city-row">
-            <span className="weather-city-name">{currentCity.name}</span>
+            <span className="weather-city-name">{t(currentCity.name)}</span>
             <span className="material-symbols-rounded weather-pin-icon">location_on</span>
           </div>
           <div className="weather-temp-row">{weather.temp}°C</div>
-          <div className="weather-cond-row">{weatherInfo.desc}</div>
+          <div className="weather-cond-row">{t(weatherInfo.desc)}</div>
         </div>
 
         <div className="weather-right">
-          <div className="weather-hl-item"><span>H:</span> {weather.maxTemp}°</div>
-          <div className="weather-hl-item"><span>L:</span> {weather.minTemp}°</div>
-          <div className="weather-best-time" title={`${t('details.bestSeason', 'Best time to visit')}: ${currentCity.bestTime}`}>
-            {currentCity.bestTime}
+          <div className="weather-hl-item"><span>{t('H:')}</span> {weather.maxTemp}°</div>
+          <div className="weather-hl-item"><span>{t('L:')}</span> {weather.minTemp}°</div>
+          <div className="weather-best-time" title={`${t('details.bestSeason', 'Best time to visit')}: ${t(currentCity.bestTime)}`}>
+            {t(currentCity.bestTime)}
           </div>
         </div>
       </div>
@@ -157,7 +157,7 @@ const WeatherCard = () => {
             type="button"
             key={city.name}
             onClick={() => handleSelectCity(idx)}
-            aria-label={`Show weather for ${city.name}`}
+            aria-label={t('Show weather for {city}', { city: t(city.name) })}
             className={`weather-dot ${idx === cityIndex ? 'active' : ''}`}
           />
         ))}

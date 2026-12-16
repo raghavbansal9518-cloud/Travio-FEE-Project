@@ -23,12 +23,6 @@ import '../styles/JournalStoryPage.css';
 
 const FALLBACK_IMAGE = '/images/hero-bg.webp';
 
-function formatStoryDate(value, options = { day: 'numeric', month: 'long', year: 'numeric' }) {
-  if (!value) return 'Date not provided';
-  const date = /^\d{4}-\d{2}-\d{2}$/.test(value) ? new Date(`${value}T12:00:00`) : new Date(value);
-  return Number.isNaN(date.getTime()) ? value : new Intl.DateTimeFormat('en', options).format(date);
-}
-
 // Resolve sample or owner-scoped stories and hide drafts/private entries from others.
 function loadEntry(entryId) {
   try {
@@ -84,28 +78,30 @@ function StoryImage({ src, alt, className = '' }) {
 }
 
 function WriterProfileDialog({ writer, onClose }) {
+  const { t } = useLanguage();
   return (
     <div className="story-dialog-backdrop" onMouseDown={(event) => {
       if (event.target === event.currentTarget) onClose();
     }}>
       <section className="story-dialog" role="dialog" aria-modal="true" aria-labelledby="writer-dialog-title">
-        <button className="story-icon-button story-dialog__close" type="button" aria-label="Close writer profile" onClick={onClose}>
+        <button className="story-icon-button story-dialog__close" type="button" aria-label={t('Close writer profile')} onClick={onClose}>
           <span className="material-symbols-rounded">close</span>
         </button>
         <img src={writer.avatar || '/images/avatars/avatar-maya-terracotta.svg'} alt="" />
-        <span className="story-eyebrow">TRAVIO WRITER</span>
+        <span className="story-eyebrow">{t('TRAVIO WRITER')}</span>
         <h2 id="writer-dialog-title">{writer.name}</h2>
-        <p>{writer.bio || 'A traveler sharing stories from the road.'}</p>
+        <p>{t(writer.bio || 'A traveler sharing stories from the road.')}</p>
         {writer.interests?.length > 0 && (
-          <div className="story-interests">{writer.interests.map((interest) => <span key={interest}>{interest}</span>)}</div>
+          <div className="story-interests">{writer.interests.map((interest) => <span key={interest}>{t(interest)}</span>)}</div>
         )}
-        <p className="story-demo-note">Writer profiles are local editorial examples in this prototype.</p>
+        <p className="story-demo-note">{t('Writer profiles are local editorial examples in this prototype.')}</p>
       </section>
     </div>
   );
 }
 
 function MessageDraftDialog({ entry, writer, onClose }) {
+  const { t } = useLanguage();
   const [draftState, setDraftState] = useState(() => {
     try {
       return {
@@ -123,15 +119,15 @@ function MessageDraftDialog({ entry, writer, onClose }) {
   const saveDraft = (event) => {
     event.preventDefault();
     if (draftState.error) {
-      setError(`A previous draft could not be loaded. ${draftState.error}`);
+      setError(`${t('A previous draft could not be loaded.')} ${t(draftState.error)}`);
       return;
     }
     if (!message.trim()) {
-      setError('Write a message before saving the draft.');
+      setError(t('Write a message before saving the draft.'));
       return;
     }
     if (message.trim().length > 2000) {
-      setError('Messages must be 2,000 characters or fewer.');
+      setError(t('Messages must be 2,000 characters or fewer.'));
       return;
     }
     try {
@@ -139,7 +135,7 @@ function MessageDraftDialog({ entry, writer, onClose }) {
       setError('');
       setSaved(true);
     } catch (saveError) {
-      setError(saveError.message || 'The draft could not be saved.');
+      setError(saveError.message || t('The draft could not be saved.'));
     }
   };
 
@@ -150,26 +146,26 @@ function MessageDraftDialog({ entry, writer, onClose }) {
       <section className="story-dialog story-message-dialog" role="dialog" aria-modal="true" aria-labelledby="message-dialog-title">
         <div className="story-dialog__heading">
           <span className="material-symbols-rounded">mail</span>
-          <div><span className="story-eyebrow">MESSAGE WRITER</span><h2 id="message-dialog-title">{writer.name}</h2></div>
-          <button className="story-icon-button" type="button" aria-label="Close message dialog" onClick={onClose}><span className="material-symbols-rounded">close</span></button>
+          <div><span className="story-eyebrow">{t('MESSAGE WRITER')}</span><h2 id="message-dialog-title">{writer.name}</h2></div>
+          <button className="story-icon-button" type="button" aria-label={t('Close message dialog')} onClick={onClose}><span className="material-symbols-rounded">close</span></button>
         </div>
         <div className="story-local-warning" role="status">
           <span className="material-symbols-rounded">info</span>
-          <p>Travio messaging is not connected to a server yet. You can save a private draft on this device, but it will <strong>not be delivered</strong> to the writer.</p>
+          <p>{t('Travio messaging is not connected to a server yet. You can save a private draft on this device, but it will not be delivered to the writer.')}</p>
         </div>
         <form onSubmit={saveDraft}>
-          <label className="story-comment-label" htmlFor="writer-message">Message draft</label>
+          <label className="story-comment-label" htmlFor="writer-message">{t('Message draft')}</label>
           <textarea id="writer-message" value={message} onChange={(event) => {
             setDraftState((current) => ({ ...current, message: event.target.value }));
             setSaved(false);
-          }} maxLength={2000} rows={5} placeholder={`Write a note to ${writer.name}…`} />
-          {draftState.error && <p className="story-error" role="alert">{draftState.error}</p>}
+          }} maxLength={2000} rows={5} placeholder={t('Write a note to {name}…', { name: writer.name })} />
+          {draftState.error && <p className="story-error" role="alert">{t(draftState.error)}</p>}
           <div className="story-form-footer">
-            <span>{message.length}/2000 characters</span>
-            <button className="story-button story-button--primary" type="submit"><span className="material-symbols-rounded">save</span>Save draft only</button>
+            <span>{message.length}/2000 {t('characters')}</span>
+            <button className="story-button story-button--primary" type="submit"><span className="material-symbols-rounded">save</span>{t('Save draft only')}</button>
           </div>
           {error && <p className="story-error" role="alert">{error}</p>}
-          {saved && <p className="story-local-success" role="status">Draft saved on this device. It has not been delivered.</p>}
+          {saved && <p className="story-local-success" role="status">{t('Draft saved on this device. It has not been delivered.')}</p>}
         </form>
       </section>
     </div>
@@ -177,23 +173,24 @@ function MessageDraftDialog({ entry, writer, onClose }) {
 }
 
 function CommentBranch({ comment, replies, owner, onLike, onReply }) {
+  const { t, formatDate } = useLanguage();
   return (
     <article className="story-comment">
       <img src={comment.avatar || '/images/avatars/avatar-maya-terracotta.svg'} alt="" />
       <div className="story-comment__body">
-        <div className="story-comment__heading"><strong>{comment.authorName}</strong><time>{formatStoryDate(comment.createdAt, { day: 'numeric', month: 'short' })}</time></div>
+        <div className="story-comment__heading"><strong>{comment.authorName}</strong><time>{formatDate(comment.createdAt, { day: 'numeric', month: 'short' })}</time></div>
         <p>{comment.content}</p>
         <div className="story-comment__actions">
           <button type="button" onClick={() => onLike(comment.id)} aria-pressed={(comment.likes || []).includes(owner)}>
-            <span className="material-symbols-rounded">{(comment.likes || []).includes(owner) ? 'favorite' : 'favorite_border'}</span>{(comment.likes || []).length} Like
+            <span className="material-symbols-rounded">{(comment.likes || []).includes(owner) ? 'favorite' : 'favorite_border'}</span>{(comment.likes || []).length} {t('Like')}
           </button>
-          <button type="button" onClick={() => onReply(comment.id)}>Reply</button>
+          <button type="button" onClick={() => onReply(comment.id)}>{t('Reply')}</button>
         </div>
         {replies.length > 0 && <div className="story-comment__replies">{replies.map((reply) => (
           <div className="story-comment story-comment--reply" key={reply.id}>
             <img src={reply.avatar || '/images/avatars/avatar-maya-terracotta.svg'} alt="" />
             <div className="story-comment__body">
-              <div className="story-comment__heading"><strong>{reply.authorName}</strong><time>{formatStoryDate(reply.createdAt, { day: 'numeric', month: 'short' })}</time></div>
+              <div className="story-comment__heading"><strong>{reply.authorName}</strong><time>{formatDate(reply.createdAt, { day: 'numeric', month: 'short' })}</time></div>
               <p>{reply.content}</p>
             </div>
           </div>
@@ -204,7 +201,7 @@ function CommentBranch({ comment, replies, owner, onLike, onReply }) {
 }
 
 export default function JournalStoryPage() {
-  const { t } = useLanguage();
+  const { t, formatDate } = useLanguage();
   const { entryId } = useParams();
   const navigate = useNavigate();
   const { toggleWishlist, isWishlisted, showToast } = useTravel();
@@ -313,27 +310,27 @@ export default function JournalStoryPage() {
         await navigator.share({ title: entry.title, text: `Read ${entry.title} in the Travio journal`, url: window.location.href });
       } else if (navigator.clipboard?.writeText) {
         await navigator.clipboard.writeText(window.location.href);
-        showToast('Story link copied.', 'success');
+        showToast(t('Story link copied.'), 'success');
       } else {
-        showToast('Sharing is unavailable in this browser.', 'error');
+        showToast(t('Sharing is unavailable in this browser.'), 'error');
       }
     } catch (error) {
-      if (error.name !== 'AbortError') showToast('Could not share this story.', 'error');
+      if (error.name !== 'AbortError') showToast(t('Could not share this story.'), 'error');
     }
   };
 
   const submitComment = (event) => {
     event.preventDefault();
     if (!commentText.trim()) {
-      setCommentError('Write a comment before posting.');
+      setCommentError(t('Write a comment before posting.'));
       return;
     }
     if (commentText.trim().length > 1000) {
-      setCommentError('Comments must be 1,000 characters or fewer.');
+      setCommentError(t('Comments must be 1,000 characters or fewer.'));
       return;
     }
     try {
-      const authorName = profile.name || owner.split('@')[0] || 'Travio traveler';
+      const authorName = profile.name || owner.split('@')[0] || t('Travio traveler');
       const next = saveJournalComment(entry.id, {
         id: `comment-${Date.now()}`,
         entryId: entry.id,
@@ -350,7 +347,7 @@ export default function JournalStoryPage() {
       setReplyTo(null);
       setCommentError('');
     } catch (error) {
-      setCommentError(error.message || 'The comment could not be saved.');
+      setCommentError(error.message || t('The comment could not be saved.'));
     }
   };
 
@@ -359,38 +356,38 @@ export default function JournalStoryPage() {
       setCommentState({ items: toggleJournalCommentLike(entry.id, commentId, owner), error: '' });
       setCommentError('');
     } catch (error) {
-      setCommentError(error.message || 'The reaction could not be saved.');
+      setCommentError(error.message || t('The reaction could not be saved.'));
     }
   };
 
   const saveActivityDestination = (activity) => {
     const destination = findLocalDestination(activity.destinationId || entry.destinationId || entry.destination);
     if (!destination) {
-      showToast('This destination is not in the local travel catalog yet.', 'info');
+      showToast(t('This destination is not in the local travel catalog yet.'), 'info');
       return;
     }
     if (isWishlisted(destination.id)) {
-      showToast(`${destination.name} is already in your wishlist.`, 'info');
+      showToast(t('{name} is already in your wishlist.', { name: t(destination.name) }), 'info');
       return;
     }
     toggleWishlist(destination);
   };
 
   const deleteStory = () => {
-    if (!isOwner || !window.confirm(`Delete "${entry.title}"? This cannot be undone.`)) return;
+    if (!isOwner || !window.confirm(t('Delete "{title}"? This cannot be undone.', { title: t(entry.title, entry.title) }))) return;
     try {
       const next = loaded.data.userEntries.filter((item) => item.id !== entry.id);
       saveUserEntries(next);
-      showToast('Journal entry deleted.', 'success');
+      showToast(t('Journal entry deleted.'), 'success');
       navigate('/journal', { replace: true });
     } catch (error) {
-      showToast(`Could not delete this story. ${error.message || 'Try again.'}`, 'error');
+      showToast(t('Could not delete this story. {message}', { message: error.message || t('Please try again.') }), 'error');
     }
   };
 
   const saveEditedStory = (updated, setFormError) => {
     if (!isOwner) {
-      setFormError('Only the author can edit this story.');
+      setFormError(t('Only the author can edit this story.'));
       return;
     }
     try {
@@ -398,18 +395,18 @@ export default function JournalStoryPage() {
       saveUserEntries(nextEntries);
       setLoaded((current) => ({ ...current, entry: updated, data: { ...current.data, userEntries: nextEntries } }));
       setIsEditing(false);
-      showToast('Journal story updated.', 'success');
+      showToast(t('Journal story updated.'), 'success');
     } catch (error) {
-      setFormError(`Could not save this story. ${error.message || 'Try again.'}`);
+      setFormError(t('Could not save this story. {message}', { message: error.message || t('Please try again.') }));
     }
   };
 
   if (loaded.error) {
-    return <><Header /><div className="journal-story-page"><section className="story-state"><span className="material-symbols-rounded">error</span><h1>Story unavailable</h1><p>{loaded.error}</p><Link className="story-button story-button--primary" to="/journal">Back to Journal</Link></section></div></>;
+    return <><Header /><div className="journal-story-page"><section className="story-state"><span className="material-symbols-rounded">error</span><h1>{t('Story unavailable')}</h1><p>{t(loaded.error)}</p><Link className="story-button story-button--primary" to="/journal">{t('phrases.Back to Journal', 'Back to Journal')}</Link></section></div></>;
   }
 
   if (!entry || (entry.status === 'draft' && !isOwner) || (entry.visibility === 'private' && !isOwner)) {
-    return <><Header /><div className="journal-story-page"><section className="story-state"><span className="material-symbols-rounded">auto_stories</span><h1>Story not found</h1><p>This story may have been removed, saved as a private draft, or is not available to this profile on this device.</p><Link className="story-button story-button--primary" to="/journal">Back to Journal</Link></section></div></>;
+    return <><Header /><div className="journal-story-page"><section className="story-state"><span className="material-symbols-rounded">auto_stories</span><h1>{t('Story not found')}</h1><p>{t('This story may have been removed, saved as a private draft, or is not available to this profile on this device.')}</p><Link className="story-button story-button--primary" to="/journal">{t('phrases.Back to Journal', 'Back to Journal')}</Link></section></div></>;
   }
 
   const destinationInfo = story.destination || findLocalDestination(entry.destinationId || entry.destination);
@@ -431,15 +428,15 @@ export default function JournalStoryPage() {
         </div>
 
         <section className="story-hero">
-          <StoryImage className="story-hero__cover" src={entry.image} alt={`${entry.destination} landscape`} />
+          <StoryImage className="story-hero__cover" src={entry.image} alt={t('{dest} landscape', { dest: t(entry.destination) })} />
           <div className="story-hero__shade" />
           <div className="story-hero__content">
-            <div className="story-meta-chips"><span>{entry.kind || 'Trip'}</span>{entry.tags?.slice(0, 2).map((tag) => <span key={tag}>{tag}</span>)}</div>
-            <h1>{entry.title}</h1>
-            <p className="story-hero__destination"><span className="material-symbols-rounded">location_on</span>{entry.destination}</p>
+            <div className="story-meta-chips"><span>{t(entry.kind === 'photo' ? 'phrases.Photo' : entry.kind === 'note' ? 'phrases.Note' : 'phrases.Trip')}</span>{entry.tags?.slice(0, 2).map((tag) => <span key={tag}>{t(tag)}</span>)}</div>
+            <h1>{t(entry.title, entry.title)}</h1>
+            <p className="story-hero__destination"><span className="material-symbols-rounded">location_on</span>{t(entry.destination)}</p>
             <div className="story-author-line">
               <img src={writer.avatar || '/images/avatars/avatar-maya-terracotta.svg'} alt="" />
-              <span><strong>{writer.name}</strong><small>Story by · {formatStoryDate(entry.date)}</small></span>
+              <span><strong>{writer.name}</strong><small>{t('Story by')} · {formatDate(entry.date, { day: 'numeric', month: 'long', year: 'numeric' }) || t('Date not provided')}</small></span>
             </div>
             <div className="story-hero__actions">
               <button className={`story-button${isFavorite ? ' is-selected' : ''}`} type="button" onClick={toggleFavorite} aria-pressed={isFavorite}><span className="material-symbols-rounded">{isFavorite ? 'favorite' : 'favorite_border'}</span>{isFavorite ? t('Favorited', 'Favorited') : t('Favorite', 'Favorite')}</button>
@@ -451,33 +448,33 @@ export default function JournalStoryPage() {
               </>}
             </div>
           </div>
-          <div className="story-hero__date"><span className="material-symbols-rounded">calendar_month</span>Visited {formatStoryDate(entry.date)}{entry.endDate && ` – ${formatStoryDate(entry.endDate)}`}</div>
+          <div className="story-hero__date"><span className="material-symbols-rounded">calendar_month</span>{t('Visited')} {formatDate(entry.date, { day: 'numeric', month: 'long', year: 'numeric' })}{entry.endDate && ` – ${formatDate(entry.endDate, { day: 'numeric', month: 'long', year: 'numeric' })}`}</div>
         </section>
 
-        {entry.status === 'draft' && <div className="story-draft-notice"><span className="material-symbols-rounded">edit_note</span>This draft is visible only in this browser profile.</div>}
+        {entry.status === 'draft' && <div className="story-draft-notice"><span className="material-symbols-rounded">edit_note</span>{t('This draft is visible only in this browser profile.')}</div>}
 
         <div className="story-layout">
           <article className="story-article">
             <div className="story-byline">
-              <span>Published {formatStoryDate(story.publishedAt)}</span>
+              <span>{t('Published')} {formatDate(story.publishedAt, { day: 'numeric', month: 'long', year: 'numeric' })}</span>
               <span className="story-dot" />
-              <span>{story.duration || entry.duration || 'A few days'} in the making</span>
-              {story.budget && <span className="story-budget-inline">{story.budget}</span>}
+              <span>{t(story.duration || entry.duration || 'A few days')} · {t('in the making')}</span>
+              {story.budget && <span className="story-budget-inline">{t(story.budget)}</span>}
             </div>
-            <p className="story-introduction">{story.introduction}</p>
+            <p className="story-introduction">{t(story.introduction)}</p>
 
             {(story.story || []).map((section) => (
               <section className="story-prose-section" key={section.heading}>
-                <h2>{section.heading}</h2>
-                {section.paragraphs.map((paragraph, index) => <p key={`${section.heading}-${index}`}>{paragraph}</p>)}
+                <h2>{t(section.heading)}</h2>
+                {section.paragraphs.map((paragraph, index) => <p key={`${section.heading}-${index}`}>{t(paragraph)}</p>)}
               </section>
             ))}
 
             {story.gallery?.length > 0 && (
-              <section className="story-gallery" aria-label="Story photos">
+              <section className="story-gallery" aria-label={t('Story photos')}>
                 {story.gallery.map((photo, index) => (
-                  <button type="button" key={`${photo.image}-${index}`} onClick={() => setActiveImage(photo)} aria-label={`Open photo: ${photo.alt}`}>
-                    <StoryImage src={photo.image} alt={photo.alt} />
+                  <button type="button" key={`${photo.image}-${index}`} onClick={() => setActiveImage(photo)} aria-label={t('Open photo: {alt}', { alt: t(photo.alt) })}>
+                    <StoryImage src={photo.image} alt={t(photo.alt)} />
                   </button>
                 ))}
               </section>
@@ -488,8 +485,8 @@ export default function JournalStoryPage() {
                 <div className="story-section-heading"><span className="material-symbols-rounded">route</span><div><span className="story-eyebrow">{t('THE ROUTE', 'THE ROUTE')}</span><h2>{t('Day-by-day itinerary', 'Day-by-day itinerary')}</h2></div></div>
                 {story.itinerary.map((day) => (
                   <details key={day.title}>
-                    <summary>{day.title}<span className="material-symbols-rounded">expand_more</span></summary>
-                    <ul>{day.details.map((detail) => <li key={detail}>{detail}</li>)}</ul>
+                    <summary>{t(day.title)}<span className="material-symbols-rounded">expand_more</span></summary>
+                    <ul>{day.details.map((detail) => <li key={detail}>{t(detail)}</li>)}</ul>
                   </details>
                 ))}
               </section>
@@ -498,7 +495,7 @@ export default function JournalStoryPage() {
             {story.tips?.length > 0 && (
               <section className="story-tip-card">
                 <div className="story-section-heading"><span className="material-symbols-rounded">lightbulb</span><div><span className="story-eyebrow">{t('NOTES FROM THE ROAD', 'NOTES FROM THE ROAD')}</span><h2>{t('Tips we wish we knew', 'Tips we wish we knew')}</h2></div></div>
-                <ul>{story.tips.map((tip) => <li key={tip}>{tip}</li>)}</ul>
+                <ul>{story.tips.map((tip) => <li key={tip}>{t(tip)}</li>)}</ul>
               </section>
             )}
 
@@ -511,32 +508,32 @@ export default function JournalStoryPage() {
                     return (
                       <article className="story-activity" key={activity.id || activity.name || activity.title || index}>
                         <StoryImage src={activity.image || entry.image} alt="" />
-                        <div className="story-activity__copy"><h3>{activityName}</h3><p>{activity.description || activity.desc}</p><span>{activity.location || entry.destination} · {activity.duration || 'Time varies'} · {activity.cost || activity.price || 'Check local prices'}</span></div>
-                        <button className="story-icon-button" type="button" aria-label={`Save ${activityName} destination to wishlist`} onClick={() => saveActivityDestination(activity)}><span className="material-symbols-rounded">favorite_border</span></button>
+                        <div className="story-activity__copy"><h3>{t(activityName)}</h3><p>{t(activity.description || activity.desc)}</p><span>{t(activity.location || entry.destination)} · {t(activity.duration || 'Time varies')} · {t(activity.cost || activity.price || 'Check local prices')}</span></div>
+                        <button className="story-icon-button" type="button" aria-label={t('Save {name} destination to wishlist', { name: t(activityName) })} onClick={() => saveActivityDestination(activity)}><span className="material-symbols-rounded">favorite_border</span></button>
                       </article>
                     );
                   })}
                 </div>
-              ) : <p className="story-muted">The writer has not added recommended activities for this entry.</p>}
+              ) : <p className="story-muted">{t('The writer has not added recommended activities for this entry.')}</p>}
             </section>
 
             <section className="story-comments">
               <div className="story-section-heading"><span className="material-symbols-rounded">forum</span><div><span className="story-eyebrow">{t('SHARE A THOUGHT', 'SHARE A THOUGHT')}</span><h2>{t('Join the conversation', 'Join the conversation')}</h2></div></div>
-              <div className="story-local-warning story-local-warning--compact" role="note"><span className="material-symbols-rounded">info</span><p>Comments are stored only in this browser. They are not shared with the writer or other Travio users until a community backend is connected.</p></div>
-              {commentState.error && <p className="story-error" role="alert">{commentState.error}</p>}
+              <div className="story-local-warning story-local-warning--compact" role="note"><span className="material-symbols-rounded">info</span><p>{t('Comments are stored only in this browser. They are not shared with the writer or other Travio users until a community backend is connected.')}</p></div>
+              {commentState.error && <p className="story-error" role="alert">{t(commentState.error)}</p>}
               <form className="story-comment-form" onSubmit={submitComment}>
                 <img src={profile.avatar || '/images/avatars/avatar-maya-terracotta.svg'} alt="" />
-                <div><label className="story-comment-label" htmlFor="story-comment">{replyTo ? 'Write a reply' : 'Add a comment'}</label><textarea id="story-comment" value={commentText} maxLength={1000} onChange={(event) => setCommentText(event.target.value)} placeholder="What did this story make you think of?" rows={3} /></div>
+                <div><label className="story-comment-label" htmlFor="story-comment">{replyTo ? t('Write a reply') : t('Add a comment')}</label><textarea id="story-comment" value={commentText} maxLength={1000} onChange={(event) => setCommentText(event.target.value)} placeholder={t('What did this story make you think of?')} rows={3} /></div>
                 <div className="story-comment-form__actions">
-                  {replyTo && <button className="story-text-button" type="button" onClick={() => setReplyTo(null)}>Cancel reply</button>}
-                  <button className="story-button story-button--primary" type="submit"><span className="material-symbols-rounded">send</span>{replyTo ? 'Add reply locally' : 'Post locally'}</button>
+                  {replyTo && <button className="story-text-button" type="button" onClick={() => setReplyTo(null)}>{t('Cancel reply')}</button>}
+                  <button className="story-button story-button--primary" type="submit"><span className="material-symbols-rounded">send</span>{replyTo ? t('Add reply locally') : t('Post locally')}</button>
                 </div>
               </form>
               {commentError && <p className="story-error" role="alert">{commentError}</p>}
               <div className="story-comments-list">
                 {commentsByParent.root?.length ? commentsByParent.root.map((comment) => (
                   <CommentBranch key={comment.id} comment={comment} replies={commentsByParent[comment.id] || []} owner={owner} onLike={likeComment} onReply={(id) => setReplyTo(id)} />
-                )) : <p className="story-muted">{commentState.error ? 'Comments are unavailable until the saved data can be read.' : 'No local comments yet. Start the conversation.'}</p>}
+                )) : <p className="story-muted">{commentState.error ? t('Comments are unavailable until the saved data can be read.') : t('No local comments yet. Start the conversation.')}</p>}
               </div>
             </section>
           </article>
@@ -544,28 +541,28 @@ export default function JournalStoryPage() {
           <aside className="story-sidebar">
             <section className="story-side-card story-writer-card">
               <span className="story-eyebrow">{t('ABOUT THE WRITER', 'ABOUT THE WRITER')}</span>
-              <div className="story-writer-card__profile"><img src={writer.avatar || '/images/avatars/avatar-maya-terracotta.svg'} alt="" /><div><h2>{writer.name}</h2><span>{writer.bio}</span></div></div>
-              <div className="story-writer-card__stats"><span><strong>{entry.isDemo ? DEMO_JOURNAL_ENTRIES.filter((item) => item.id.startsWith('demo-')).length : loaded.data.userEntries.filter((item) => item.ownerId === entry.ownerId && item.status !== 'draft').length}</strong> stories</span><span><strong>{writer.interests?.length || 0}</strong> travel interests</span></div>
-              {writer.interests?.length > 0 && <div className="story-interests">{writer.interests.map((interest) => <span key={interest}>{interest}</span>)}</div>}
+              <div className="story-writer-card__profile"><img src={writer.avatar || '/images/avatars/avatar-maya-terracotta.svg'} alt="" /><div><h2>{writer.name}</h2><span>{t(writer.bio)}</span></div></div>
+              <div className="story-writer-card__stats"><span><strong>{entry.isDemo ? DEMO_JOURNAL_ENTRIES.filter((item) => item.id.startsWith('demo-')).length : loaded.data.userEntries.filter((item) => item.ownerId === entry.ownerId && item.status !== 'draft').length}</strong> {t('phrases.stories', 'stories')}</span><span><strong>{writer.interests?.length || 0}</strong> {t('travel interests')}</span></div>
+              {writer.interests?.length > 0 && <div className="story-interests">{writer.interests.map((interest) => <span key={interest}>{t(interest)}</span>)}</div>}
               <button type="button" className="story-button story-button--secondary story-full-width" onClick={() => setIsProfileOpen(true)}><span className="material-symbols-rounded">person</span>{t('View Profile', 'View Profile')}</button>
               <button type="button" className="story-button story-button--primary story-full-width" disabled={writerIsSelf} onClick={() => setIsMessageOpen(true)}><span className="material-symbols-rounded">mail</span>{writerIsSelf ? t('This is your story', 'This is your story') : t('Message Writer', 'Message Writer')}</button>
             </section>
 
             <section className="story-side-card story-destination-card">
-              <div className="story-section-heading"><span className="material-symbols-rounded">explore</span><div><span className="story-eyebrow">{t('DESTINATION GUIDE', 'DESTINATION GUIDE')}</span><h2>{entry.destination}</h2></div></div>
-              <p>{destinationInfo?.overview || destinationInfo?.description || 'Destination details have not been added to the local travel guide yet.'}</p>
+              <div className="story-section-heading"><span className="material-symbols-rounded">explore</span><div><span className="story-eyebrow">{t('DESTINATION GUIDE', 'DESTINATION GUIDE')}</span><h2>{t(entry.destination)}</h2></div></div>
+              <p>{t(destinationInfo?.overview || destinationInfo?.description || 'Destination details have not been added to the local travel guide yet.')}</p>
               {destinationInfo ? (
                 <>
-                  {destinationInfo.bestTime && <div className="story-destination-row"><span>{t('Best time', 'Best time')}</span><strong>{destinationInfo.bestTime}</strong></div>}
-                  {destinationInfo.weather && <div className="story-destination-row"><span>{t('Seasonal climate guide', 'Seasonal climate guide')}</span><strong>{destinationInfo.weather.bestSeason || destinationInfo.weather.condition}</strong></div>}
-                  {destinationInfo.attractions?.length > 0 && <div className="story-destination-block"><h3>{t('Highlights', 'Highlights')}</h3><ul>{destinationInfo.attractions.map((place) => <li key={place}>{place}</li>)}</ul></div>}
-                  {destinationInfo.topPlaces?.length > 0 && <div className="story-destination-block"><h3>{t('Places to explore', 'Places to explore')}</h3><ul>{destinationInfo.topPlaces.slice(0, 4).map((place) => <li key={place.name}>{place.name}</li>)}</ul></div>}
-                  {destinationInfo.food?.length > 0 && <div className="story-destination-block"><h3>{t('Local food', 'Local food')}</h3><ul>{destinationInfo.food.map((food) => <li key={food}>{food}</li>)}</ul></div>}
-                  {destinationInfo.transport && <div className="story-destination-row"><span>{t('Getting around', 'Getting around')}</span><strong>{destinationInfo.transport}</strong></div>}
-                  {destinationInfo.safety && <div className="story-destination-row"><span>{t('Travel note', 'Travel note')}</span><strong>{destinationInfo.safety}</strong></div>}
+                  {destinationInfo.bestTime && <div className="story-destination-row"><span>{t('Best time', 'Best time')}</span><strong>{t(destinationInfo.bestTime)}</strong></div>}
+                  {destinationInfo.weather && <div className="story-destination-row"><span>{t('Seasonal climate guide', 'Seasonal climate guide')}</span><strong>{t(destinationInfo.weather.bestSeason || destinationInfo.weather.condition)}</strong></div>}
+                  {destinationInfo.attractions?.length > 0 && <div className="story-destination-block"><h3>{t('Highlights', 'Highlights')}</h3><ul>{destinationInfo.attractions.map((place) => <li key={place}>{t(place)}</li>)}</ul></div>}
+                  {destinationInfo.topPlaces?.length > 0 && <div className="story-destination-block"><h3>{t('Places to explore', 'Places to explore')}</h3><ul>{destinationInfo.topPlaces.slice(0, 4).map((place) => <li key={place.name}>{t(place.name)}</li>)}</ul></div>}
+                  {destinationInfo.food?.length > 0 && <div className="story-destination-block"><h3>{t('Local food', 'Local food')}</h3><ul>{destinationInfo.food.map((food) => <li key={food}>{t(food)}</li>)}</ul></div>}
+                  {destinationInfo.transport && <div className="story-destination-row"><span>{t('Getting around', 'Getting around')}</span><strong>{t(destinationInfo.transport)}</strong></div>}
+                  {destinationInfo.safety && <div className="story-destination-row"><span>{t('Travel note', 'Travel note')}</span><strong>{t(destinationInfo.safety)}</strong></div>}
                 </>
-              ) : <p className="story-muted">No live or curated guide data is available for this place yet.</p>}
-              {story.budget && <div className="story-destination-row"><span>Writer's budget note</span><strong>{story.budget}</strong></div>}
+              ) : <p className="story-muted">{t('No live or curated guide data is available for this place yet.')}</p>}
+              {story.budget && <div className="story-destination-row"><span>{t("Writer's budget note")}</span><strong>{t(story.budget)}</strong></div>}
               {entry.destinationId && <Link className="story-button story-button--secondary story-full-width" to={`/destination/${entry.destinationId}`}><span className="material-symbols-rounded">open_in_new</span>{t('Explore destination', 'Explore destination')}</Link>}
               <a className="story-map-link" href={mapUrl} target="_blank" rel="noreferrer"><span className="material-symbols-rounded">map</span>{t('View on map', 'View on map')}</a>
             </section>
@@ -578,8 +575,8 @@ export default function JournalStoryPage() {
       {isEditing && <JournalEntryForm entry={entry} bookings={bookings} onCancel={() => setIsEditing(false)} onSave={saveEditedStory} />}
       {activeImage && (
         <div className="story-lightbox" role="presentation" onClick={() => setActiveImage(null)}>
-          <button type="button" aria-label="Close photo" onClick={() => setActiveImage(null)}><span className="material-symbols-rounded">close</span></button>
-          <StoryImage src={activeImage.image} alt={activeImage.alt} />
+          <button type="button" aria-label={t('Close photo')} onClick={() => setActiveImage(null)}><span className="material-symbols-rounded">close</span></button>
+          <StoryImage src={activeImage.image} alt={t(activeImage.alt)} />
         </div>
       )}
     </>

@@ -23,7 +23,7 @@ export default function FoodHero({
   const isCurrentInFeatured = MAIN_CITY_IDS.includes(activeDest.id);
 
   return (
-    <section className="fg-hero" aria-label="Food Guide Hero Banner">
+    <section className="fg-hero" aria-label={t('Food Guide Hero Banner')}>
       <div 
         className="fg-hero-backdrop" 
         style={{ backgroundImage: `url(${activeDest.heroImage})` }}
@@ -41,11 +41,11 @@ export default function FoodHero({
         </h1>
 
         <p className="fg-hero-tagline">
-          {activeDest.flag} {activeDest.name}: {activeDest.tagline}
+          {activeDest.flag} {t(activeDest.name)}: {t(activeDest.tagline)}
         </p>
 
         <p className="fg-hero-desc">
-          {activeDest.quote || 'Discover iconic dishes, local flavours and the best places to try them — wherever you go!'}
+          {t(activeDest.quote || 'Discover iconic dishes, local flavours and the best places to try them — wherever you go!')}
         </p>
 
         {/* Quick Destination Switcher (Clean 5-6 Main Cities + Beautified All-Places Dropdown) */}
@@ -63,10 +63,10 @@ export default function FoodHero({
                 type="button"
                 className={`fg-dest-pill ${isSelected ? 'active' : ''}`}
                 onClick={() => onSelectDestination(dest)}
-                title={`Explore ${dest.name} Food`}
+                title={t('Explore {name} Food', { name: t(dest.name) })}
               >
                 <span>{dest.flag}</span>
-                <span>{dest.name}</span>
+                <span>{t(dest.name)}</span>
               </button>
             );
           })}
@@ -76,10 +76,10 @@ export default function FoodHero({
             <button
               type="button"
               className="fg-dest-pill active fg-dest-pill-custom"
-              title={`Currently viewing ${activeDest.name}`}
+              title={t('Currently viewing {name}', { name: t(activeDest.name) })}
             >
               <span>{activeDest.flag}</span>
-              <span>{activeDest.name}</span>
+              <span>{t(activeDest.name)}</span>
               <span className="fg-pill-active-dot">●</span>
             </button>
           )}
@@ -90,7 +90,7 @@ export default function FoodHero({
               <i className="fa-solid fa-earth-americas"></i>
             </span>
             <select
-              aria-label="Select any place from all 175 Explore destinations"
+              aria-label={t('Select any place from all 175 Explore destinations')}
               value={activeDest.id}
               onChange={(e) => {
                 const found = FOOD_DESTINATIONS.find((d) => d.id === e.target.value);
@@ -98,10 +98,10 @@ export default function FoodHero({
               }}
               className="fg-dest-select-dropdown"
             >
-              <option value="" disabled>Choose from all destinations...</option>
+              <option value="" disabled>{t('Choose from all destinations...')}</option>
               {FOOD_DESTINATIONS.map((d) => (
                 <option key={d.id} value={d.id}>
-                  {d.flag} {d.name} — {d.country}
+                  {d.flag} {t(d.name)} — {t(d.country)}
                 </option>
               ))}
             </select>
@@ -117,7 +117,7 @@ export default function FoodHero({
             onClick={onSwitchToTrailsView || onOpenTrailWizard}
           >
             <i className="fa-solid fa-route"></i>
-            <span>{t('phrases.Explore Food Trails in', 'Explore Food Trails in')} {activeDest.name}</span>
+            <span>{t('phrases.Explore Food Trails in', 'Explore Food Trails in')} {t(activeDest.name)}</span>
           </button>
 
           <button
@@ -154,7 +154,7 @@ export default function FoodHero({
           </div>
           <div className="fg-float-info">
             <strong>{dishCount} {t('phrases.Iconic Dishes', 'Iconic Dishes')}</strong>
-            <small>{t('phrases.Handpicked in', 'Handpicked in')} {activeDest.name}</small>
+            <small>{t('phrases.Handpicked in', 'Handpicked in')} {t(activeDest.name)}</small>
           </div>
         </div>
 

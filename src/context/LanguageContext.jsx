@@ -1,12 +1,15 @@
 import { createContext, useContext, useState, useEffect, useMemo, useCallback } from 'react';
 import { SUPPORTED_LANGUAGES, TRANSLATIONS } from './translationsData';
+import { INTL_LOCALES, interpolateTemplate, translatePattern } from './i18nPatterns';
 
 export { SUPPORTED_LANGUAGES, TRANSLATIONS };
 
-const LanguageContext = createContext(null);
+export const LanguageContext = createContext(null);
+
+export const useOptionalLanguage = () => useContext(LanguageContext);
 
 const lowercasePhraseCache = new Map();
-let extraLocalesPromise = null;
+const localePromises = {};
 
 function getLowercasePhraseMap(code, dict) {
   if (lowercasePhraseCache.has(code)) {
@@ -22,14 +25,41 @@ function getLowercasePhraseMap(code, dict) {
   return map;
 }
 
-function loadExtraLocales() {
-  if (!extraLocalesPromise) {
-    extraLocalesPromise = import('./translationsLocales').then((mod) => mod.EXTRA_TRANSLATIONS || {});
+function loadLocaleChunk(langCode) {
+  if (!langCode || langCode === 'en') {
+    return Promise.resolve(TRANSLATIONS.en);
   }
-  return extraLocalesPromise;
+  if (!localePromises[langCode]) {
+    switch (langCode) {
+      case 'es':
+        localePromises[langCode] = import('./locales/es').then((m) => m.default || {});
+        break;
+      case 'fr':
+        localePromises[langCode] = import('./locales/fr').then((m) => m.default || {});
+        break;
+      case 'de':
+        localePromises[langCode] = import('./locales/de').then((m) => m.default || {});
+        break;
+      case 'it':
+        localePromises[langCode] = import('./locales/it').then((m) => m.default || {});
+        break;
+      case 'ja':
+        localePromises[langCode] = import('./locales/ja').then((m) => m.default || {});
+        break;
+      default:
+        return Promise.resolve(TRANSLATIONS.en);
+    }
+  }
+  return localePromises[langCode];
 }
 
 function resolveDotKey(dict, keyPath) {
+  if (keyPath.startsWith('phrases.') && dict?.phrases) {
+    const directPhraseKey = keyPath.slice(8);
+    if (typeof dict.phrases[directPhraseKey] === 'string') {
+      return dict.phrases[directPhraseKey];
+    }
+  }
   const parts = keyPath.split('.');
   let curr = dict;
   for (const part of parts) {
@@ -40,6 +70,28 @@ function resolveDotKey(dict, keyPath) {
     }
   }
   return typeof curr === 'string' ? curr : null;
+}
+
+function lookupDirectPhrase(phrase, language, currentLangDict, fallbackLangDict) {
+  if (typeof phrase !== 'string') return null;
+
+  if (currentLangDict?.phrases?.[phrase]) {
+    return currentLangDict.phrases[phrase];
+  }
+
+  const lower = phrase.toLowerCase().trim();
+  const lowerMatch = getLowercasePhraseMap(language, currentLangDict)?.get(lower);
+  if (lowerMatch) return lowerMatch;
+
+  if (typeof currentLangDict?.[phrase] === 'string') {
+    return currentLangDict[phrase];
+  }
+
+  if (fallbackLangDict?.phrases?.[phrase]) {
+    return fallbackLangDict.phrases[phrase];
+  }
+
+  return null;
 }
 
 export const LanguageProvider = ({ children }) => {
@@ -57,14 +109,22 @@ export const LanguageProvider = ({ children }) => {
 
   const [dictionaries, setDictionaries] = useState(() => ({ ...TRANSLATIONS }));
 
-  // Load non-English dictionaries dynamically so English entry bundle stays small
+  // Keep <html lang="..."> synced with selected language
+  useEffect(() => {
+    if (typeof document !== 'undefined') {
+      document.documentElement.lang = language || 'en';
+    }
+  }, [language]);
+
+  // Load ONLY the requested non-English dictionary chunk dynamically
   useEffect(() => {
     if (language === 'en' || dictionaries[language]) return undefined;
     let active = true;
-    loadExtraLocales()
-      .then((extra) => {
-        if (active && extra) {
-          setDictionaries((prev) => ({ ...prev, ...extra }));
+    loadLocaleChunk(language)
+      .then((dict) => {
+        if (active && dict) {
+          lowercasePhraseCache.delete(language);
+          setDictionaries((prev) => ({ ...prev, [language]: dict }));
         }
       })
       .catch((err) => {
@@ -86,38 +146,53 @@ export const LanguageProvider = ({ children }) => {
     }
   }, []);
 
-  const t = useCallback((keyOrPhrase, fallback = '') => {
-    if (!keyOrPhrase) return fallback;
+  const t = useCallback((keyOrPhrase, fallbackOrVars = '', maybeVars = null) => {
+    const vars =
+      typeof fallbackOrVars === 'object' && fallbackOrVars !== null
+        ? fallbackOrVars
+        : maybeVars;
+    const fallback = typeof fallbackOrVars === 'string' ? fallbackOrVars : '';
+
+    if (!keyOrPhrase) return interpolateTemplate(fallback, vars);
 
     const currentLangDict = dictionaries[language] || dictionaries.en;
     const fallbackLangDict = dictionaries.en;
 
     if (typeof keyOrPhrase === 'string' && keyOrPhrase.includes('.')) {
-      const resolved = resolveDotKey(currentLangDict, keyOrPhrase)
-        ?? resolveDotKey(fallbackLangDict, keyOrPhrase);
-      if (resolved !== null) return resolved;
+      const resolved = resolveDotKey(currentLangDict, keyOrPhrase);
+      if (resolved !== null) return interpolateTemplate(resolved, vars);
+
+      // Try translating a fallback phrase if the dot key isn't in the current dict yet
+      if (fallback) {
+        const directFallback = lookupDirectPhrase(fallback, language, currentLangDict, fallbackLangDict);
+        if (directFallback !== null) return interpolateTemplate(directFallback, vars);
+      }
+
+      const enResolved = resolveDotKey(fallbackLangDict, keyOrPhrase);
+      if (enResolved !== null) return interpolateTemplate(enResolved, vars);
     }
 
-    if (currentLangDict?.phrases?.[keyOrPhrase]) {
-      return currentLangDict.phrases[keyOrPhrase];
+    const direct = lookupDirectPhrase(keyOrPhrase, language, currentLangDict, fallbackLangDict);
+    if (direct !== null) return interpolateTemplate(direct, vars);
+
+    if (language !== 'en' && typeof keyOrPhrase === 'string') {
+      const patternTranslated = translatePattern(keyOrPhrase, language, (part) =>
+        lookupDirectPhrase(part, language, currentLangDict, fallbackLangDict)
+      );
+      if (patternTranslated) return interpolateTemplate(patternTranslated, vars);
     }
 
-    if (typeof keyOrPhrase === 'string') {
-      const lower = keyOrPhrase.toLowerCase().trim();
-      const lowerMatch = getLowercasePhraseMap(language, currentLangDict)?.get(lower);
-      if (lowerMatch) return lowerMatch;
-    }
-
-    if (typeof currentLangDict?.[keyOrPhrase] === 'string') {
-      return currentLangDict[keyOrPhrase];
-    }
-
-    if (fallbackLangDict?.phrases?.[keyOrPhrase]) {
-      return fallbackLangDict.phrases[keyOrPhrase];
-    }
-
-    return fallback || keyOrPhrase;
+    return interpolateTemplate(fallback || keyOrPhrase, vars);
   }, [language, dictionaries]);
+
+  const locale = INTL_LOCALES[language] || 'en-US';
+
+  const formatDate = useCallback((value, options = { day: 'numeric', month: 'short', year: 'numeric' }) => {
+    if (!value) return '';
+    const date = value instanceof Date ? value : new Date(value);
+    if (Number.isNaN(date.getTime())) return String(value);
+    return new Intl.DateTimeFormat(locale, options).format(date);
+  }, [locale]);
 
   const contextValue = useMemo(() => {
     const currentLangObj =
@@ -126,13 +201,15 @@ export const LanguageProvider = ({ children }) => {
     return {
       language,
       currentLanguage: language,
+      locale,
       currentLangObj,
       changeLanguage,
       t,
+      formatDate,
       languages: SUPPORTED_LANGUAGES,
       translations: dictionaries
     };
-  }, [language, changeLanguage, t, dictionaries]);
+  }, [language, locale, changeLanguage, t, formatDate, dictionaries]);
 
   return (
     <LanguageContext.Provider value={contextValue}>
@@ -148,5 +225,3 @@ export const useLanguage = () => {
   }
   return context;
 };
-
-export default LanguageContext;

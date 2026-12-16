@@ -72,27 +72,31 @@ describe('Interactive UI Forms & Modals', () => {
     const onApplyFilters = vi.fn();
 
     const { rerender } = render(
-      <FilterModal
-        isOpen={true}
-        onClose={vi.fn()}
-        filters={filtered}
-        onApplyFilters={onApplyFilters}
-        onResetFilters={vi.fn()}
-        matchingCount={3}
-      />
+      <LanguageProvider>
+        <FilterModal
+          isOpen={true}
+          onClose={vi.fn()}
+          filters={filtered}
+          onApplyFilters={onApplyFilters}
+          onResetFilters={vi.fn()}
+          matchingCount={3}
+        />
+      </LanguageProvider>
     );
 
     expect(screen.getByText(/40,000/)).toBeInTheDocument();
 
     rerender(
-      <FilterModal
-        isOpen={true}
-        onClose={vi.fn()}
-        filters={empty}
-        onApplyFilters={onApplyFilters}
-        onResetFilters={vi.fn()}
-        matchingCount={15}
-      />
+      <LanguageProvider>
+        <FilterModal
+          isOpen={true}
+          onClose={vi.fn()}
+          filters={empty}
+          onApplyFilters={onApplyFilters}
+          onResetFilters={vi.fn()}
+          matchingCount={15}
+        />
+      </LanguageProvider>
     );
 
     expect(screen.getByText(/1,00,000/)).toBeInTheDocument();
@@ -103,17 +107,19 @@ describe('Interactive UI Forms & Modals', () => {
     const onClose = vi.fn();
 
     render(
-      <CancelBookingModal
-        booking={{
-          id: 'TRV-101',
-          title: 'IndiGo DEL -> GOI',
-          departureDate: '2026-12-22',
-          totalCost: 10000
-        }}
-        onClose={onClose}
-        onConfirm={onConfirm}
-        showToast={vi.fn()}
-      />
+      <LanguageProvider>
+        <CancelBookingModal
+          booking={{
+            id: 'TRV-101',
+            title: 'IndiGo DEL -> GOI',
+            departureDate: '2026-12-22',
+            totalCost: 10000
+          }}
+          onClose={onClose}
+          onConfirm={onConfirm}
+          showToast={vi.fn()}
+        />
+      </LanguageProvider>
     );
 
     expect(screen.getByText(/- ₹1,500/)).toBeInTheDocument();

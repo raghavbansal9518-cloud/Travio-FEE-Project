@@ -6,6 +6,11 @@ beforeEach(() => {
   localStorage.clear();
   sessionStorage.clear();
   window.scrollTo = vi.fn();
+  if (typeof Element !== 'undefined') {
+    Element.prototype.scrollTo = Element.prototype.scrollTo || vi.fn();
+    Element.prototype.scrollBy = Element.prototype.scrollBy || vi.fn();
+    Element.prototype.scrollIntoView = Element.prototype.scrollIntoView || vi.fn();
+  }
   window.matchMedia = window.matchMedia || (() => ({
     matches: false,
     addEventListener: vi.fn(),

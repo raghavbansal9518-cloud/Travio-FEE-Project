@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect } from 'react';
+import { useLanguage } from '../../context/LanguageContext';
 import { getTrailTemplates, getLoadedFoodDishes, FALLBACK_FOOD_IMG } from '../../data/foodGuideData';
 
 export default function FoodTrailWizard({
@@ -14,6 +15,7 @@ export default function FoodTrailWizard({
   initialStep = 1,
   initialTrail = null
 }) {
+  const { t, formatDate } = useLanguage();
   const [step, setStep] = useState(initialStep);
   const [activeTab, setActiveTab] = useState(initialMode === 'custom' ? 'custom' : 'templates');
   const [selectedTemplateId, setSelectedTemplateId] = useState(null);
@@ -196,7 +198,7 @@ export default function FoodTrailWizard({
   const handleProceedToStep2 = () => {
     if (activeTab === 'custom') {
       if (!customSelectedDishIds || customSelectedDishIds.length === 0) {
-        setValidationError('Please select at least 1 dish (recommended 2–6) to build your custom trail.');
+        setValidationError(t('Please select at least 1 dish (recommended 2–6) to build your custom trail.'));
         return;
       }
       setPreferences((prev) => ({
@@ -373,10 +375,10 @@ export default function FoodTrailWizard({
           <div className="fg-wizard-title-block">
             <h2>
               <span className="trail-sparkle">✦</span>
-              <span>Food Trail Planner</span>
+              <span>{t('Food Trail Planner')}</span>
             </h2>
             <p>
-              Your personalised culinary journey in {currentDestination?.name || 'Goa'}. Pick dishes &amp; we’ll map the optimal route.
+              {t('Your personalised culinary journey in {name}. Pick dishes & we’ll map the optimal route.', { name: t(currentDestination?.name || 'Goa') })}
             </p>
           </div>
 
@@ -386,12 +388,12 @@ export default function FoodTrailWizard({
               className="fg-step-dot-wrap" 
               style={{ cursor: 'pointer' }}
               onClick={() => setStep(1)}
-              title="Go to Step 1: Choose Dishes"
+              title={t('Go to Step 1: Choose Dishes')}
             >
               <span className={`fg-step-num ${step === 1 ? 'active' : step > 1 ? 'completed' : ''}`}>
                 {step > 1 ? '✓' : '1'}
               </span>
-              <span className={`fg-step-label ${step === 1 ? 'active' : ''}`}>Choose Dishes</span>
+              <span className={`fg-step-label ${step === 1 ? 'active' : ''}`}>{t('Choose Dishes')}</span>
             </div>
 
             <span className={`fg-step-line ${step >= 2 ? 'active' : ''}`}></span>
@@ -404,12 +406,12 @@ export default function FoodTrailWizard({
                   setStep(2);
                 }
               }}
-              title="Go to Step 2: Preferences"
+              title={t('Go to Step 2: Preferences')}
             >
               <span className={`fg-step-num ${step === 2 ? 'active' : step > 2 ? 'completed' : ''}`}>
                 {step > 2 ? '✓' : '2'}
               </span>
-              <span className={`fg-step-label ${step === 2 ? 'active' : ''}`}>Preferences</span>
+              <span className={`fg-step-label ${step === 2 ? 'active' : ''}`}>{t('Preferences')}</span>
             </div>
 
             <span className={`fg-step-line ${step === 3 ? 'active' : ''}`}></span>
@@ -424,12 +426,12 @@ export default function FoodTrailWizard({
                   handleBuildTrailItinerary();
                 }
               }}
-              title="Go to Step 3: Your Trail & Reorder"
+              title={t('Go to Step 3: Your Trail & Reorder')}
             >
               <span className={`fg-step-num ${step === 3 ? 'active' : ''}`}>
                 3
               </span>
-              <span className={`fg-step-label ${step === 3 ? 'active' : ''}`}>Your Trail</span>
+              <span className={`fg-step-label ${step === 3 ? 'active' : ''}`}>{t('Your Trail')}</span>
             </div>
           </div>
 
@@ -438,7 +440,7 @@ export default function FoodTrailWizard({
             className="fg-modal-close"
             style={{ position: 'static' }}
             onClick={onClose}
-            title="Close Food Trail"
+            title={t('Close Food Trail')}
           >
             ✕
           </button>
@@ -462,7 +464,7 @@ export default function FoodTrailWizard({
                   }}
                 >
                   <i className="fa-solid fa-layer-group"></i>
-                  <span>Curated Templates ({availableTemplates.length})</span>
+                  <span>{t('Curated Templates')} ({availableTemplates.length})</span>
                 </button>
 
                 <button
@@ -480,7 +482,7 @@ export default function FoodTrailWizard({
                   }}
                 >
                   <i className="fa-solid fa-wand-magic-sparkles"></i>
-                  <span>Custom Trail Builder ({customSelectedDishIds.length} Picked)</span>
+                  <span>{t('Custom Trail Builder')} ({customSelectedDishIds.length} {t('Picked')})</span>
                 </button>
               </div>
 
@@ -496,7 +498,7 @@ export default function FoodTrailWizard({
               {activeTab === 'templates' && (
                 <div>
                   <p className="fg-step-intro-text">
-                    Choose a signature chef-curated culinary route in {currentDestination?.name || 'Goa'}.
+                    {t('Choose a signature chef-curated culinary route in {name}.', { name: t(currentDestination?.name || 'Goa') })}
                   </p>
 
                   <div className="fg-template-cards-grid">
@@ -511,20 +513,20 @@ export default function FoodTrailWizard({
                           <div className="fg-tpl-img-box">
                             <img
                               src={template.heroImage || FALLBACK_FOOD_IMG}
-                              alt={template.name}
+                              alt={t(template.name)}
                               onError={(e) => {
                                 e.currentTarget.onerror = null;
                                 e.currentTarget.src = FALLBACK_FOOD_IMG;
                               }}
                             />
-                            <span className="fg-tpl-tag">{template.tagline}</span>
+                            <span className="fg-tpl-tag">{t(template.tagline)}</span>
                           </div>
                           <div className="fg-tpl-body">
-                            <h4>{template.name}</h4>
-                            <p>{template.tagline}</p>
+                            <h4>{t(template.name)}</h4>
+                            <p>{t(template.tagline)}</p>
                             <div className="fg-tpl-meta">
-                              <span>📍 {template.totalStops} Stops</span>
-                              <span>⏳ {template.estimatedHours}</span>
+                              <span>📍 {t('{count} Stops', { count: template.totalStops })}</span>
+                              <span>⏳ {t(template.estimatedHours)}</span>
                               <span style={{ color: '#34D399', fontWeight: 700 }}>
                                 ₹{template.totalBudget}
                               </span>
@@ -542,9 +544,9 @@ export default function FoodTrailWizard({
                 <div className="fg-custom-picker-section">
                   <div className="fg-custom-picker-header">
                     <div>
-                      <h4>Select Dishes for Your Custom Trail in {currentDestination?.name}</h4>
+                      <h4>{t('Select Dishes for Your Custom Trail in')} {t(currentDestination?.name)}</h4>
                       <small style={{ color: 'var(--fg-text-muted)' }}>
-                        Click dishes to add or remove ({customSelectedDishIds.length} selected)
+                        {t('Click dishes to add or remove')} ({customSelectedDishIds.length} {t('selected')})
                       </small>
                     </div>
 
@@ -556,7 +558,7 @@ export default function FoodTrailWizard({
                         style={{ padding: '4px 10px', fontSize: '11px' }}
                         onClick={() => setCustomDietFilter('all')}
                       >
-                        All ({destinationDishes.length})
+                        {t('All')} ({destinationDishes.length})
                       </button>
                       <button
                         type="button"
@@ -564,7 +566,7 @@ export default function FoodTrailWizard({
                         style={{ padding: '4px 10px', fontSize: '11px' }}
                         onClick={() => setCustomDietFilter('Veg')}
                       >
-                        ● Veg
+                        ● {t('phrases.Veg', 'Veg')}
                       </button>
                       <button
                         type="button"
@@ -572,7 +574,7 @@ export default function FoodTrailWizard({
                         style={{ padding: '4px 10px', fontSize: '11px' }}
                         onClick={() => setCustomDietFilter('Non-Veg')}
                       >
-                        ● Non-Veg
+                        ● {t('phrases.Non-Veg', 'Non-Veg')}
                       </button>
                     </div>
                   </div>
@@ -590,16 +592,16 @@ export default function FoodTrailWizard({
                           >
                             <img
                               src={dish.image || FALLBACK_FOOD_IMG}
-                              alt={dish.name}
+                              alt={t(dish.name)}
                               onError={(e) => {
                                 e.currentTarget.onerror = null;
                                 e.currentTarget.src = FALLBACK_FOOD_IMG;
                               }}
                             />
                             <div className="fg-dish-select-meta">
-                              <strong>{dish.name}</strong>
+                              <strong>{t(dish.name)}</strong>
                               <small>
-                                {dish.diet} • ₹{dish.minPrice} • {dish.establishment}
+                                {t(dish.diet)} • ₹{dish.minPrice} • {t(dish.establishment)}
                               </small>
                             </div>
                             <div style={{ marginLeft: 'auto', color: isPicked ? '#C084FC' : 'var(--fg-text-muted)' }}>
@@ -614,21 +616,21 @@ export default function FoodTrailWizard({
                   {customSelectedDishIds.length > 0 && (
                     <div className="fg-selected-tray">
                       <span style={{ fontSize: '12px', color: '#D8B4FE', fontWeight: 700, marginRight: '4px' }}>
-                        Selected ({customSelectedDishIds.length}):
+                        {t('Selected')} ({customSelectedDishIds.length}):
                       </span>
                       {customSelectedDishIds.map((id) => {
                         const dish = dishesSource.find((d) => d.id === id);
                         if (!dish) return null;
                         return (
                           <span key={id} className="fg-tray-pill">
-                            <span>{dish.name}</span>
+                            <span>{t(dish.name)}</span>
                             <button
                               type="button"
                               onClick={(e) => {
                                 e.stopPropagation();
                                 handleToggleCustomDish(id);
                               }}
-                              title={`Remove ${dish.name}`}
+                              title={t('Remove {name}', { name: t(dish.name) })}
                             >
                               ×
                             </button>
@@ -646,13 +648,13 @@ export default function FoodTrailWizard({
           {step === 2 && (
             <div>
               <p className="fg-step-intro-text">
-                Fine-tune your trail parameters for timing, budget, and travel style across {currentDestination?.name || 'Goa'}.
+                {t('Fine-tune your trail parameters for timing, budget, and travel style across {name}.', { name: t(currentDestination?.name || 'Goa') })}
               </p>
 
               <div className="fg-pref-grid">
                 {/* Dietary Filter */}
                 <div className="fg-pref-field">
-                  <label>Dietary Requirement</label>
+                  <label>{t('Dietary Requirement')}</label>
                   <div className="fg-pref-btn-group">
                     {[
                       { id: 'all', label: 'Any Diet / All Flavors' },
@@ -665,7 +667,7 @@ export default function FoodTrailWizard({
                         className={`fg-pref-choice-btn ${preferences.diet === item.id ? 'active' : ''}`}
                         onClick={() => setPreferences({ ...preferences, diet: item.id })}
                       >
-                        {item.label}
+                        {t(item.label)}
                       </button>
                     ))}
                   </div>
@@ -673,7 +675,7 @@ export default function FoodTrailWizard({
 
                 {/* Number of Stops */}
                 <div className="fg-pref-field">
-                  <label>Desired Number of Stops: {preferences.stopCount}</label>
+                  <label>{t('Desired Number of Stops:')} {preferences.stopCount}</label>
                   <div className="fg-pref-btn-group">
                     {[2, 3, 4, 5, 6].map((num) => (
                       <button
@@ -682,7 +684,7 @@ export default function FoodTrailWizard({
                         className={`fg-pref-choice-btn ${preferences.stopCount === num ? 'active' : ''}`}
                         onClick={() => setPreferences({ ...preferences, stopCount: num })}
                       >
-                        {num} Stops
+                        {t('{count} Stops', { count: num })}
                       </button>
                     ))}
                   </div>
@@ -690,7 +692,7 @@ export default function FoodTrailWizard({
 
                 {/* Meal Period */}
                 <div className="fg-pref-field">
-                  <label>Starting Meal Window</label>
+                  <label>{t('Starting Meal Window')}</label>
                   <div className="fg-pref-btn-group">
                     {[
                       { id: 'Morning', label: 'Morning / Breakfast' },
@@ -704,7 +706,7 @@ export default function FoodTrailWizard({
                         className={`fg-pref-choice-btn ${preferences.mealPeriod === period.id ? 'active' : ''}`}
                         onClick={() => setPreferences({ ...preferences, mealPeriod: period.id })}
                       >
-                        {period.label}
+                        {t(period.label)}
                       </button>
                     ))}
                   </div>
@@ -712,7 +714,7 @@ export default function FoodTrailWizard({
 
                 {/* Transport Mode */}
                 <div className="fg-pref-field">
-                  <label>Transport Mode</label>
+                  <label>{t('Transport Mode')}</label>
                   <div className="fg-pref-btn-group">
                     {[
                       { id: 'walking', label: '🚶 Walking / Old Town' },
@@ -724,7 +726,7 @@ export default function FoodTrailWizard({
                         className={`fg-pref-choice-btn ${preferences.transport === mode.id ? 'active' : ''}`}
                         onClick={() => setPreferences({ ...preferences, transport: mode.id })}
                       >
-                        {mode.label}
+                        {t(mode.label)}
                       </button>
                     ))}
                   </div>
@@ -733,9 +735,9 @@ export default function FoodTrailWizard({
                 {/* Maximum Budget */}
                 <div className="fg-pref-field" style={{ gridColumn: '1 / -1' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
-                    <label style={{ margin: 0 }}>Budget Cap per Person</label>
+                    <label style={{ margin: 0 }}>{t('Budget Cap per Person')}</label>
                     <span style={{ color: '#34D399', fontWeight: 800 }}>
-                      Up to ₹{preferences.maxBudget}
+                      {t('Up to')} ₹{preferences.maxBudget}
                     </span>
                   </div>
                   <input
@@ -748,9 +750,9 @@ export default function FoodTrailWizard({
                     className="fg-pref-range-slider"
                   />
                   <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: 'var(--fg-text-muted)', marginTop: '4px' }}>
-                    <span>₹400 (Street food)</span>
-                    <span>₹2,000 (Casual &amp; Bistro)</span>
-                    <span>₹4,000+ (Fine Dine)</span>
+                    <span>₹400 ({t('Street food')})</span>
+                    <span>₹2,000 ({t('Casual & Bistro')})</span>
+                    <span>₹4,000+ ({t('Fine Dine')})</span>
                   </div>
                 </div>
               </div>
@@ -764,10 +766,10 @@ export default function FoodTrailWizard({
               <div>
                 <div className="fg-itinerary-header">
                   <h3>
-                    Ordered Itinerary ({stops.length} Stops)
+                    {t('Ordered Itinerary')} ({t('{count} Stops', { count: stops.length })})
                   </h3>
                   <small style={{ color: 'var(--fg-text-muted)' }}>
-                    Use arrows to reorder stops
+                    {t('Use arrows to reorder stops')}
                   </small>
                 </div>
 
@@ -781,7 +783,7 @@ export default function FoodTrailWizard({
                       <div className="fg-stop-img-box">
                         <img
                           src={stop.dishImage || FALLBACK_FOOD_IMG}
-                          alt={stop.dishName}
+                          alt={t(stop.dishName)}
                           onError={(e) => {
                             e.currentTarget.onerror = null;
                             e.currentTarget.src = FALLBACK_FOOD_IMG;
@@ -790,19 +792,19 @@ export default function FoodTrailWizard({
                       </div>
 
                       <div className="fg-stop-info">
-                        <h4>{stop.restaurantName}</h4>
+                        <h4>{t(stop.restaurantName)}</h4>
                         <div className="fg-stop-dish">
-                          ✨ Must Order: {stop.dishName}
+                          ✨ {t('Must Order:')} {t(stop.dishName)}
                         </div>
                         <p className="fg-stop-address">
-                          📍 {stop.neighborhood || stop.address} • Suggested: {stop.suggestedTime}
+                          📍 {t(stop.neighborhood || stop.address)} • {t('Suggested:')} {t(stop.suggestedTime)}
                         </p>
                         <div className="fg-stop-leg-meta">
                           <span style={{ color: '#34D399', fontWeight: 700 }}>
-                            {stop.priceEstimate}
+                            {t(stop.priceEstimate)}
                           </span>
                           <span>•</span>
-                          <span>{stop.distanceToNext}</span>
+                          <span>{t(stop.distanceToNext)}</span>
                         </div>
                       </div>
 
@@ -813,7 +815,7 @@ export default function FoodTrailWizard({
                           className="fg-stop-btn-order"
                           disabled={index === 0}
                           onClick={() => handleMoveStop(index, -1)}
-                          title="Move earlier"
+                          title={t('Move earlier')}
                         >
                           ▲
                         </button>
@@ -822,7 +824,7 @@ export default function FoodTrailWizard({
                           className="fg-stop-btn-order"
                           disabled={index === stops.length - 1}
                           onClick={() => handleMoveStop(index, 1)}
-                          title="Move later"
+                          title={t('Move later')}
                         >
                           ▼
                         </button>
@@ -830,7 +832,7 @@ export default function FoodTrailWizard({
                           type="button"
                           className="fg-stop-btn-delete"
                           onClick={() => handleDeleteStop(index)}
-                          title="Remove stop"
+                          title={t('Remove stop')}
                         >
                           ✕
                         </button>
@@ -844,30 +846,30 @@ export default function FoodTrailWizard({
               <div className="fg-trail-summary-card">
                 <div className="fg-summary-badge">
                   <span>✦</span>
-                  <span>TRAVIO CURATED ROUTE</span>
+                  <span>{t('TRAVIO CURATED ROUTE')}</span>
                 </div>
 
-                <h3>{currentDestination?.name || 'Goa'} Food Trail</h3>
+                <h3>{t('{name} Food Trail', { name: t(currentDestination?.name || 'Goa') })}</h3>
 
                 <div className="fg-summary-stats-grid">
                   <div className="fg-summary-stat-box">
-                    <span className="lbl">Total Stops</span>
-                    <span className="val purple">{stops.length} Stops</span>
+                    <span className="lbl">{t('Total Stops')}</span>
+                    <span className="val purple">{t('{count} Stops', { count: stops.length })}</span>
                   </div>
 
                   <div className="fg-summary-stat-box">
-                    <span className="lbl">Est. Budget / Person</span>
+                    <span className="lbl">{t('Est. Budget / Person')}</span>
                     <span className="val green">₹{summaryBudget}</span>
                   </div>
 
                   <div className="fg-summary-stat-box">
-                    <span className="lbl">Approx Distance</span>
+                    <span className="lbl">{t('Approx Distance')}</span>
                     <span className="val">{summaryDistance} km</span>
                   </div>
 
                   <div className="fg-summary-stat-box">
-                    <span className="lbl">Est. Duration</span>
-                    <span className="val">{summaryDuration}</span>
+                    <span className="lbl">{t('Est. Duration')}</span>
+                    <span className="val">{t(summaryDuration)}</span>
                   </div>
                 </div>
 
@@ -876,10 +878,10 @@ export default function FoodTrailWizard({
                   type="button"
                   className="btn-open-in-map"
                   onClick={() => onOpenInMap(stops, currentDestination)}
-                  title="View this entire food trail plotted on Travio's interactive map"
+                  title={t("View this entire food trail plotted on Travio's interactive map")}
                 >
                   <i className="fa-solid fa-map-location-dot" style={{ fontSize: '18px' }}></i>
-                  <span>Open in Map</span>
+                  <span>{t('Open in Map')}</span>
                 </button>
 
                 {/* Secondary Action: SAVE TRAIL */}
@@ -892,7 +894,7 @@ export default function FoodTrailWizard({
                       destinationId: currentDestination?.id || 'goa',
                       destinationName: currentDestination?.name || 'Goa',
                       name: `${currentDestination?.name || 'Goa'} Food Trail (${stops.length} Stops)`,
-                      date: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }),
+                      date: formatDate(new Date().toISOString().slice(0, 10)),
                       stops,
                       summaryBudget,
                       totalBudget: summaryBudget,
@@ -901,10 +903,10 @@ export default function FoodTrailWizard({
                     onSaveTrail(trailObj);
                     setIsSavedSuccess(true);
                   }}
-                  title="Save this itinerary to your profile"
+                  title={t('Save this itinerary to your profile')}
                 >
                   <i className={`fa-${isSavedSuccess ? 'solid fa-check' : 'solid fa-bookmark'}`}></i>
-                  <span>{isSavedSuccess ? 'Saved to Food Journeys!' : 'Save Food Journey'}</span>
+                  <span>{isSavedSuccess ? t('Saved to Food Journeys!') : t('Save Food Journey')}</span>
                 </button>
               </div>
             </div>
@@ -919,7 +921,7 @@ export default function FoodTrailWizard({
               className="fg-btn-wizard-back"
               onClick={() => setStep((s) => s - 1)}
             >
-              ← Back
+              ← {t('Back')}
             </button>
           ) : (
             <button
@@ -927,7 +929,7 @@ export default function FoodTrailWizard({
               className="fg-btn-wizard-back"
               onClick={onClose}
             >
-              Cancel
+              {t('Cancel')}
             </button>
           )}
 
@@ -937,7 +939,7 @@ export default function FoodTrailWizard({
               className="fg-btn-wizard-next"
               onClick={handleProceedToStep2}
             >
-              <span>Next: Set Preferences</span>
+              <span>{t('Next: Set Preferences')}</span>
               <i className="fa-solid fa-arrow-right"></i>
             </button>
           )}
@@ -948,7 +950,7 @@ export default function FoodTrailWizard({
               className="fg-btn-wizard-next"
               onClick={handleBuildTrailItinerary}
             >
-              <span>Generate My Trail</span>
+              <span>{t('Generate My Trail')}</span>
               <i className="fa-solid fa-sparkles"></i>
             </button>
           )}
@@ -959,7 +961,7 @@ export default function FoodTrailWizard({
               className="fg-btn-wizard-next"
               onClick={() => onOpenInMap(stops, currentDestination)}
             >
-              <span>Launch in Map →</span>
+              <span>{t('Launch in Map →')}</span>
             </button>
           )}
         </div>

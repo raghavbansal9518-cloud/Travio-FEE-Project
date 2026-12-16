@@ -8,7 +8,7 @@ import { getOptimizedCardImage } from '../utils/imageUtils';
 export default function WishlistPage() {
   const navigate = useNavigate();
   const { wishlist, updateWishlistStatus, removeFromWishlist } = useTravel();
-  const { t } = useLanguage();
+  const { t, formatDate } = useLanguage();
   
   // Filters: Category & Status
   const [selectedCategory, setSelectedCategory] = useState('all');
@@ -336,7 +336,7 @@ export default function WishlistPage() {
                 {t('wishlist.noDestinations', 'No items in this category or status filter')}
               </h3>
               <p style={{ fontSize: '0.95rem', maxWidth: '520px', margin: '8px auto 0 auto', lineHeight: '1.6' }}>
-                Add items to your wishlist from the <strong>Explore Page</strong>, <strong>Activities Page</strong>, or <strong>Food Guide</strong> by clicking their heart icons!
+                {t('Add items to your wishlist from the Explore Page, Activities Page, or Food Guide by clicking their heart icons!')}
               </p>
               <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', marginTop: '1.5rem', flexWrap: 'wrap' }}>
                 <button
@@ -353,7 +353,7 @@ export default function WishlistPage() {
                     cursor: 'pointer'
                   }}
                 >
-                  Reset All Filters
+                  {t('Reset All Filters')}
                 </button>
 
                 <button
@@ -475,7 +475,7 @@ export default function WishlistPage() {
                           zIndex: 5
                         }}
                         title={t('common.remove', 'Remove from Wishlist')}
-                        aria-label="Remove from Wishlist"
+                        aria-label={t('common.remove', 'Remove from Wishlist')}
                       >
                         <span className="material-symbols-rounded" style={{ fontVariationSettings: "'FILL' 1", fontSize: '18px', color: '#ffffff' }}>
                           favorite
@@ -496,7 +496,7 @@ export default function WishlistPage() {
                         fontWeight: 600,
                         backdropFilter: 'blur(6px)'
                       }}>
-                        {dest.status === 'visited' ? '🏆 Visited' : dest.status === 'planned' ? '📅 Planned' : '❤️ Dream List'}
+                        {dest.status === 'visited' ? t('🏆 Visited') : dest.status === 'planned' ? t('📅 Planned') : t('❤️ Dream List')}
                       </div>
 
                       {/* Bottom Right: More Options Button (...) */}
@@ -525,7 +525,7 @@ export default function WishlistPage() {
                           transition: 'all 0.2s ease',
                           zIndex: 5
                         }}
-                        title="Status Options"
+                        title={t('Status Options')}
                       >
                         <span className="material-symbols-rounded" style={{ fontSize: '18px' }}>
                           more_horiz
@@ -612,13 +612,13 @@ export default function WishlistPage() {
                       
                       {/* Name */}
                       <h3 style={{ margin: 0, fontSize: '1.35rem', fontWeight: '800', color: '#ffffff' }}>
-                        {dest.name}
+                        {t(dest.name)}
                       </h3>
 
                       {/* Location Pin */}
                       <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12.5px', color: '#94a3b8' }}>
                         <i className="fa-solid fa-location-dot" style={{ color: '#818cf8', fontSize: '12px' }}></i>
-                        <span>{dest.country || 'India'}</span>
+                        <span>{t(dest.country || 'India')}</span>
                       </div>
 
                       {/* Price / Budget Row */}
@@ -626,10 +626,10 @@ export default function WishlistPage() {
                         <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
                           <i className="fa-solid fa-star" style={{ color: '#fbbf24', fontSize: '12px' }}></i>
                           <span style={{ fontWeight: 700, color: '#ffffff' }}>{dest.rating || 4.5}</span>
-                          <span style={{ color: '#94a3b8' }}>({dest.reviews || '12K+ reviews'})</span>
+                          <span style={{ color: '#94a3b8' }}>({t(dest.reviews || '12K+ reviews')})</span>
                         </div>
                         <div style={{ fontWeight: 700, color: '#38bdf8' }}>
-                          {dest.budgetStarting || (dest.price ? `₹${dest.price}` : '₹15,000')}
+                          {t(dest.budgetStarting || (dest.price ? `₹${dest.price}` : '₹15,000'))}
                         </div>
                       </div>
 
@@ -652,14 +652,14 @@ export default function WishlistPage() {
                             }}
                           >
                             <i className="fa-solid fa-tag" style={{ fontSize: '9px' }}></i>
-                            {tag}
+                            {t(tag)}
                           </span>
                         ))}
                       </div>
 
                       {/* Description */}
                       <p style={{ margin: '4px 0 8px 0', fontSize: '13px', color: '#94a3b8', lineHeight: '1.5', flex: 1 }}>
-                        {dest.description || dest.tagline || 'Experience the wonders of this legendary travel highlight.'}
+                        {t(dest.description || dest.tagline || 'Experience the wonders of this legendary travel highlight.')}
                       </p>
 
                       {/* Footer Row with Smart Action Button */}
@@ -673,7 +673,7 @@ export default function WishlistPage() {
                       }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', color: '#94a3b8' }}>
                           <i className="fa-regular fa-calendar" style={{ fontSize: '12px', color: '#818cf8' }}></i>
-                          <span>{dest.addedDate || '15 Oct 2026'}</span>
+                          <span>{formatDate(dest.addedDate) || dest.addedDate || formatDate('2026-10-15')}</span>
                         </div>
 
                         <button
@@ -708,7 +708,7 @@ export default function WishlistPage() {
                             e.currentTarget.style.transform = 'translateX(0)';
                           }}
                         >
-                          <span>{isActivity ? 'Book Activity' : isFood ? 'View Food Guide' : t('details.viewDetails', 'View Details')}</span>
+                          <span>{isActivity ? t('Book Activity') : isFood ? t('View Food Guide') : t('details.viewDetails', 'View Details')}</span>
                           <i className="fa-solid fa-arrow-right" style={{ fontSize: '10px' }}></i>
                         </button>
                       </div>
@@ -729,7 +729,7 @@ export default function WishlistPage() {
           <div style={{ display: 'flex', alignItems: 'center', gap: '16px', maxWidth: '360px', width: '100%' }}>
             <div style={{ flex: 1, height: '1px', background: 'rgba(255, 255, 255, 0.08)' }}></div>
             <span style={{ fontSize: '12px', color: '#64748b', fontWeight: 500, letterSpacing: '0.02em', whiteSpace: 'nowrap' }}>
-              More destinations, more memories
+              {t('More destinations, more memories')}
             </span>
             <div style={{ flex: 1, height: '1px', background: 'rgba(255, 255, 255, 0.08)' }}></div>
           </div>

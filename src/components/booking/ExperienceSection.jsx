@@ -173,8 +173,8 @@ export default function ExperienceSection({ onSelectBookingItem }) {
                   onChange={(e) => handleSearchChange(e.target.value)}
                   placeholder={
                     selectedDestinationFilter
-                      ? `Filter activities in ${selectedDestinationFilter}...`
-                      : "Where do you want to explore? (e.g. Singapore, Dubai)"
+                      ? t('Filter activities in {dest}...', { dest: t(selectedDestinationFilter) })
+                      : t('Where do you want to explore? (e.g. Singapore, Dubai)')
                   }
                 />
                 {searchDestination && (
@@ -182,7 +182,7 @@ export default function ExperienceSection({ onSelectBookingItem }) {
                     type="button"
                     className="input-clear-btn"
                     onClick={() => setSearchDestination('')}
-                    title="Clear search"
+                    title={t('Clear search')}
                   >
                     <span className="material-symbols-rounded">close</span>
                   </button>
@@ -195,7 +195,7 @@ export default function ExperienceSection({ onSelectBookingItem }) {
             <div className="flight-field-block date-field-block experience-date-block">
               <div className="field-header-split">
                 <span className="field-subhead">{t('DATE OF ACTIVITY')}</span>
-                <span className="mini-note">Optional</span>
+                <span className="mini-note">{t('Optional')}</span>
               </div>
               <div className="date-box single-date-box">
                 <span className="date-label-tiny">{t('EXPERIENCE DATE')}</span>
@@ -237,7 +237,7 @@ export default function ExperienceSection({ onSelectBookingItem }) {
       <div className="popular-destinations-bar">
         <div className="destinations-bar-label">
           <span className="material-symbols-rounded">travel_explore</span>
-          <span>Popular Destinations:</span>
+          <span>{t('Popular Destinations:')}</span>
         </div>
         <div className="destinations-pill-scroll">
           {POPULAR_EXPERIENCE_DESTINATIONS.map((dest) => (
@@ -248,7 +248,7 @@ export default function ExperienceSection({ onSelectBookingItem }) {
               onClick={() => handleDestinationPill(dest)}
             >
               <span className="material-symbols-rounded pill-dot-icon">location_on</span>
-              <span>{dest}</span>
+              <span>{t(dest)}</span>
             </button>
           ))}
           {selectedDestinationFilter && (
@@ -261,7 +261,7 @@ export default function ExperienceSection({ onSelectBookingItem }) {
               }}
             >
               <span className="material-symbols-rounded">close</span>
-              <span>Clear Filter</span>
+              <span>{t('Clear Filter')}</span>
             </button>
           )}
         </div>
@@ -276,7 +276,7 @@ export default function ExperienceSection({ onSelectBookingItem }) {
             className={`activity-cat-chip ${selectedCategory === cat ? 'active' : ''}`}
             onClick={() => setSelectedCategory(cat)}
           >
-            {cat}
+            {t(cat)}
           </button>
         ))}
       </div>
@@ -286,15 +286,15 @@ export default function ExperienceSection({ onSelectBookingItem }) {
         <div className="section-title-row">
           <div>
             <h3 className="section-heading">
-              Trending Activities & Attractions {selectedDestinationFilter ? `in ${selectedDestinationFilter}` : ''}
+              {t('Trending Activities & Attractions')} {selectedDestinationFilter ? `${t('in')} ${t(selectedDestinationFilter)}` : ''}
             </h3>
             <p className="section-subtext">
-              Showing {filteredActivities.length} top-rated experiences with skip-the-line QR vouchers
+              {t('Showing {count} top-rated experiences with skip-the-line QR vouchers', { count: filteredActivities.length })}
             </p>
           </div>
           <div className="hotel-guarantee-pill">
             <span className="material-symbols-rounded">{isLiveInventory ? 'sensors' : 'qr_code_scanner'}</span>
-            <span>{isLiveInventory ? '● LIVE AI • ' : 'Sample Passes • '}{t('Direct Mobile Gate Entry')}</span>
+            <span>{isLiveInventory ? t('● LIVE AI • Direct Mobile Gate Entry') : t('Sample Passes • Direct Mobile Gate Entry')}</span>
           </div>
         </div>
 
@@ -303,17 +303,17 @@ export default function ExperienceSection({ onSelectBookingItem }) {
             <div className="empty-state-icon-wrap" style={{ animation: 'spin 1.5s linear infinite' }}>
               <span className="material-symbols-rounded" style={{ color: '#38bdf8' }}>sync</span>
             </div>
-            <h4 className="empty-state-title" style={{ marginTop: '16px' }}>Fetching Real-Time Dynamic Experiences...</h4>
-            <p className="empty-state-desc">Connecting to verified tour providers and QR ticket inventory</p>
+            <h4 className="empty-state-title" style={{ marginTop: '16px' }}>{t('Fetching Real-Time Dynamic Experiences...')}</h4>
+            <p className="empty-state-desc">{t('Connecting to verified tour providers and QR ticket inventory')}</p>
           </div>
         ) : filteredActivities.length === 0 ? (
           <div className="no-activities-found-box">
             <div className="empty-state-icon-wrap">
               <span className="material-symbols-rounded">travel_explore</span>
             </div>
-            <h4 className="empty-state-title">No experiences found matching your criteria</h4>
+            <h4 className="empty-state-title">{t('No experiences found matching your criteria')}</h4>
             <p className="empty-state-desc">
-              We couldn't find any activities for {selectedDestinationFilter ? `"${selectedDestinationFilter}"` : 'your query'} under "{selectedCategory}".
+              {t('We couldn\'t find any activities for your selection under "{category}".', { category: t(selectedCategory) })}
             </p>
             <div className="empty-state-actions">
               {selectedCategory !== 'All' && (
@@ -323,7 +323,7 @@ export default function ExperienceSection({ onSelectBookingItem }) {
                   onClick={() => setSelectedCategory('All')}
                 >
                   <span className="material-symbols-rounded">category</span>
-                  <span>View All {selectedDestinationFilter || ''} Activities</span>
+                  <span>{t('View All Activities')}</span>
                 </button>
               )}
               <button
@@ -336,7 +336,7 @@ export default function ExperienceSection({ onSelectBookingItem }) {
                 }}
               >
                 <span className="material-symbols-rounded">refresh</span>
-                <span>Reset All Filters</span>
+                <span>{t('Reset All Filters')}</span>
               </button>
             </div>
           </div>
@@ -348,7 +348,7 @@ export default function ExperienceSection({ onSelectBookingItem }) {
                 <div className="activity-image-box">
                   <img
                     src={getOptimizedCardImage(act.image, 520)}
-                    alt={act.name}
+                    alt={t(act.name)}
                     className="activity-card-img"
                     decoding="async"
                     onError={(e) => {
@@ -357,7 +357,7 @@ export default function ExperienceSection({ onSelectBookingItem }) {
                     }}
                   />
                   <div className="activity-image-overlay" />
-                  <span className="activity-badge-pill">{act.badge}</span>
+                  <span className="activity-badge-pill">{t(act.badge)}</span>
                   <button
                     type="button"
                     style={{
@@ -396,14 +396,14 @@ export default function ExperienceSection({ onSelectBookingItem }) {
                         status: 'saved'
                       });
                     }}
-                    title={isWishlisted(`act-${act.id}`) ? 'Remove from Wishlist' : 'Save to Wishlist'}
-                    aria-label="Save to Wishlist"
+                    title={isWishlisted(`act-${act.id}`) ? t('Remove from Wishlist') : t('Save to Wishlist')}
+                    aria-label={t('Save to Wishlist')}
                   >
                     <i className={isWishlisted(`act-${act.id}`) ? 'fa-solid fa-heart' : 'fa-regular fa-heart'}></i>
                   </button>
                   <span className="activity-duration-pill">
                     <span className="material-symbols-rounded">schedule</span>
-                    <span>{act.duration}</span>
+                    <span>{t(act.duration)}</span>
                   </span>
                 </div>
 
@@ -411,17 +411,17 @@ export default function ExperienceSection({ onSelectBookingItem }) {
                 <div className="activity-card-body">
                   <div className="activity-location-tag">
                     <span className="material-symbols-rounded">location_on</span>
-                    <span>{act.destination} • {act.category}</span>
+                    <span>{t(act.destination)} • {t(act.category)}</span>
                   </div>
 
-                  <h4 className="activity-title" title={act.name}>
-                    {act.name}
+                  <h4 className="activity-title" title={t(act.name)}>
+                    {t(act.name)}
                   </h4>
 
                   <div className="activity-rating-row">
                     <span className="material-symbols-rounded star-icon">star</span>
                     <span className="rating-bold">{act.rating}</span>
-                    <span className="reviews-sub">({act.reviewsCount.toLocaleString()} reviews)</span>
+                    <span className="reviews-sub">({act.reviewsCount.toLocaleString()} {t('reviews')})</span>
                   </div>
 
                   {/* Highlights */}
@@ -429,7 +429,7 @@ export default function ExperienceSection({ onSelectBookingItem }) {
                     {act.highlights.slice(0, 2).map((h, idx) => (
                       <div key={idx} className="activity-hl-item">
                         <span className="material-symbols-rounded">check</span>
-                        <span>{h}</span>
+                        <span>{t(h)}</span>
                       </div>
                     ))}
                   </div>
@@ -462,7 +462,7 @@ export default function ExperienceSection({ onSelectBookingItem }) {
                           image: act.image
                         }, { name: act.destination, heroImage: act.image })}
                       >
-                        <span>{isInTripPlan('EXPERIENCE', `exp-${act.id}`) ? '✓ In Trip' : '+ Add to Trip'}</span>
+                        <span>{isInTripPlan('EXPERIENCE', `exp-${act.id}`) ? t('✓ In Trip') : t('+ Add to Trip')}</span>
                       </button>
 
                       <button
@@ -488,7 +488,7 @@ export default function ExperienceSection({ onSelectBookingItem }) {
                           image: act.image || 'https://images.unsplash.com/photo-1525625293386-3f8f99389edd?w=800&auto=format&fit=crop&q=80',
                         })}
                       >
-                        <span>Explore</span>
+                        <span>{t('Explore')}</span>
                         <span className="material-symbols-rounded">arrow_forward</span>
                       </button>
                     </div>

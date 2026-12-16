@@ -120,7 +120,7 @@ export default function NotFoundPage() {
               <span className="material-symbols-rounded" style={{ fontSize: '18px' }}>
                 home
               </span>
-              Return to Home
+              {t('Return to Home')}
             </button>
 
             <Link
@@ -143,7 +143,7 @@ export default function NotFoundPage() {
               <span className="material-symbols-rounded" style={{ fontSize: '18px' }}>
                 explore
               </span>
-              Explore Places
+              {t('Explore Places')}
             </Link>
           </div>
         </div>

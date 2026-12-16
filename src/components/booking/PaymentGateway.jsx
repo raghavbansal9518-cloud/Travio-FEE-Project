@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useLanguage } from '../../context/LanguageContext';
 
 export default function PaymentGateway({
   /* props */ 
@@ -9,6 +10,7 @@ export default function PaymentGateway({
   appliedPromo, 
   onInitiatePayment 
 }) {
+  const { t } = useLanguage();
   const [paymentMode, setPaymentMode] = useState('UPI'); // 'UPI', 'CARD', 'NETBANKING', 'WALLET'
 
   // UPI State
@@ -90,21 +92,21 @@ export default function PaymentGateway({
 
     if (paymentMode === 'UPI') {
       if (selectedUpiApp === 'Custom UPI ID' && !/^[a-zA-Z0-9.\-_]{2,256}@[a-zA-Z]{2,64}$/.test(upiId.trim())) {
-        setPaymentError('Please enter a valid UPI ID (e.g., username@bank)');
+        setPaymentError(t('Please enter a valid UPI ID (e.g., username@bank)'));
         return;
       }
     } else if (paymentMode === 'CARD') {
       const cleanNum = cardNumber.replace(/\s/g, '');
       if (cleanNum.length < 16) {
-        setPaymentError('Please enter a valid 16-digit card number');
+        setPaymentError(t('Please enter a valid 16-digit card number'));
         return;
       }
       if (!cardName.trim()) {
-        setPaymentError('Please enter the cardholder name');
+        setPaymentError(t('Please enter the cardholder name'));
         return;
       }
       if (cvv.length < 3) {
-        setPaymentError('Enter a valid 3-digit CVV');
+        setPaymentError(t('Enter a valid 3-digit CVV'));
         return;
       }
     }
@@ -148,8 +150,8 @@ export default function PaymentGateway({
             >
               <i className={`fa-solid ${mode.icon}`}></i>
               <div className="btn-text-block">
-                <strong>{mode.label}</strong>
-                {mode.tag && <span className="mini-mode-tag">{mode.tag}</span>}
+                <strong>{t(mode.label)}</strong>
+                {mode.tag && <span className="mini-mode-tag">{t(mode.tag)}</span>}
               </div>
             </button>
           ))}
@@ -163,9 +165,9 @@ export default function PaymentGateway({
               <div className="qr-code-card">
                 <div className="qr-header">
                   <span className="qr-timer-badge">
-                    <i className="fa-regular fa-clock"></i> Expires in {formatTimer(qrTimer)}
+                    <i className="fa-regular fa-clock"></i> {t('Expires in')} {formatTimer(qrTimer)}
                   </span>
-                  <h4>Scan & Pay via any UPI App</h4>
+                  <h4>{t('Scan & Pay via any UPI App')}</h4>
                 </div>
 
                 <div className="qr-code-box">
@@ -197,26 +199,26 @@ export default function PaymentGateway({
                     <circle cx="85" cy="75" r="3" fill="#0b0f19" />
                   </svg>
                   <div className="qr-brand-pill">
-                    <span>TRAVIO FASTPAY</span>
+                    <span>{t('TRAVIO FASTPAY')}</span>
                   </div>
                 </div>
 
-                <p className="qr-subtext">Scan with Google Pay, PhonePe, Paytm, or CRED</p>
+                <p className="qr-subtext">{t('Scan with Google Pay, PhonePe, Paytm, or CRED')}</p>
 
                 <button
                   type="button"
                   className="btn-simulate-scan"
                   onClick={handleSubmitPayment}
-                  title="Simulate scanning this QR code on a mobile device"
+                  title={t('Simulate scanning this QR code on a mobile device')}
                 >
                   <i className="fa-solid fa-mobile-screen-button"></i>
-                  <span>Simulate Mobile QR Scan Approval</span>
+                  <span>{t('Simulate Mobile QR Scan Approval')}</span>
                 </button>
               </div>
 
               {/* UPI Apps & Direct UPI ID */}
               <div className="upi-apps-selector">
-                <h5>Or select your UPI App directly</h5>
+                <h5>{t('Or select your UPI App directly')}</h5>
                 <div className="upi-app-buttons-grid">
                   {[
                     { id: 'Google Pay', icon: 'fa-google-pay' },
@@ -232,7 +234,7 @@ export default function PaymentGateway({
                       onClick={() => setSelectedUpiApp(app.id)}
                     >
                       <i className={`fa-solid ${app.icon}`}></i>
-                      <span>{app.id}</span>
+                      <span>{t(app.id)}</span>
                       {selectedUpiApp === app.id && <i className="fa-solid fa-circle-check app-check"></i>}
                     </button>
                   ))}
@@ -240,11 +242,11 @@ export default function PaymentGateway({
 
                 {selectedUpiApp === 'Custom UPI ID' && (
                   <div className="custom-upi-input-box">
-                    <label>Enter Virtual Payment Address (VPA)</label>
+                    <label>{t('Enter Virtual Payment Address (VPA)')}</label>
                     <div className="upi-field-wrap">
                       <input
                         type="text"
-                        placeholder="yourname@okhdfcbank"
+                        placeholder={t('yourname@okhdfcbank')}
                         value={upiId}
                         onChange={(e) => setUpiId(e.target.value)}
                         className="form-control-glass"
@@ -278,11 +280,11 @@ export default function PaymentGateway({
 
               <div className="card-bottom-row">
                 <div className="card-holder-col">
-                  <span className="card-meta-lbl">CARDHOLDER</span>
+                  <span className="card-meta-lbl">{t('CARDHOLDER')}</span>
                   <span className="card-meta-val">{cardName || 'AARAV SHARMA'}</span>
                 </div>
                 <div className="card-expiry-col">
-                  <span className="card-meta-lbl">EXPIRES</span>
+                  <span className="card-meta-lbl">{t('EXPIRES')}</span>
                   <span className="card-meta-val">{expiryMonth}/{expiryYear}</span>
                 </div>
               </div>
@@ -291,7 +293,7 @@ export default function PaymentGateway({
             {/* Card Inputs Form */}
             <div className="card-form-grid">
               <div className="reusable-form-group full-width">
-                <label>Card Number</label>
+                <label>{t('Card Number')}</label>
                 <div className="input-wrapper">
                   <input
                     type="text"
@@ -308,18 +310,18 @@ export default function PaymentGateway({
               </div>
 
               <div className="reusable-form-group full-width">
-                <label>Cardholder Name</label>
+                <label>{t('Cardholder Name')}</label>
                 <input
                   type="text"
                   value={cardName}
                   onChange={(e) => setCardName(e.target.value)}
-                  placeholder="Name as printed on card"
+                  placeholder={t('Name as printed on card')}
                   className="form-control-glass"
                 />
               </div>
 
               <div className="reusable-form-group">
-                <label>Expiry Date</label>
+                <label>{t('Expiry Date')}</label>
                 <div className="expiry-dropdown-row">
                   <select 
                     value={expiryMonth} 
@@ -344,7 +346,7 @@ export default function PaymentGateway({
               </div>
 
               <div className="reusable-form-group">
-                <label>CVV / CVC</label>
+                <label>{t('CVV / CVC')}</label>
                 <div className="input-wrapper">
                   <input
                     type="password"
@@ -354,7 +356,7 @@ export default function PaymentGateway({
                     className="form-control-glass"
                     maxLength={4}
                   />
-                  <span className="cvv-hint" title="3 digits on back of card">
+                  <span className="cvv-hint" title={t('3 digits on back of card')}>
                     <i className="fa-solid fa-circle-question"></i>
                   </span>
                 </div>
@@ -367,7 +369,7 @@ export default function PaymentGateway({
                 checked={saveCard} 
                 onChange={(e) => setSaveCard(e.target.checked)} 
               />
-              <span>Save this card securely per RBI compliance tokens for 1-click checkout</span>
+              <span>{t('Save this card securely per RBI compliance tokens for 1-click checkout')}</span>
             </label>
           </div>
         )}
@@ -375,7 +377,7 @@ export default function PaymentGateway({
         {/* 3. NET BANKING TAB CONTENT */}
         {paymentMode === 'NETBANKING' && (
           <div className="pay-method-pane netbanking-pane">
-            <h5>Popular Banks</h5>
+            <h5>{t('Popular Banks')}</h5>
             <div className="popular-banks-grid">
               {[
                 { name: 'HDFC Bank', code: 'HDFC', icon: 'fa-building-columns' },
@@ -392,29 +394,29 @@ export default function PaymentGateway({
                   onClick={() => setSelectedBank(bank.name)}
                 >
                   <i className={`fa-solid ${bank.icon}`}></i>
-                  <span>{bank.name}</span>
+                  <span>{t(bank.name)}</span>
                   {selectedBank === bank.name && <i className="fa-solid fa-circle-check"></i>}
                 </button>
               ))}
             </div>
 
             <div className="reusable-form-group" style={{ marginTop: '20px' }}>
-              <label>Or select from all other Indian banks</label>
+              <label>{t('Or select from all other Indian banks')}</label>
               <select
                 value={selectedBank}
                 onChange={(e) => setSelectedBank(e.target.value)}
                 className="form-control-glass select-clean"
               >
-                <option value="HDFC Bank">HDFC Bank</option>
-                <option value="State Bank of India">State Bank of India</option>
-                <option value="ICICI Bank">ICICI Bank</option>
-                <option value="Axis Bank">Axis Bank</option>
-                <option value="Bank of Baroda">Bank of Baroda</option>
-                <option value="IndusInd Bank">IndusInd Bank</option>
-                <option value="Canara Bank">Canara Bank</option>
-                <option value="Federal Bank">Federal Bank</option>
-                <option value="Yes Bank">Yes Bank</option>
-                <option value="IDFC First Bank">IDFC First Bank</option>
+                <option value="HDFC Bank">{t('HDFC Bank')}</option>
+                <option value="State Bank of India">{t('State Bank of India')}</option>
+                <option value="ICICI Bank">{t('ICICI Bank')}</option>
+                <option value="Axis Bank">{t('Axis Bank')}</option>
+                <option value="Bank of Baroda">{t('Bank of Baroda')}</option>
+                <option value="IndusInd Bank">{t('IndusInd Bank')}</option>
+                <option value="Canara Bank">{t('Canara Bank')}</option>
+                <option value="Federal Bank">{t('Federal Bank')}</option>
+                <option value="Yes Bank">{t('Yes Bank')}</option>
+                <option value="IDFC First Bank">{t('IDFC First Bank')}</option>
               </select>
             </div>
           </div>
@@ -426,21 +428,21 @@ export default function PaymentGateway({
             <div className={`miles-reward-card ${useMiles ? 'active' : ''}`}>
               <div className="miles-info">
                 <div className="miles-badge">
-                  <i className="fa-solid fa-gem"></i> TRAVIO CLUB REWARDS
+                  <i className="fa-solid fa-gem"></i> {t('TRAVIO CLUB REWARDS')}
                 </div>
-                <h4>You have 3,400 Travio Miles available</h4>
-                <p>Redeem 800 miles to save an instant ₹800 on this reservation.</p>
+                <h4>{t('You have 3,400 Travio Miles available')}</h4>
+                <p>{t('Redeem 800 miles to save an instant ₹800 on this reservation.')}</p>
               </div>
               <button
                 type="button"
                 className={`btn-toggle-miles ${useMiles ? 'active' : ''}`}
                 onClick={() => setUseMiles(!useMiles)}
               >
-                {useMiles ? '✓ Redeeming 800 Miles (-₹800)' : 'Apply 800 Miles'}
+                {useMiles ? t('✓ Redeeming 800 Miles (-₹800)') : t('Apply 800 Miles')}
               </button>
             </div>
 
-            <h5 style={{ marginTop: '24px', marginBottom: '12px' }}>Supported Digital Wallets</h5>
+            <h5 style={{ marginTop: '24px', marginBottom: '12px' }}>{t('Supported Digital Wallets')}</h5>
             <div className="wallet-options-list">
               {[
                 { name: 'Paytm Wallet', icon: 'fa-wallet', bal: 'Linked Account' },
@@ -451,12 +453,12 @@ export default function PaymentGateway({
                   <div className="wallet-title">
                     <i className={`fa-solid ${w.icon}`}></i>
                     <div>
-                      <strong>{w.name}</strong>
-                      <span>{w.bal}</span>
+                      <strong>{t(w.name)}</strong>
+                      <span>{t(w.bal)}</span>
                     </div>
                   </div>
                   <button type="button" className="btn-link-wallet" onClick={handleSubmitPayment}>
-                    Pay with {w.name}
+                    {t('Pay with {name}', { name: t(w.name) })}
                   </button>
                 </div>
               ))}
@@ -476,59 +478,59 @@ export default function PaymentGateway({
       <div className="gateway-summary-col">
         <div className="fare-breakdown-card">
           <div className="summary-header">
-            <h4>Fare Breakdown</h4>
-            <span className="summary-ref">REF: {item.bookingRef || 'TRV-4819'}</span>
+            <h4>{t('Fare Breakdown')}</h4>
+            <span className="summary-ref">{t('REF:')} {item.bookingRef || 'TRV-4819'}</span>
           </div>
 
           <div className="selected-item-recap">
-            <span className="recap-type">{item.type}</span>
-            <h5 className="recap-title">{item.title}</h5>
-            <p className="recap-route">{item.from} → {item.to}</p>
-            <span className="recap-seat-tag"><i className="fa-solid fa-couch"></i> {seatSelection?.summary || 'Standard Seat'}</span>
+            <span className="recap-type">{t(item.type)}</span>
+            <h5 className="recap-title">{t(item.title)}</h5>
+            <p className="recap-route">{t(item.from)} → {t(item.to)}</p>
+            <span className="recap-seat-tag"><i className="fa-solid fa-couch"></i> {t(seatSelection?.summary || 'Standard Seat')}</span>
           </div>
 
           <div className="breakdown-rows">
             <div className="breakdown-row">
-              <span>Base Fare (1 Passenger)</span>
+              <span>{t('Base Fare (1 Passenger)')}</span>
               <strong>₹{baseFare.toLocaleString()}</strong>
             </div>
 
             {seatAddon > 0 && (
               <div className="breakdown-row highlight-addon">
-                <span>Seat / Option Selection</span>
+                <span>{t('Seat / Option Selection')}</span>
                 <strong>+₹{seatAddon.toLocaleString()}</strong>
               </div>
             )}
 
             {insuranceCost > 0 && (
               <div className="breakdown-row">
-                <span>Travel & Medical Insurance</span>
+                <span>{t('Travel & Medical Insurance')}</span>
                 <strong>+₹{insuranceCost}</strong>
               </div>
             )}
 
             {carbonCost > 0 && (
               <div className="breakdown-row">
-                <span>Green Carbon Offset</span>
+                <span>{t('Green Carbon Offset')}</span>
                 <strong>+₹{carbonCost}</strong>
               </div>
             )}
 
             <div className="breakdown-row">
-              <span>Taxes & Airport Convenience</span>
+              <span>{t('Taxes & Airport Convenience')}</span>
               <strong>+₹{convenienceFee}</strong>
             </div>
 
             {appliedPromo && promoDiscount > 0 && (
               <div className="breakdown-row discount-row">
-                <span>Promo Code ({appliedPromo})</span>
+                <span>{t('Promo Code')} ({appliedPromo})</span>
                 <strong className="discount-val">-₹{promoDiscount}</strong>
               </div>
             )}
 
             {useMiles && (
               <div className="breakdown-row discount-row">
-                <span>Travio Miles Discount</span>
+                <span>{t('Travio Miles Discount')}</span>
                 <strong className="discount-val">-₹800</strong>
               </div>
             )}
@@ -537,8 +539,8 @@ export default function PaymentGateway({
 
             <div className="breakdown-row total-row">
               <div>
-                <span className="total-label">Total Payable</span>
-                <span className="tax-inclusive">(All taxes inclusive)</span>
+                <span className="total-label">{t('Total Payable')}</span>
+                <span className="tax-inclusive">{t('(All taxes inclusive)')}</span>
               </div>
               <strong className="total-price">₹{grandTotal.toLocaleString()}</strong>
             </div>
@@ -551,13 +553,13 @@ export default function PaymentGateway({
             onClick={handleSubmitPayment}
           >
             <i className="fa-solid fa-lock"></i>
-            <span>Pay ₹{grandTotal.toLocaleString()} Securely</span>
+            <span>{t('Pay ₹{amount} Securely', { amount: grandTotal.toLocaleString() })}</span>
           </button>
 
           <div className="security-badges-row">
-            <span><i className="fa-solid fa-shield-halved"></i> 256-Bit SSL</span>
-            <span><i className="fa-solid fa-certificate"></i> PCI-DSS Level 1</span>
-            <span><i className="fa-solid fa-building-shield"></i> RBI Verified</span>
+            <span><i className="fa-solid fa-shield-halved"></i> {t('256-Bit SSL')}</span>
+            <span><i className="fa-solid fa-certificate"></i> {t('PCI-DSS Level 1')}</span>
+            <span><i className="fa-solid fa-building-shield"></i> {t('RBI Verified')}</span>
           </div>
         </div>
       </div>

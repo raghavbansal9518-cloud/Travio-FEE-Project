@@ -29,7 +29,7 @@ export default function FoodFilters({
     mustTryOnly;
 
   return (
-    <section className="fg-filter-section" aria-label="Food Search and Filters">
+    <section className="fg-filter-section" aria-label={t('Food Search and Filters')}>
       {/* Search Input and Food Trail Action */}
       <div className="fg-search-trail-row">
         <div className="fg-search-box">
@@ -45,7 +45,7 @@ export default function FoodFilters({
               type="button"
               className="fg-clear-search"
               onClick={() => onSearchChange('')}
-              title="Clear search"
+              title={t('Clear search')}
             >
               ×
             </button>
@@ -56,7 +56,7 @@ export default function FoodFilters({
           type="button"
           className="btn-launch-trail"
           onClick={onSwitchToTrailsView || onOpenTrailWizard}
-          title="Switch to Curated Food Trails"
+          title={t('Switch to Curated Food Trails')}
         >
           <i className="fa-solid fa-route"></i>
           <span>{t('food.trails', 'Curated Food Trails')}</span>
@@ -71,7 +71,7 @@ export default function FoodFilters({
             color: '#E9D5FF'
           }}
           onClick={onOpenTrailWizard}
-          title="Open interactive 3-step Food Trail planner"
+          title={t('Open interactive 3-step Food Trail planner')}
         >
           <i className="fa-solid fa-wand-magic-sparkles"></i>
           <span>{t('phrases.Trail Planner', 'Trail Planner')}</span>
@@ -82,7 +82,7 @@ export default function FoodFilters({
             type="button"
             className="btn-saved-trails"
             onClick={onOpenSavedTrails}
-            title="View your saved food itineraries"
+            title={t('View your saved food itineraries')}
           >
             <i className="fa-solid fa-bookmark" style={{ color: '#C084FC' }}></i>
             <span>{t('phrases.Saved Trails', 'Saved Trails')} ({savedTrailsCount})</span>

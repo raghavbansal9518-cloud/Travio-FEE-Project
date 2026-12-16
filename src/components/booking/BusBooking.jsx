@@ -154,13 +154,13 @@ export default function BusBooking({ onSelectBookingItem }) {
               className={`trip-type-pill ${busTypeFilter === type ? 'active' : ''}`}
               onClick={() => setBusTypeFilter(type)}
             >
-              <span>{type === 'All' ? 'All Bus Types' : `${type} Buses`}</span>
+              <span>{type === 'All' ? t('All Bus Types') : t(`${type} Buses`)}</span>
             </button>
           ))}
         </div>
         <div className="bus-service-guarantee">
           <span className="material-symbols-rounded">verified_user</span>
-          <span>TRAVIO Assured On-Time Guarantee</span>
+          <span>{t('TRAVIO Assured On-Time Guarantee')}</span>
         </div>
       </div>
 
@@ -169,13 +169,13 @@ export default function BusBooking({ onSelectBookingItem }) {
         <div className="bus-fields-grid">
           {/* FROM Field */}
           <div className="flight-field-block">
-            <span className="field-subhead">FROM</span>
+            <span className="field-subhead">{t('FROM')}</span>
             <div className="field-city-row">
-              <span className="field-city-name">{fromCity.city}</span>
-              <span className="field-code-badge">{fromCity.state}</span>
+              <span className="field-city-name">{t(fromCity.city)}</span>
+              <span className="field-code-badge">{t(fromCity.state)}</span>
             </div>
-            <span className="field-airport-desc" title={fromCity.terminal}>
-              {fromCity.terminal}
+            <span className="field-airport-desc" title={t(fromCity.terminal)}>
+              {t(fromCity.terminal)}
             </span>
             <select 
               className="hidden-native-select"
@@ -186,7 +186,7 @@ export default function BusBooking({ onSelectBookingItem }) {
               }}
             >
               {BUS_CITIES.map(c => (
-                <option key={`bus-from-${c.city}`} value={c.city}>{c.city}, {c.state}</option>
+                <option key={`bus-from-${c.city}`} value={c.city}>{t(c.city)}, {t(c.state)}</option>
               ))}
             </select>
           </div>
@@ -197,8 +197,8 @@ export default function BusBooking({ onSelectBookingItem }) {
               type="button"
               className={`swap-btn ${isSwapping ? 'rotating' : ''}`}
               onClick={handleSwap}
-              title="Swap Cities"
-              aria-label="Swap Cities"
+              title={t('Swap Cities')}
+              aria-label={t('Swap Cities')}
             >
               <span className="material-symbols-rounded">swap_horiz</span>
             </button>
@@ -206,13 +206,13 @@ export default function BusBooking({ onSelectBookingItem }) {
 
           {/* TO Field */}
           <div className="flight-field-block">
-            <span className="field-subhead">TO</span>
+            <span className="field-subhead">{t('TO')}</span>
             <div className="field-city-row">
-              <span className="field-city-name">{toCity.city}</span>
-              <span className="field-code-badge">{toCity.state}</span>
+              <span className="field-city-name">{t(toCity.city)}</span>
+              <span className="field-code-badge">{t(toCity.state)}</span>
             </div>
-            <span className="field-airport-desc" title={toCity.terminal}>
-              {toCity.terminal}
+            <span className="field-airport-desc" title={t(toCity.terminal)}>
+              {t(toCity.terminal)}
             </span>
             <select 
               className="hidden-native-select"
@@ -223,7 +223,7 @@ export default function BusBooking({ onSelectBookingItem }) {
               }}
             >
               {BUS_CITIES.map(c => (
-                <option key={`bus-to-${c.city}`} value={c.city}>{c.city}, {c.state}</option>
+                <option key={`bus-to-${c.city}`} value={c.city}>{t(c.city)}, {t(c.state)}</option>
               ))}
             </select>
           </div>
@@ -232,7 +232,7 @@ export default function BusBooking({ onSelectBookingItem }) {
           <div className="flight-field-block date-field-block">
             <span className="field-subhead">{t('TRAVEL DATE')}</span>
             <div className="date-box single-date-box">
-              <span className="date-label-tiny">JOURNEY DATE</span>
+              <span className="date-label-tiny">{t('JOURNEY DATE')}</span>
               <input
                 type="date"
                 className="glass-date-input"
@@ -245,7 +245,7 @@ export default function BusBooking({ onSelectBookingItem }) {
 
           {/* TRAVELERS */}
           <div className="flight-field-block travelers-field-block">
-            <span className="field-subhead">TRAVELERS</span>
+            <span className="field-subhead">{t('TRAVELERS')}</span>
             <div className="bus-traveler-counter-wrap">
               <button
                 type="button"
@@ -256,7 +256,7 @@ export default function BusBooking({ onSelectBookingItem }) {
                 -
               </button>
               <span className="traveler-count-big" style={{ fontSize: '20px' }}>
-                {travelersCount} {travelersCount === 1 ? 'Seat' : 'Seats'}
+                {travelersCount} {travelersCount === 1 ? t('Seat') : t('Seats')}
               </span>
               <button
                 type="button"
@@ -273,7 +273,7 @@ export default function BusBooking({ onSelectBookingItem }) {
         <div className="booking-action-next-row">
           <div className="form-perks-info">
             <span className="material-symbols-rounded">verified_user</span>
-            <span>Live GPS Bus Tracking • Air Conditioned Comfort Guarantee</span>
+            <span>{t('Live GPS Bus Tracking • Air Conditioned Comfort Guarantee')}</span>
           </div>
 
           <div className="flight-submit-container">
@@ -285,7 +285,7 @@ export default function BusBooking({ onSelectBookingItem }) {
               <span className="material-symbols-rounded">
                 {isSearching ? 'sync' : 'search'}
               </span>
-              <span>{isSearching ? 'Finding Buses...' : t('SEARCH BUSES')}</span>
+              <span>{isSearching ? t('Finding Buses...') : t('SEARCH BUSES')}</span>
             </button>
           </div>
         </div>
@@ -295,8 +295,8 @@ export default function BusBooking({ onSelectBookingItem }) {
       <div className="flight-results-container">
         {isSameCity ? (
           <div className="same-station-warning" style={{ padding: '1.5rem', textAlign: 'center', border: '1px dashed rgba(248, 113, 113, 0.4)', borderRadius: '16px', color: '#fca5a5' }}>
-            <strong>Origin and destination cities cannot be the same ({fromCity.city}).</strong>
-            <p style={{ margin: '6px 0 0', fontSize: '13px', color: '#94a3b8' }}>Select a different destination city to browse intercity buses.</p>
+            <strong>{t('Origin and destination cities cannot be the same ({city}).', { city: t(fromCity.city) })}</strong>
+            <p style={{ margin: '6px 0 0', fontSize: '13px', color: '#94a3b8' }}>{t('Select a different destination city to browse intercity buses.')}</p>
           </div>
         ) : (
         <>
@@ -306,12 +306,12 @@ export default function BusBooking({ onSelectBookingItem }) {
             <div className="banner-left-info">
               <span className="material-symbols-rounded live-clock-icon">schedule</span>
               <span>
-                Showing intercity buses departing from <strong>{getCurrentTime12()}</strong> onwards ({isLiveInventory ? 'AI-generated schedule' : 'Sample demo schedule'})
+                {t('Showing intercity buses departing from')} <strong>{getCurrentTime12()}</strong> ({isLiveInventory ? t('AI-generated schedule') : t('Sample demo schedule')})
               </span>
             </div>
             <span className="live-status-pill">
               <span className="live-pulse-dot"></span>
-              <span>{isLiveInventory ? '● LIVE AI SCHEDULE' : 'Sample Schedule'}</span>
+              <span>{isLiveInventory ? t('● LIVE AI SCHEDULE') : t('Sample Schedule')}</span>
             </span>
           </div>
         )}
@@ -320,10 +320,10 @@ export default function BusBooking({ onSelectBookingItem }) {
           <div className="results-badge-info">
             <span className="material-symbols-rounded">directions_bus</span>
             <span>
-              Buses from <strong>{fromCity.city}</strong> to <strong>{toCity.city}</strong> ({results.length} Available)
+              {t('Buses from')} <strong>{t(fromCity.city)}</strong> {t('to')} <strong>{t(toCity.city)}</strong> ({results.length} {t('Available')})
             </span>
           </div>
-          <span className="results-date-tag">Date: {travelDate}</span>
+          <span className="results-date-tag">{t('Date')}: {travelDate}</span>
         </div>
 
         <div className="bus-cards-list">
@@ -344,14 +344,14 @@ export default function BusBooking({ onSelectBookingItem }) {
                           <span className="material-symbols-rounded" style={{ fontSize: '12px' }}>
                             {timeBadge.isUrgent ? 'timer' : 'directions_bus'}
                           </span>
-                          <span>{timeBadge.label}</span>
+                          <span>{t(timeBadge.label)}</span>
                         </span>
                       )}
                     </div>
-                    <span className="bus-type-subtitle">{bus.busType}</span>
+                    <span className="bus-type-subtitle">{t(bus.busType)}</span>
                     <div className="bus-amenities-tags">
                       {bus.amenities.slice(0, 3).map((a, i) => (
-                        <span key={i} className="mini-amenity-tag">✓ {a}</span>
+                        <span key={i} className="mini-amenity-tag">✓ {t(a)}</span>
                       ))}
                     </div>
                   </div>
@@ -360,21 +360,21 @@ export default function BusBooking({ onSelectBookingItem }) {
               <div className="bus-timing-col">
                 <div className="time-point">
                   <span className="time-val">{bus.departureTime}</span>
-                  <span className="airport-code-sub">{bus.from}</span>
+                  <span className="airport-code-sub">{t(bus.from)}</span>
                 </div>
 
                 <div className="bus-road-graphic">
-                  <span className="track-duration">{bus.duration}</span>
+                  <span className="track-duration">{t(bus.duration)}</span>
                   <div className="road-line-track">
                     <span className="road-dash-line" />
                     <span className="material-symbols-rounded road-bus-icon">directions_bus</span>
                   </div>
-                  <span className="bus-seats-badge">{bus.seatsAvailable} Seats Left</span>
+                  <span className="bus-seats-badge">{t('{count} Seats Left', { count: bus.seatsAvailable })}</span>
                 </div>
 
                 <div className="time-point">
                   <span className="time-val">{bus.arrivalTime}</span>
-                  <span className="airport-code-sub">{bus.to}</span>
+                  <span className="airport-code-sub">{t(bus.to)}</span>
                 </div>
               </div>
 
@@ -388,7 +388,7 @@ export default function BusBooking({ onSelectBookingItem }) {
                 <div className="price-tag-wrap">
                   <span className="currency-symbol">₹</span>
                   <span className="price-amount">{(bus.price * travelersCount).toLocaleString('en-IN')}</span>
-                  <span className="price-sub">{travelersCount > 1 ? `for ${travelersCount} seats` : 'per seat'}</span>
+                  <span className="price-sub">{travelersCount > 1 ? t('for {count} seats', { count: travelersCount }) : t('per seat')}</span>
                 </div>
 
                 <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
@@ -408,7 +408,7 @@ export default function BusBooking({ onSelectBookingItem }) {
                       image: bus.image || 'https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?w=800&auto=format&fit=crop&q=80'
                     }, { name: toCity.city })}
                   >
-                    + Add to Trip
+                    {t('+ Add to Trip')}
                   </button>
 
                   <button
@@ -435,7 +435,7 @@ export default function BusBooking({ onSelectBookingItem }) {
                       image: bus.image || 'https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?w=800&auto=format&fit=crop&q=80',
                     })}
                   >
-                    <span>Select Seats</span>
+                    <span>{t('Select Seats')}</span>
                     <span className="material-symbols-rounded">chevron_right</span>
                   </button>
                 </div>

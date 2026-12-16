@@ -111,6 +111,7 @@ function useIsMobile(breakpoint = 768) {
 }
 
 function InputField({ label, type = 'text', placeholder, value, onChange, error, icon, hasPassword, id, autoComplete }) {
+  const { t } = useLanguage();
   const [showPw, setShowPw] = useState(false);
   const inputType = hasPassword ? (showPw ? 'text' : 'password') : type;
 
@@ -135,7 +136,7 @@ function InputField({ label, type = 'text', placeholder, value, onChange, error,
             type="button"
             className="input-action"
             onClick={() => setShowPw((s) => !s)}
-            aria-label={showPw ? 'Hide password' : 'Show password'}
+            aria-label={showPw ? t('Hide password') : t('Show password')}
           >
             <EyeIcon open={showPw} />
           </button>
@@ -169,10 +170,10 @@ function SignUpForm({ onSwitch, onSuccess, idPrefix = '' }) {
 
   const validate = () => {
     const errs = {};
-    if (!fields.firstName.trim()) errs.firstName = 'First name is required';
-    if (!fields.lastName.trim()) errs.lastName = 'Last name is required';
-    if (!fields.email.includes('@')) errs.email = 'Enter a valid email address';
-    if (fields.password.length < 6) errs.password = 'Password must be at least 6 characters';
+    if (!fields.firstName.trim()) errs.firstName = t('First name is required');
+    if (!fields.lastName.trim()) errs.lastName = t('Last name is required');
+    if (!fields.email.includes('@')) errs.email = t('Enter a valid email address');
+    if (fields.password.length < 6) errs.password = t('Password must be at least 6 characters');
     return errs;
   };
 
@@ -196,7 +197,7 @@ function SignUpForm({ onSwitch, onSuccess, idPrefix = '' }) {
     if (result.success) {
       onSuccess();
     } else {
-      setErrors({ email: result.error || 'Failed to create account.' });
+      setErrors({ email: t(result.error || 'Failed to create account.') });
       triggerShake();
     }
   };
@@ -206,8 +207,8 @@ function SignUpForm({ onSwitch, onSuccess, idPrefix = '' }) {
       <div className="form-header form-field">
         <h1 className="form-header__title">{t('auth.signUp')}</h1>
         <div className="form-header__switch">
-          Already have an account?{' '}
-          <button type="button" className="form-header__switch-link" onClick={onSwitch}>Log in</button>
+          {t('Already have an account?')}{' '}
+          <button type="button" className="form-header__switch-link" onClick={onSwitch}>{t('Log in')}</button>
         </div>
       </div>
 
@@ -216,8 +217,8 @@ function SignUpForm({ onSwitch, onSuccess, idPrefix = '' }) {
           <div className="form-row form-field">
             <InputField
               id={`${idPrefix}firstName`}
-              label="First name"
-              placeholder="First name"
+              label={t('First name')}
+              placeholder={t('First name')}
               value={fields.firstName}
               onChange={set('firstName')}
               error={errors.firstName}
@@ -226,8 +227,8 @@ function SignUpForm({ onSwitch, onSuccess, idPrefix = '' }) {
             />
             <InputField
               id={`${idPrefix}lastName`}
-              label="Last name"
-              placeholder="Last name"
+              label={t('Last name')}
+              placeholder={t('Last name')}
               value={fields.lastName}
               onChange={set('lastName')}
               error={errors.lastName}
@@ -238,9 +239,9 @@ function SignUpForm({ onSwitch, onSuccess, idPrefix = '' }) {
           <div className="form-field">
             <InputField
               id={`${idPrefix}email`}
-              label="Email address"
+              label={t('Email address')}
               type="email"
-              placeholder="Email address"
+              placeholder={t('Email address')}
               value={fields.email}
               onChange={set('email')}
               error={errors.email}
@@ -252,8 +253,8 @@ function SignUpForm({ onSwitch, onSuccess, idPrefix = '' }) {
           <div className="form-field">
             <InputField
               id={`${idPrefix}password`}
-              label="Password"
-              placeholder="Create a password (min 6 characters)"
+              label={t('Password')}
+              placeholder={t('Create a password (min 6 characters)')}
               value={fields.password}
               onChange={set('password')}
               error={errors.password}
@@ -269,7 +270,7 @@ function SignUpForm({ onSwitch, onSuccess, idPrefix = '' }) {
             </button>
           </div>
           <p className="auth-demo-disclaimer">
-            Demo account mode: credentials are stored locally in this browser.
+            {t('Demo account mode: credentials are stored locally in this browser.')}
           </p>
         </div>
       </form>
@@ -278,6 +279,7 @@ function SignUpForm({ onSwitch, onSuccess, idPrefix = '' }) {
 }
 
 function ForgotPasswordForm({ onBack, onSuccess, idPrefix = '' }) {
+  const { t } = useLanguage();
   const [fields, setFields] = useState({ email: '', newPassword: '', confirmPassword: '' });
   const [errors, setErrors] = useState({});
   const [shake, setShake] = useState(false);
@@ -295,9 +297,9 @@ function ForgotPasswordForm({ onBack, onSuccess, idPrefix = '' }) {
 
   const validate = () => {
     const errs = {};
-    if (!fields.email.includes('@')) errs.email = 'Enter a valid email address';
-    if (!fields.newPassword || fields.newPassword.length < 6) errs.newPassword = 'Password must be at least 6 characters';
-    if (fields.newPassword !== fields.confirmPassword) errs.confirmPassword = 'Passwords do not match';
+    if (!fields.email.includes('@')) errs.email = t('Enter a valid email address');
+    if (!fields.newPassword || fields.newPassword.length < 6) errs.newPassword = t('Password must be at least 6 characters');
+    if (fields.newPassword !== fields.confirmPassword) errs.confirmPassword = t('Passwords do not match');
     return errs;
   };
 
@@ -312,12 +314,12 @@ function ForgotPasswordForm({ onBack, onSuccess, idPrefix = '' }) {
 
     const result = resetPassword(fields.email, fields.newPassword);
     if (!result.success) {
-      setErrors({ email: result.error });
+      setErrors({ email: t(result.error) });
       triggerShake();
       return;
     }
 
-    setSuccessMsg(result.message || 'Password reset successful! You can now log in.');
+    setSuccessMsg(t(result.message || 'Password reset successful! You can now log in.'));
     timersRef.current.push(setTimeout(() => {
       onSuccess();
     }, 1400));
@@ -328,11 +330,11 @@ function ForgotPasswordForm({ onBack, onSuccess, idPrefix = '' }) {
       <div className="form-header form-field">
         <button type="button" onClick={onBack} className="auth-inline-back-btn">
           <ArrowLeftIcon />
-          <span>Back to Login</span>
+          <span>{t('Back to Login')}</span>
         </button>
-        <p className="form-header__label">Account Security</p>
-        <h1 className="form-header__title">Reset Password</h1>
-        <p className="form-header__subtitle">Enter your registered email and create a new password.</p>
+        <p className="form-header__label">{t('Account Security')}</p>
+        <h1 className="form-header__title">{t('Reset Password')}</h1>
+        <p className="form-header__subtitle">{t('Enter your registered email and create a new password.')}</p>
       </div>
 
       {successMsg ? (
@@ -345,9 +347,9 @@ function ForgotPasswordForm({ onBack, onSuccess, idPrefix = '' }) {
             <div className="form-field">
               <InputField
                 id={`${idPrefix}reset-email`}
-                label="Registered email"
+                label={t('Registered email')}
                 type="email"
-                placeholder="Registered email address"
+                placeholder={t('Registered email address')}
                 value={fields.email}
                 onChange={set('email')}
                 error={errors.email}
@@ -359,8 +361,8 @@ function ForgotPasswordForm({ onBack, onSuccess, idPrefix = '' }) {
             <div className="form-field">
               <InputField
                 id={`${idPrefix}new-password`}
-                label="New password"
-                placeholder="New password (min 6 characters)"
+                label={t('New password')}
+                placeholder={t('New password (min 6 characters)')}
                 value={fields.newPassword}
                 onChange={set('newPassword')}
                 error={errors.newPassword}
@@ -373,8 +375,8 @@ function ForgotPasswordForm({ onBack, onSuccess, idPrefix = '' }) {
             <div className="form-field">
               <InputField
                 id={`${idPrefix}confirm-password`}
-                label="Confirm new password"
-                placeholder="Confirm new password"
+                label={t('Confirm new password')}
+                placeholder={t('Confirm new password')}
                 value={fields.confirmPassword}
                 onChange={set('confirmPassword')}
                 error={errors.confirmPassword}
@@ -386,7 +388,7 @@ function ForgotPasswordForm({ onBack, onSuccess, idPrefix = '' }) {
 
             <div className="form-field" style={{ marginTop: '8px' }}>
               <button type="submit" className="btn-primary">
-                Reset &amp; Save Password
+                {t('Reset & Save Password')}
               </button>
             </div>
           </div>
@@ -423,8 +425,8 @@ function LoginForm({ onSwitch, onForgotPassword, onSuccess, idPrefix = '' }) {
 
   const validate = () => {
     const errs = {};
-    if (!fields.email.includes('@')) errs.email = 'Enter a valid email address';
-    if (!fields.password) errs.password = 'Password is required';
+    if (!fields.email.includes('@')) errs.email = t('Enter a valid email address');
+    if (!fields.password) errs.password = t('Password is required');
     return errs;
   };
 
@@ -442,7 +444,7 @@ function LoginForm({ onSwitch, onForgotPassword, onSuccess, idPrefix = '' }) {
       setErrors({});
       onSuccess();
     } else {
-      setErrors({ email: result.error || 'Invalid email or password' });
+      setErrors({ email: t(result.error || 'Invalid email or password') });
       triggerShake();
     }
   };
@@ -450,9 +452,9 @@ function LoginForm({ onSwitch, onForgotPassword, onSuccess, idPrefix = '' }) {
   return (
     <div className="form-view entering">
       <div className="form-header form-field">
-        <p className="form-header__label">Log in to Travio</p>
+        <p className="form-header__label">{t('Log in to Travio')}</p>
         <h1 className="form-header__title">{t('auth.welcome')}</h1>
-        <p className="form-header__subtitle">Sign in to manage trips, bookings, and your travel journal.</p>
+        <p className="form-header__subtitle">{t('Sign in to manage trips, bookings, and your travel journal.')}</p>
       </div>
 
       <form onSubmit={handleSubmit} noValidate>
@@ -460,9 +462,9 @@ function LoginForm({ onSwitch, onForgotPassword, onSuccess, idPrefix = '' }) {
           <div className="form-field">
             <InputField
               id={`${idPrefix}login-email`}
-              label="Email address"
+              label={t('Email address')}
               type="email"
-              placeholder="Email address"
+              placeholder={t('Email address')}
               value={fields.email}
               onChange={set('email')}
               error={errors.email}
@@ -474,8 +476,8 @@ function LoginForm({ onSwitch, onForgotPassword, onSuccess, idPrefix = '' }) {
           <div className="form-field">
             <InputField
               id={`${idPrefix}login-password`}
-              label="Password"
-              placeholder="Enter your password"
+              label={t('Password')}
+              placeholder={t('Enter your password')}
               value={fields.password}
               onChange={set('password')}
               error={errors.password}
@@ -487,7 +489,7 @@ function LoginForm({ onSwitch, onForgotPassword, onSuccess, idPrefix = '' }) {
 
           <div className="auth-forgot-row">
             <button type="button" onClick={onForgotPassword} className="auth-link-btn">
-              Forgot Password?
+              {t('Forgot Password?')}
             </button>
           </div>
 
@@ -496,23 +498,23 @@ function LoginForm({ onSwitch, onForgotPassword, onSuccess, idPrefix = '' }) {
           </div>
 
           <div className="auth-demo-box">
-            <span>Demo Explorer Account (Aarav Sharma)</span>
+            <span>{t('Demo Explorer Account (Aarav Sharma)')}</span>
             <button
               type="button"
               onClick={handleDemoLogin}
               className="auth-demo-btn"
-              title="Enter using Aarav Sharma's demo explorer account"
+              title={t("Enter using Aarav Sharma's demo explorer account")}
             >
-              Use Demo Account
+              {t('Use Demo Account')}
             </button>
           </div>
 
           <div className="form-footer-switch form-field">
-            Don't have an account?{' '}
-            <button type="button" onClick={onSwitch}>Create Account</button>
+            {t("Don't have an account?")}{' '}
+            <button type="button" onClick={onSwitch}>{t('Create Account')}</button>
           </div>
           <p className="auth-demo-disclaimer">
-            Frontend demo authentication only — accounts are saved locally in this browser.
+            {t('Frontend demo authentication only — accounts are saved locally in this browser.')}
           </p>
         </div>
       </form>
@@ -521,8 +523,9 @@ function LoginForm({ onSwitch, onForgotPassword, onSuccess, idPrefix = '' }) {
 }
 
 function CarouselPanel({ current, onDotClick }) {
+  const { t } = useLanguage();
   return (
-    <div className="carousel-panel" aria-label="Destinations carousel">
+    <div className="carousel-panel" aria-label={t('Destinations carousel')}>
       {SLIDES.map((slide, idx) => (
         <div
           key={slide.id}
@@ -536,8 +539,8 @@ function CarouselPanel({ current, onDotClick }) {
           <div className="carousel-slide__overlay" />
           <div className="carousel-footer">
             <div className="carousel-text">
-              <h2 className="carousel-text__heading">{slide.heading}</h2>
-              <p className="carousel-text__desc">{slide.description}</p>
+              <h2 className="carousel-text__heading">{t(slide.heading)}</h2>
+              <p className="carousel-text__desc">{t(slide.description)}</p>
             </div>
             <div className="carousel-dots" role="tablist">
               {SLIDES.map((_, dotIdx) => (
@@ -548,7 +551,7 @@ function CarouselPanel({ current, onDotClick }) {
                   onClick={() => onDotClick(dotIdx)}
                   role="tab"
                   aria-selected={current === dotIdx}
-                  aria-label={`Destination ${dotIdx + 1}`}
+                  aria-label={t('Destination {index}', { index: dotIdx + 1 })}
                 />
               ))}
             </div>
@@ -560,6 +563,7 @@ function CarouselPanel({ current, onDotClick }) {
 }
 
 function DesktopAuth({ onAuthSuccess, onExploreGuest }) {
+  const { t } = useLanguage();
   const { current, manualGo } = useCarousel(SLIDES.length, CAROUSEL_INTERVAL);
   const [view, setView] = useState('login');
   const [transitioning, setTransitioning] = useState(false);
@@ -598,7 +602,7 @@ function DesktopAuth({ onAuthSuccess, onExploreGuest }) {
               onClick={onExploreGuest}
               className="back-to-website-btn auth-skip-btn"
             >
-              <span>Explore as Guest</span>
+              <span>{t('Explore as Guest')}</span>
               <ArrowRightIcon />
             </button>
           </div>
@@ -625,6 +629,7 @@ function DesktopAuth({ onAuthSuccess, onExploreGuest }) {
 }
 
 function MobileBottomSheet({ type, onClose, onContinue }) {
+  const { t } = useLanguage();
   const [closing, setClosing] = useState(false);
   const timerRef = useRef(null);
 
@@ -647,15 +652,15 @@ function MobileBottomSheet({ type, onClose, onContinue }) {
       <div className={`mobile-modal-backdrop${closing ? ' closing' : ''}`} onClick={handleClose} />
       <div className={`mobile-bottom-sheet${closing ? ' closing' : ''}`} role="dialog" aria-modal="true">
         <div className="mobile-sheet__handle" />
-        <p className="mobile-sheet__label">{isLogin ? 'Travio Member' : 'Start Exploring'}</p>
-        <h2 className="mobile-sheet__title">{isLogin ? 'Welcome Back!' : 'Join Travio'}</h2>
+        <p className="mobile-sheet__label">{isLogin ? t('Travio Member') : t('Start Exploring')}</p>
+        <h2 className="mobile-sheet__title">{isLogin ? t('Welcome Back!') : t('Join Travio')}</h2>
         <p className="mobile-sheet__desc">
           {isLogin
-            ? 'Sign in to access your saved trips and customized itineraries.'
-            : 'Create your free demo account to unlock saved itineraries and journals.'}
+            ? t('Sign in to access your saved trips and customized itineraries.')
+            : t('Create your free demo account to unlock saved itineraries and journals.')}
         </p>
         <button type="button" className="btn-primary" onClick={handleContinue}>
-          {isLogin ? 'Continue to Login →' : 'Continue to Sign Up →'}
+          {isLogin ? t('Continue to Login →') : t('Continue to Sign Up →')}
         </button>
       </div>
     </>
@@ -663,19 +668,20 @@ function MobileBottomSheet({ type, onClose, onContinue }) {
 }
 
 function MobileFormPage({ view, onBack, onSwitchView, onAuthSuccess, onExploreGuest }) {
+  const { t } = useLanguage();
   const isSignup = view === 'signup';
   const isForgot = view === 'forgot';
-  const title = isForgot ? 'Reset Password' : isSignup ? 'Create Travio Account' : 'Log In to Travio';
+  const title = isForgot ? t('Reset Password') : isSignup ? t('Create Travio Account') : t('Log In to Travio');
 
   return (
     <div className="mobile-form-page" role="main">
       <header className="mobile-form-page__header">
-        <button type="button" className="btn-back-mobile" onClick={onBack} aria-label="Go back to landing">
+        <button type="button" className="btn-back-mobile" onClick={onBack} aria-label={t('Go back to landing')}>
           <ArrowLeftIcon />
         </button>
         <span className="mobile-form-page__header-title">{title}</span>
         <button type="button" onClick={onExploreGuest} className="auth-mobile-skip-btn">
-          <span>Guest Mode</span>
+          <span>{t('Guest Mode')}</span>
           <ArrowRightIcon />
         </button>
       </header>
@@ -748,14 +754,14 @@ function MobileLanding({ onAuthSuccess, onExploreGuest }) {
                 <span className="mobile-landing__logo-text">Travio</span>
               </div>
               <button type="button" onClick={onExploreGuest} className="auth-mobile-pill-skip">
-                <span>Guest Mode</span>
+                <span>{t('Guest Mode')}</span>
                 <ArrowRightIcon />
               </button>
             </div>
 
             <div className="mobile-landing__bottom">
-              <h1 className="mobile-landing__heading">{slide.heading}</h1>
-              <p className="mobile-landing__desc">{slide.description}</p>
+              <h1 className="mobile-landing__heading">{t(slide.heading)}</h1>
+              <p className="mobile-landing__desc">{t(slide.description)}</p>
 
               <div className="mobile-landing__dots" role="tablist">
                 {SLIDES.map((_, dotIdx) => (
@@ -766,14 +772,14 @@ function MobileLanding({ onAuthSuccess, onExploreGuest }) {
                     onClick={() => manualGo(dotIdx)}
                     role="tab"
                     aria-selected={current === dotIdx}
-                    aria-label={`Destination ${dotIdx + 1}`}
+                    aria-label={t('Destination {index}', { index: dotIdx + 1 })}
                   />
                 ))}
               </div>
 
               <div className="mobile-landing__actions">
                 <button type="button" className="btn-primary" onClick={() => setSheet('login')}>
-                  Log In
+                  {t('Log In')}
                 </button>
                 <button type="button" className="btn-outline" onClick={() => setSheet('signup')}>
                   {t('auth.signUp')}

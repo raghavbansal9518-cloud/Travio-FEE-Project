@@ -9,11 +9,11 @@ export default function PopularCountries({ selectedCountry, onSelectCountry }) {
     <section className="countries-section">
       <div className="section-header">
         <div className="section-tag">
-          <i className="fa-solid fa-globe"></i> TOP NATIONS
+          <i className="fa-solid fa-globe"></i> {t('TOP NATIONS')}
         </div>
         <h2 className="section-title">{t('explore.popularCountries', 'POPULAR COUNTRIES')}</h2>
         <p className="section-subtitle">
-          Explore iconic cultures, landscapes, and experiences by country.
+          {t('Explore iconic cultures, landscapes, and experiences by country.')}
         </p>
       </div>
 
@@ -33,10 +33,10 @@ export default function PopularCountries({ selectedCountry, onSelectCountry }) {
               }}
               role="button"
               tabIndex={0}
-              title={`Filter destinations in ${country.name}`}
+              title={t('Filter destinations in {country}', { country: t(country.name) })}
             >
-              <img src={getOptimizedCardImage(country.image, 240)} alt={country.name} className="country-thumb-circle" decoding="async" />
-              <span className="country-pill-name">{country.name}</span>
+              <img src={getOptimizedCardImage(country.image, 240)} alt={t(country.name)} className="country-thumb-circle" decoding="async" />
+              <span className="country-pill-name">{t(country.name)}</span>
               <span className="country-pill-flag">{country.flag}</span>
             </div>
           );

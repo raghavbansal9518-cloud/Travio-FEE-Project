@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import Header from '../components/common/Header';
 import BankOtpModal from '../components/booking/BankOtpModal';
 import { useTravel } from '../context/TravelContext';
+import { useLanguage } from '../context/LanguageContext';
 import { getCurrentUser, isAuthenticatedSession } from '../services/userProfileService';
 import { getTodayDate } from '../utils/dateUtils';
 import {
@@ -18,6 +19,7 @@ const FALLBACK_ITEM_IMG = 'https://images.unsplash.com/photo-1507525428034-b723c
 export default function TripPlannerPage() {
   const navigate = useNavigate();
   const location = useLocation();
+  const { t } = useLanguage();
   const {
     tripPlan,
     updateTripPlanDetails,
@@ -57,9 +59,9 @@ export default function TripPlannerPage() {
     }
     if (TRIP_PROMO_CODES[code]) {
       setAppliedPromo(code);
-      setPromoMsg(`Applied ${code} (-₹${TRIP_PROMO_CODES[code].toLocaleString('en-IN')})`);
+      setPromoMsg(t('Applied {code} (-₹{amount})', { code, amount: TRIP_PROMO_CODES[code].toLocaleString('en-IN') }));
     } else {
-      setPromoMsg('Invalid code. Try TRAVIO500 or SWISS1000.');
+      setPromoMsg(t('Invalid code. Try TRAVIO500 or SWISS1000.'));
     }
   };
 
@@ -68,7 +70,7 @@ export default function TripPlannerPage() {
     setCheckoutError('');
 
     if (items.length === 0) {
-      setCheckoutError('Add at least one hotel, activity, or transport item first.');
+      setCheckoutError(t('Add at least one hotel, activity, or transport item first.'));
       return;
     }
     if (!isSignedIn) {
@@ -76,15 +78,15 @@ export default function TripPlannerPage() {
       return;
     }
     if (!passengerForm.fullName.trim() || passengerForm.fullName.trim().length < 3) {
-      setCheckoutError('Please enter your full name (at least 3 characters).');
+      setCheckoutError(t('Please enter your full name (at least 3 characters).'));
       return;
     }
     if (!passengerForm.email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(passengerForm.email.trim())) {
-      setCheckoutError('Please enter a valid email address.');
+      setCheckoutError(t('Please enter a valid email address.'));
       return;
     }
     if (!/^\d{10}$/.test(String(passengerForm.phone || '').replace(/\D/g, ''))) {
-      setCheckoutError('Please enter a valid 10-digit phone number.');
+      setCheckoutError(t('Please enter a valid 10-digit phone number.'));
       return;
     }
 
@@ -148,7 +150,7 @@ export default function TripPlannerPage() {
       total: totals.grandTotal,
       count: itineraryItems.length
     });
-    showToast(`Combined trip confirmed! Ref: ${confirmed.pnr || pnr}`, 'success');
+    showToast(t('Combined trip confirmed! Ref: {ref}', { ref: confirmed.pnr || pnr }), 'success');
   };
 
   return (
@@ -158,15 +160,15 @@ export default function TripPlannerPage() {
       <div className="trip-planner-hero">
         <div className="trip-planner-hero-left">
           <span className="hero-tag" style={{ width: 'fit-content', marginBottom: 0 }}>
-            <i className="fa-solid fa-layer-group"></i> UNIFIED TRIP BUILDER
+            <i className="fa-solid fa-layer-group"></i> {t('UNIFIED TRIP BUILDER')}
           </span>
           <h1 className="trip-planner-title">
             {tripPlan.destinationName
-              ? `${tripPlan.destinationName} Trip Itinerary`
-              : 'Your Unified Trip Itinerary'}
+              ? t('{name} Trip Itinerary', { name: t(tripPlan.destinationName) })
+              : t('Your Unified Trip Itinerary')}
           </h1>
           <p className="trip-planner-subtitle">
-            Combine hotels, activities, sightseeing experiences, and transport into one cohesive trip and review itemized pricing before confirming.
+            {t('Combine hotels, activities, sightseeing experiences, and transport into one cohesive trip and review itemized pricing before confirming.')}
           </p>
         </div>
 
@@ -174,12 +176,12 @@ export default function TripPlannerPage() {
           {tripPlan.destinationId && (
             <Link to={`/destination/${tripPlan.destinationId}`} className="trip-quick-link-chip">
               <i className="fa-solid fa-compass"></i>
-              <span>Back to {tripPlan.destinationName}</span>
+              <span>{t('Back to')} {t(tripPlan.destinationName)}</span>
             </Link>
           )}
           <Link to="/bookings" className="btn-my-bookings-trigger" style={{ padding: '10px 18px', borderRadius: '999px', textDecoration: 'none' }}>
             <i className="fa-solid fa-suitcase-rolling"></i>
-            <span>My Bookings</span>
+            <span>{t('nav.myBookings', 'My Bookings')}</span>
           </Link>
         </div>
       </div>
@@ -202,14 +204,14 @@ export default function TripPlannerPage() {
           >
             <div>
               <strong style={{ color: '#34d399', fontSize: '1.05rem', display: 'block' }}>
-                Combined Trip Confirmed ({confirmedTripRef.pnr})
+                {t('Combined Trip Confirmed')} ({confirmedTripRef.pnr})
               </strong>
               <span style={{ color: '#cbd5e1', fontSize: '0.9rem' }}>
-                {confirmedTripRef.title} ({confirmedTripRef.count} services • Total ₹{confirmedTripRef.total.toLocaleString('en-IN')}) has been saved to My Bookings.
+                {t(confirmedTripRef.title)} ({confirmedTripRef.count} {t('services')} • {t('Total')} ₹{confirmedTripRef.total.toLocaleString('en-IN')}) — {t('saved to My Bookings')}.
               </span>
             </div>
             <Link to="/bookings" className="btn-primary" style={{ textDecoration: 'none' }}>
-              <span>View E-Ticket in My Bookings</span>
+              <span>{t('View E-Ticket in My Bookings')}</span>
               <i className="fa-solid fa-arrow-right"></i>
             </Link>
           </div>
@@ -217,14 +219,14 @@ export default function TripPlannerPage() {
       )}
 
       <div className="trip-planner-body">
-        <section className="trip-glass-card" aria-label="Trip Configuration and Selected Services">
+        <section className="trip-glass-card" aria-label={t('Trip Configuration and Selected Services')}>
           <h2 style={{ margin: '0 0 1rem', fontSize: '1.2rem', fontWeight: 800, color: '#ffffff' }}>
-            Trip Dates & Travelers
+            {t('Trip Dates & Travelers')}
           </h2>
 
           <div className="trip-meta-bar">
             <div className="trip-meta-field">
-              <label htmlFor="trip-start-date">Start Date</label>
+              <label htmlFor="trip-start-date">{t('Start Date')}</label>
               <input
                 id="trip-start-date"
                 type="date"
@@ -235,48 +237,48 @@ export default function TripPlannerPage() {
             </div>
 
             <div className="trip-meta-field">
-              <label htmlFor="trip-duration-days">Duration (Days)</label>
+              <label htmlFor="trip-duration-days">{t('Duration (Days)')}</label>
               <select
                 id="trip-duration-days"
                 value={tripPlan.durationDays || 5}
                 onChange={(e) => updateTripPlanDetails({ durationDays: Number(e.target.value) })}
               >
-                <option value={3}>3 Days / 2 Nights</option>
-                <option value={5}>5 Days / 4 Nights</option>
-                <option value={7}>7 Days / 6 Nights</option>
-                <option value={10}>10 Days / 9 Nights</option>
-                <option value={14}>14 Days / 13 Nights</option>
+                <option value={3}>{t('3 Days / 2 Nights')}</option>
+                <option value={5}>{t('5 Days / 4 Nights')}</option>
+                <option value={7}>{t('7 Days / 6 Nights')}</option>
+                <option value={10}>{t('10 Days / 9 Nights')}</option>
+                <option value={14}>{t('14 Days / 13 Nights')}</option>
               </select>
             </div>
 
             <div className="trip-meta-field">
-              <label htmlFor="trip-travelers">Travelers</label>
+              <label htmlFor="trip-travelers">{t('Travelers')}</label>
               <select
                 id="trip-travelers"
                 value={tripPlan.travelers || 2}
                 onChange={(e) => updateTripPlanDetails({ travelers: Number(e.target.value) })}
               >
-                <option value={1}>1 Traveler</option>
-                <option value={2}>2 Travelers</option>
-                <option value={3}>3 Travelers</option>
-                <option value={4}>4 Travelers</option>
-                <option value={6}>6 Travelers</option>
+                <option value={1}>{t('dashboard.oneTraveler', '1 Traveler')}</option>
+                <option value={2}>{t('dashboard.twoTravelers', '2 Travelers')}</option>
+                <option value={3}>{t('dashboard.threeTravelers', '3 Travelers')}</option>
+                <option value={4}>{t('dashboard.fourTravelers', '4 Travelers')}</option>
+                <option value={6}>{t('6 Travelers')}</option>
               </select>
             </div>
           </div>
 
           <div className="trip-quick-links">
             <Link to="/explore" className="trip-quick-link-chip">
-              <i className="fa-solid fa-plus"></i> Add Destination Highlights
+              <i className="fa-solid fa-plus"></i> {t('Add Destination Highlights')}
             </Link>
             <Link to="/hotels" className="trip-quick-link-chip">
-              <i className="fa-solid fa-hotel"></i> Add Hotel Stay
+              <i className="fa-solid fa-hotel"></i> {t('Add Hotel Stay')}
             </Link>
             <Link to="/activities" className="trip-quick-link-chip">
-              <i className="fa-solid fa-person-hiking"></i> Add Activities
+              <i className="fa-solid fa-person-hiking"></i> {t('Add Activities')}
             </Link>
             <Link to="/flights" className="trip-quick-link-chip">
-              <i className="fa-solid fa-plane"></i> Add Transport
+              <i className="fa-solid fa-plane"></i> {t('Add Transport')}
             </Link>
           </div>
 
@@ -286,27 +288,27 @@ export default function TripPlannerPage() {
                 luggage
               </span>
               <h3 style={{ margin: '0 0 8px', color: '#ffffff', fontSize: '1.2rem' }}>
-                Your Trip Itinerary Is Empty
+                {t('Your Trip Itinerary Is Empty')}
               </h3>
               <p style={{ margin: '0 auto 1.25rem', maxWidth: '460px', color: '#94a3b8', fontSize: '0.92rem' }}>
-                Explore any destination (such as Switzerland or Bali) or browse Hotels, Activities, and Flights and click &ldquo;Add to Trip&rdquo; to assemble one unified itinerary.
+                {t('Explore any destination (such as Switzerland or Bali) or browse Hotels, Activities, and Flights and click "Add to Trip" to assemble one unified itinerary.')}
               </p>
               <Link to="/explore" className="btn-primary" style={{ textDecoration: 'none' }}>
-                <span>Explore Destinations</span>
+                <span>{t('dashboard.exploreDestinations', 'Explore Destinations')}</span>
                 <i className="fa-solid fa-arrow-right"></i>
               </Link>
             </div>
           ) : (
             <div className="trip-items-list">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '0.5rem' }}>
-                <strong style={{ color: '#e2e8f0' }}>{items.length} Selected Service{items.length > 1 ? 's' : ''}</strong>
+                <strong style={{ color: '#e2e8f0' }}>{t('{count} Selected Services', { count: items.length })}</strong>
                 <button
                   type="button"
                   onClick={clearTripPlan}
                   className="trip-remove-btn"
                 >
                   <i className="fa-solid fa-trash-can"></i>
-                  <span>Clear All</span>
+                  <span>{t('common.clearAll', 'Clear All')}</span>
                 </button>
               </div>
 
@@ -317,7 +319,7 @@ export default function TripPlannerPage() {
                   <article key={item.uid} className="trip-service-row">
                     <img
                       src={item.image || FALLBACK_ITEM_IMG}
-                      alt={item.title}
+                      alt={t(item.title)}
                       className="trip-service-thumb"
                       loading="lazy"
                       decoding="async"
@@ -328,13 +330,13 @@ export default function TripPlannerPage() {
                     />
 
                     <div className="trip-service-info">
-                      <span className="trip-service-cat">{item.category}</span>
-                      <h3 className="trip-service-title">{item.title}</h3>
+                      <span className="trip-service-cat">{t(item.category)}</span>
+                      <h3 className="trip-service-title">{t(item.title)}</h3>
                       <p className="trip-service-meta">
-                        {item.provider}{item.location ? ` • ${item.location}` : ''}{item.duration ? ` • ${item.duration}` : ''}
+                        {t(item.provider)}{item.location ? ` • ${t(item.location)}` : ''}{item.duration ? ` • ${t(item.duration)}` : ''}
                       </p>
                       <p className="trip-service-meta" style={{ color: '#cbd5e1' }}>
-                        Unit Rate: ₹{Number(item.unitPrice || 0).toLocaleString('en-IN')} ({item.unitLabel})
+                        {t('Unit Rate')}: ₹{Number(item.unitPrice || 0).toLocaleString('en-IN')} ({t(item.unitLabel)})
                       </p>
                     </div>
 
@@ -342,24 +344,24 @@ export default function TripPlannerPage() {
                       {isHotel ? (
                         <>
                           <div className="trip-qty-row">
-                            <span>Nights:</span>
-                            <button type="button" className="trip-qty-btn" aria-label={`Decrease nights for ${item.title}`} onClick={() => updateTripItem(item.uid, { nights: Math.max(1, (item.nights || 1) - 1) })}>-</button>
+                            <span>{t('Nights')}:</span>
+                            <button type="button" className="trip-qty-btn" aria-label={t('Decrease nights')} onClick={() => updateTripItem(item.uid, { nights: Math.max(1, (item.nights || 1) - 1) })}>-</button>
                             <strong>{item.nights || 1}</strong>
-                            <button type="button" className="trip-qty-btn" aria-label={`Increase nights for ${item.title}`} onClick={() => updateTripItem(item.uid, { nights: (item.nights || 1) + 1 })}>+</button>
+                            <button type="button" className="trip-qty-btn" aria-label={t('Increase nights')} onClick={() => updateTripItem(item.uid, { nights: (item.nights || 1) + 1 })}>+</button>
                           </div>
                           <div className="trip-qty-row">
-                            <span>Rooms:</span>
-                            <button type="button" className="trip-qty-btn" aria-label={`Decrease rooms for ${item.title}`} onClick={() => updateTripItem(item.uid, { rooms: Math.max(1, (item.rooms || 1) - 1) })}>-</button>
+                            <span>{t('Rooms')}:</span>
+                            <button type="button" className="trip-qty-btn" aria-label={t('Decrease rooms')} onClick={() => updateTripItem(item.uid, { rooms: Math.max(1, (item.rooms || 1) - 1) })}>-</button>
                             <strong>{item.rooms || 1}</strong>
-                            <button type="button" className="trip-qty-btn" aria-label={`Increase rooms for ${item.title}`} onClick={() => updateTripItem(item.uid, { rooms: (item.rooms || 1) + 1 })}>+</button>
+                            <button type="button" className="trip-qty-btn" aria-label={t('Increase rooms')} onClick={() => updateTripItem(item.uid, { rooms: (item.rooms || 1) + 1 })}>+</button>
                           </div>
                         </>
                       ) : (
                         <div className="trip-qty-row">
-                          <span>Travelers:</span>
-                          <button type="button" className="trip-qty-btn" aria-label={`Decrease quantity for ${item.title}`} onClick={() => updateTripItem(item.uid, { quantity: Math.max(1, (item.quantity || 1) - 1) })}>-</button>
+                          <span>{t('Travelers')}:</span>
+                          <button type="button" className="trip-qty-btn" aria-label={t('Decrease quantity')} onClick={() => updateTripItem(item.uid, { quantity: Math.max(1, (item.quantity || 1) - 1) })}>-</button>
                           <strong>{item.quantity || 1}</strong>
-                          <button type="button" className="trip-qty-btn" aria-label={`Increase quantity for ${item.title}`} onClick={() => updateTripItem(item.uid, { quantity: (item.quantity || 1) + 1 })}>+</button>
+                          <button type="button" className="trip-qty-btn" aria-label={t('Increase quantity')} onClick={() => updateTripItem(item.uid, { quantity: (item.quantity || 1) + 1 })}>+</button>
                         </div>
                       )}
 
@@ -370,7 +372,7 @@ export default function TripPlannerPage() {
                         onClick={() => removeTripItem(item.uid)}
                       >
                         <i className="fa-solid fa-xmark"></i>
-                        <span>Remove</span>
+                        <span>{t('Remove')}</span>
                       </button>
                     </div>
                   </article>
@@ -380,36 +382,36 @@ export default function TripPlannerPage() {
           )}
         </section>
 
-        <aside className="trip-glass-card" aria-label="Combined Trip Checkout Summary">
+        <aside className="trip-glass-card" aria-label={t('Combined Trip Checkout Summary')}>
           <h2 style={{ margin: '0 0 1rem', fontSize: '1.2rem', fontWeight: 800, color: '#ffffff' }}>
-            Combined Price Breakdown
+            {t('Combined Price Breakdown')}
           </h2>
 
           <div className="trip-summary-list">
             {items.map((item) => (
               <div key={item.uid} className="trip-summary-row">
                 <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: '68%' }}>
-                  {item.title}
+                  {t(item.title)}
                 </span>
                 <strong>₹{computeTripItemTotal(item, tripPlan).toLocaleString('en-IN')}</strong>
               </div>
             ))}
             <div className="trip-summary-row">
-              <span>Subtotal ({items.length} item{items.length === 1 ? '' : 's'})</span>
+              <span>{t('Subtotal ({count} items)', { count: items.length })}</span>
               <strong>₹{totals.subtotal.toLocaleString('en-IN')}</strong>
             </div>
             <div className="trip-summary-row">
-              <span>Taxes &amp; Service Fees (12%)</span>
+              <span>{t('Taxes & Service Fees (12%)')}</span>
               <strong>₹{totals.taxes.toLocaleString('en-IN')}</strong>
             </div>
             {totals.discount > 0 && (
               <div className="trip-summary-row" style={{ color: '#34d399' }}>
-                <span>Promo ({totals.promoCode})</span>
+                <span>{t('Promo')} ({totals.promoCode})</span>
                 <strong>- ₹{totals.discount.toLocaleString('en-IN')}</strong>
               </div>
             )}
             <div className="trip-summary-row total">
-              <span>Final Trip Total</span>
+              <span>{t('Final Trip Total')}</span>
               <span style={{ color: '#38bdf8' }}>₹{totals.grandTotal.toLocaleString('en-IN')}</span>
             </div>
           </div>
@@ -417,13 +419,13 @@ export default function TripPlannerPage() {
           <div className="trip-promo-box">
             <input
               type="text"
-              placeholder="Promo code (TRAVIO500 / SWISS1000)"
-              aria-label="Trip Promo Code"
+              placeholder={t('Promo code (TRAVIO500 / SWISS1000)')}
+              aria-label={t('Trip Promo Code')}
               value={promoInput}
               onChange={(e) => setPromoInput(e.target.value)}
             />
             <button type="button" className="btn-glass" onClick={handleApplyPromo}>
-              Apply
+              {t('Apply')}
             </button>
           </div>
           {promoMsg && (
@@ -434,37 +436,37 @@ export default function TripPlannerPage() {
 
           <form className="trip-checkout-fields" onSubmit={handleStartCheckout} noValidate>
             <h3 style={{ margin: '4px 0 2px', fontSize: '0.98rem', color: '#ffffff' }}>
-              Lead Traveler Details
+              {t('Lead Traveler Details')}
             </h3>
             <input
               type="text"
-              placeholder="Full Name"
-              aria-label="Lead Traveler Full Name"
+              placeholder={t('Full Name')}
+              aria-label={t('Lead Traveler Full Name')}
               value={passengerForm.fullName}
               onChange={(e) => setPassengerForm((prev) => ({ ...prev, fullName: e.target.value }))}
             />
             <input
               type="email"
-              placeholder="Email Address"
-              aria-label="Lead Traveler Email"
+              placeholder={t('Email Address')}
+              aria-label={t('Lead Traveler Email')}
               value={passengerForm.email}
               onChange={(e) => setPassengerForm((prev) => ({ ...prev, email: e.target.value }))}
             />
             <input
               type="tel"
-              placeholder="10-Digit Mobile Number"
-              aria-label="Lead Traveler Phone"
+              placeholder={t('10-Digit Mobile Number')}
+              aria-label={t('Lead Traveler Phone')}
               value={passengerForm.phone}
               onChange={(e) => setPassengerForm((prev) => ({ ...prev, phone: e.target.value }))}
             />
             <select
-              aria-label="Simulated Payment Method"
+              aria-label={t('Simulated Payment Method')}
               value={paymentMode}
               onChange={(e) => setPaymentMode(e.target.value)}
             >
-              <option value="UPI">UPI Instant Demo</option>
-              <option value="Credit/Debit Card">Credit / Debit Card Demo</option>
-              <option value="NetBanking">NetBanking Demo</option>
+              <option value="UPI">{t('UPI Instant Demo')}</option>
+              <option value="Credit/Debit Card">{t('Credit / Debit Card Demo')}</option>
+              <option value="NetBanking">{t('NetBanking Demo')}</option>
             </select>
 
             {checkoutError && (
@@ -481,15 +483,15 @@ export default function TripPlannerPage() {
             >
               <span>
                 {isSignedIn
-                  ? `Confirm Combined Trip (₹${totals.grandTotal.toLocaleString('en-IN')})`
-                  : 'Sign In to Confirm & Save Trip'}
+                  ? `${t('Confirm Combined Trip')} (₹${totals.grandTotal.toLocaleString('en-IN')})`
+                  : t('Sign In to Confirm & Save Trip')}
               </span>
               <i className="fa-solid fa-shield-check"></i>
             </button>
           </form>
 
           <div className="trip-demo-banner">
-            <strong>Prototype Notice:</strong> Payment verification uses simulated 3D-Secure OTP. External supplier APIs are not billed live; your unified itinerary pass is stored locally in My Bookings.
+            <strong>{t('Prototype Notice:')}</strong> {t('Payment verification uses simulated 3D-Secure OTP. External supplier APIs are not billed live; your unified itinerary pass is stored locally in My Bookings.')}
           </div>
         </aside>
       </div>

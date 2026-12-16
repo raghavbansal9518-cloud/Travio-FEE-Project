@@ -1,5 +1,8 @@
 
+import { useLanguage } from '../../context/LanguageContext';
+
 export default function ToastNotification({ toasts, onDismiss }) {
+  const { t } = useLanguage();
   if (!toasts || toasts.length === 0) return null;
 
   return (
@@ -18,14 +21,14 @@ export default function ToastNotification({ toasts, onDismiss }) {
             )}
           </div>
           <div className="toast-body">
-            <strong>{toast.title}</strong>
-            <p>{toast.message}</p>
+            <strong>{t(toast.title)}</strong>
+            <p>{t(toast.message)}</p>
           </div>
           <button
             type="button"
             className="toast-close-btn"
             onClick={() => onDismiss(toast.id)}
-            aria-label="Dismiss toast"
+            aria-label={t('Dismiss toast')}
           >
             <i className="fa-solid fa-xmark"></i>
           </button>

@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { getTodayDate, getFutureDate } from '../utils/dateUtils';
+import { useOptionalLanguage } from './LanguageContext';
 import {
   calculateBadgeProgress,
   loadBadgeAchievements,
@@ -489,6 +490,12 @@ export const normalizeBooking = (b) => {
 
 // Own persistent travel state and derive badge, booking, and wishlist views.
 export const TravelProvider = ({ children }) => {
+  const langCtx = useOptionalLanguage();
+  const tr = useCallback((key, vars) => {
+    if (langCtx?.t) return langCtx.t(key, vars);
+    if (!vars) return key;
+    return String(key).replace(/\{(\w+)\}/g, (_, k) => (vars[k] !== undefined ? String(vars[k]) : `{${k}}`));
+  }, [langCtx]);
   const [activeUserEmail, setActiveUserEmail] = useState(getActiveUserEmail);
 
   // --- Wishlist State (scoped per active account) ---
@@ -736,7 +743,7 @@ export const TravelProvider = ({ children }) => {
         newlyUnlocked.forEach((id) => {
           const badge = merged.find((b) => b.id === id);
           if (badge) {
-            showToast(`🎉 Achievement Unlocked: ${badge.name}!`, 'success');
+            showToast(tr('🎉 Achievement Unlocked: {name}!', { name: tr(badge.name) }), 'success');
           }
         });
       }
@@ -752,7 +759,7 @@ export const TravelProvider = ({ children }) => {
     } catch (err) {
       console.error('Error recalculating badges:', err);
     }
-  }, [wishlistState, bookings, showToast]);
+  }, [wishlistState, bookings, showToast, tr]);
 
   const dismissBadgeUnlock = useCallback((badgeId) => {
     setBadgeUnlockQueue((queue) => queue.filter((id) => id !== badgeId));
@@ -807,7 +814,7 @@ export const TravelProvider = ({ children }) => {
             String(item.name || '').toLowerCase() !== String(destination.name || '').toLowerCase()
         )
       );
-      showToast(`Removed "${destination.name || destination.title}" from your Wishlist`, 'info');
+      showToast(tr('Removed "{name}" from your Wishlist', { name: tr(destination.name || destination.title) }), 'info');
     } else {
       const now = new Date();
       const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -852,9 +859,9 @@ export const TravelProvider = ({ children }) => {
         ownerEmail: getActiveUserEmail(),
         demoRecord: false
       }, ...prev]);
-      showToast(`Added "${normalizedItem.name}" to your Wishlist! ❤️`, 'success');
+      showToast(tr('Added "{name}" to your Wishlist! ❤️', { name: tr(normalizedItem.name) }), 'success');
     }
-  }, [isWishlisted, setWishlist, showToast]);
+  }, [isWishlisted, setWishlist, showToast, tr]);
 
   // Update a saved destination's visit state and clear its demo-only marker.
   const updateWishlistStatus = useCallback((id, newStatus) => {
@@ -871,8 +878,8 @@ export const TravelProvider = ({ children }) => {
       })
     );
     const label = newStatus.charAt(0).toUpperCase() + newStatus.slice(1);
-    showToast(`Marked destination as ${label}! ✨`, 'success');
-  }, [setWishlist, showToast]);
+    showToast(tr('Marked destination as {status}! ✨', { status: tr(label) }), 'success');
+  }, [setWishlist, showToast, tr]);
 
   // Remove a destination by its normalized ID.
   const removeFromWishlist = useCallback((id) => {
@@ -881,15 +888,15 @@ export const TravelProvider = ({ children }) => {
     const found = wishlist.find((i) => String(i.id).toLowerCase() === cleanId);
     setWishlist((prev) => prev.filter((item) => String(item.id).toLowerCase() !== cleanId));
     if (found) {
-      showToast(`Removed "${found.name}" from Wishlist`, 'info');
+      showToast(tr('Removed "{name}" from Wishlist', { name: tr(found.name) }), 'info');
     }
-  }, [wishlist, setWishlist, showToast]);
+  }, [wishlist, setWishlist, showToast, tr]);
 
   // Clear only wishlist records, leaving bookings and other user data intact.
   const clearWishlist = useCallback(() => {
     setWishlist([]);
-    showToast('Wishlist cleared', 'info');
-  }, [setWishlist, showToast]);
+    showToast(tr('Wishlist cleared'), 'info');
+  }, [setWishlist, showToast, tr]);
 
   // Booking Helpers
   // Persist a newly confirmed booking before publishing it to React state.
@@ -922,9 +929,9 @@ export const TravelProvider = ({ children }) => {
       throw error;
     }
     setBookings(updated);
-    showToast(`Reservation confirmed! Ref: ${newBooking.id} 🎉`, 'success');
+    showToast(tr('Reservation confirmed! Ref: {id} 🎉', { id: newBooking.id }), 'success');
     return newBooking;
-  }, [setBookings, setBookingStorageError, showToast]);
+  }, [setBookings, setBookingStorageError, showToast, tr]);
 
   // Update passenger details on the authoritative stored booking record.
   const updateBooking = useCallback((bookingId, updatedDetails) => {
@@ -994,7 +1001,7 @@ export const TravelProvider = ({ children }) => {
   const deleteBooking = useCallback((bookingId) => {
     const id = String(bookingId || '').trim();
     if (!id) {
-      showToast('Could not delete booking record: invalid booking ID', 'error');
+      showToast(tr('Could not delete booking record: invalid booking ID'), 'error');
       return false;
     }
     let current;
@@ -1002,32 +1009,32 @@ export const TravelProvider = ({ children }) => {
       current = loadBookingsFromStorage();
     } catch (error) {
       setBookingStorageError(error.message || 'Booking storage could not be read.');
-      showToast(`Could not delete booking record: ${error.message || 'storage is unavailable'}`, 'error');
+      showToast(tr('Could not delete booking record: {message}', { message: error.message || tr('storage is unavailable') }), 'error');
       return false;
     }
     const target = current.find((booking) => booking.id === id);
     if (!target) {
-      showToast('Could not delete booking record: booking was not found', 'error');
+      showToast(tr('Could not delete booking record: booking was not found'), 'error');
       return false;
     }
     try {
       ensureBookingOwnership(target);
     } catch (error) {
-      showToast(error.message, 'error');
+      showToast(tr(error.message), 'error');
       return false;
     }
     const remaining = current.filter((booking) => booking.id !== id);
     try {
       persistBookings(remaining);
       setBookings(remaining);
-      showToast('Booking record deleted', 'info');
+      showToast(tr('Booking record deleted'), 'info');
       return true;
     } catch (error) {
       setBookingStorageError(error.message || 'Booking storage could not be saved.');
-      showToast(`Could not delete booking record: ${error.message || 'storage is unavailable'}`, 'error');
+      showToast(tr('Could not delete booking record: {message}', { message: error.message || tr('storage is unavailable') }), 'error');
       return false;
     }
-  }, [setBookings, setBookingStorageError, showToast]);
+  }, [setBookings, setBookingStorageError, showToast, tr]);
 
   // Unified Trip Itinerary Actions
   const isInTripPlan = useCallback((category, rawIdOrTitle) => {
@@ -1041,7 +1048,7 @@ export const TravelProvider = ({ children }) => {
     const alreadyExists = currentPlan.items.some((item) => item.itemKey === itemPayload.itemKey);
 
     if (alreadyExists) {
-      showToast(`"${itemPayload.title}" is already in your trip itinerary`, 'info');
+      showToast(tr('"{title}" is already in your trip itinerary', { title: tr(itemPayload.title) }), 'info');
       return { added: false, reason: 'duplicate', item: itemPayload };
     }
 
@@ -1061,9 +1068,9 @@ export const TravelProvider = ({ children }) => {
       items: [...prev.items, itemPayload]
     }));
 
-    showToast(`Added "${itemPayload.title}" to your ${nextDestName} Trip Plan!`, 'success');
+    showToast(tr('Added "{title}" to your {dest} Trip Plan!', { title: tr(itemPayload.title), dest: tr(nextDestName) }), 'success');
     return { added: true, item: itemPayload };
-  }, [tripPlan, setTripPlan, showToast]);
+  }, [tripPlan, setTripPlan, showToast, tr]);
 
   const updateTripPlanDetails = useCallback((updates = {}) => {
     setTripPlan((prev) => ({
@@ -1097,17 +1104,17 @@ export const TravelProvider = ({ children }) => {
       items: prev.items.filter((i) => i.uid !== uid)
     }));
     if (target) {
-      showToast(`Removed "${target.title}" from trip itinerary`, 'info');
+      showToast(tr('Removed "{title}" from trip itinerary', { title: tr(target.title) }), 'info');
     }
-  }, [tripPlan.items, setTripPlan, showToast]);
+  }, [tripPlan.items, setTripPlan, showToast, tr]);
 
   const clearTripPlan = useCallback(() => {
     setTripPlan((prev) => ({
       ...createEmptyTripPlan(),
       startDate: prev.startDate
     }));
-    showToast('Trip itinerary cleared', 'info');
-  }, [setTripPlan, showToast]);
+    showToast(tr('Trip itinerary cleared'), 'info');
+  }, [setTripPlan, showToast, tr]);
 
   const contextValue = useMemo(() => ({
     wishlist,

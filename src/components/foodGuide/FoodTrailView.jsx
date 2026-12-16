@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react';
+import { useLanguage } from '../../context/LanguageContext';
 import { getTrailTemplates, getLoadedFoodDishes, FALLBACK_FOOD_IMG } from '../../data/foodGuideData';
 
 export default function FoodTrailView({
@@ -11,6 +12,7 @@ export default function FoodTrailView({
   savedTrails = [],
   onOpenSavedTrails
 }) {
+  const { t } = useLanguage();
   // Available templates for the current destination
   const destinationTemplates = useMemo(() => {
     const dishesSource = Array.isArray(allDishes) && allDishes.length > 0 ? allDishes : getLoadedFoodDishes();
@@ -114,7 +116,7 @@ export default function FoodTrailView({
   };
 
   return (
-    <div className="fg-trail-view-container" aria-label="Food Trail Experience">
+    <div className="fg-trail-view-container" aria-label={t('Food Trail Experience')}>
       {/* A. FOOD TRAIL HERO BANNER */}
       <section className="fg-trail-hero">
         <div 
@@ -126,15 +128,15 @@ export default function FoodTrailView({
         <div className="fg-trail-hero-inner">
           <div className="fg-trail-hero-badge">
             <span className="material-symbols-rounded" style={{ fontSize: '16px', color: '#C084FC' }}>route</span>
-            <span>CURATED GASTRONOMIC EXPEDITIONS</span>
+            <span>{t('CURATED GASTRONOMIC EXPEDITIONS')}</span>
           </div>
 
           <h2>
-            Culinary <span className="highlight">Food Trails</span> in {currentDestination?.name || 'Your Destination'}
+            {t('Culinary')} <span className="highlight">{t('Food Trails')}</span> {t('in')} {t(currentDestination?.name || 'Your Destination')}
           </h2>
 
           <p className="fg-trail-hero-desc">
-            Follow chef-designed walking paths through the most legendary kitchens, secret street stalls, and historic bakeries. Or customize your own bespoke route.
+            {t('Follow chef-designed walking paths through the most legendary kitchens, secret street stalls, and historic bakeries. Or customize your own bespoke route.')}
           </p>
 
           <div className="fg-trail-hero-actions">
@@ -142,10 +144,10 @@ export default function FoodTrailView({
               type="button"
               className="btn-create-trail-primary"
               onClick={onOpenCustomPlanner || onOpenTrailWizard}
-              title="Launch interactive Custom Trail Planner"
+              title={t('Launch interactive Custom Trail Planner')}
             >
               <i className="fa-solid fa-wand-magic-sparkles"></i>
-              <span>Create Your Own Trail</span>
+              <span>{t('Create Your Own Trail')}</span>
             </button>
 
             {savedTrails.length > 0 && (
@@ -155,7 +157,7 @@ export default function FoodTrailView({
                 onClick={onOpenSavedTrails}
               >
                 <i className="fa-solid fa-bookmark"></i>
-                <span>Saved Journeys ({savedTrails.length})</span>
+                <span>{t('Saved Journeys')} ({savedTrails.length})</span>
               </button>
             )}
           </div>
@@ -165,28 +167,28 @@ export default function FoodTrailView({
         <div className="fg-trail-hero-stats-floating">
           <div className="fg-hero-stat-item">
             <strong>{destinationTemplates.length}</strong>
-            <small>Curated Trails</small>
+            <small>{t('Curated Trails')}</small>
           </div>
           <div className="fg-hero-stat-sep" />
           <div className="fg-hero-stat-item">
             <strong>100%</strong>
-            <small>Mapped Stops</small>
+            <small>{t('Mapped Stops')}</small>
           </div>
           <div className="fg-hero-stat-sep" />
           <div className="fg-hero-stat-item">
-            <strong>Interactive</strong>
-            <small>Live Map Ready</small>
+            <strong>{t('Interactive')}</strong>
+            <small>{t('Live Map Ready')}</small>
           </div>
         </div>
       </section>
 
       {/* B. SEARCH AND CATEGORY FILTERS */}
-      <section className="fg-trail-filter-bar" aria-label="Trail Filters">
+      <section className="fg-trail-filter-bar" aria-label={t('Trail Filters')}>
         <div className="fg-trail-search-box">
           <i className="fa-solid fa-magnifying-glass"></i>
           <input
             type="text"
-            placeholder="Search trails by dish, restaurant, neighborhood, or theme..."
+            placeholder={t('Search trails by dish, restaurant, neighborhood, or theme...')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
@@ -213,7 +215,7 @@ export default function FoodTrailView({
                 onClick={() => setCategoryFilter(cat.id)}
               >
                 <i className={`fa-solid ${cat.icon}`}></i>
-                <span>{cat.label}</span>
+                <span>{t(cat.label)}</span>
               </button>
             );
           })}
@@ -225,25 +227,25 @@ export default function FoodTrailView({
             className="fg-trail-select-mini"
             value={budgetFilter}
             onChange={(e) => setBudgetFilter(e.target.value)}
-            aria-label="Filter by estimated budget"
+            aria-label={t('Filter by estimated budget')}
           >
-            <option value="all">Any Budget</option>
-            <option value="budget">Budget (≤ ₹600)</option>
-            <option value="moderate">Moderate (₹600 - ₹1,400)</option>
-            <option value="premium">Fine Dining (&gt; ₹1,400)</option>
+            <option value="all">{t('Any Budget')}</option>
+            <option value="budget">{t('Budget (≤ ₹600)')}</option>
+            <option value="moderate">{t('Moderate (₹600 - ₹1,400)')}</option>
+            <option value="premium">{t('Fine Dining (> ₹1,400)')}</option>
           </select>
 
           <select
             className="fg-trail-select-mini"
             value={mealTypeFilter}
             onChange={(e) => setMealTypeFilter(e.target.value)}
-            aria-label="Filter by meal period"
+            aria-label={t('Filter by meal period')}
           >
-            <option value="all">Any Pacing / Time</option>
-            <option value="Morning">Morning &amp; Breakfast</option>
-            <option value="Lunch">Lunch Feasts</option>
-            <option value="Evening">Evening Snacks &amp; Sunset</option>
-            <option value="Night">Dinner &amp; Late Night</option>
+            <option value="all">{t('Any Pacing / Time')}</option>
+            <option value="Morning">{t('Morning & Breakfast')}</option>
+            <option value="Lunch">{t('Lunch Feasts')}</option>
+            <option value="Evening">{t('Evening Snacks & Sunset')}</option>
+            <option value="Night">{t('Dinner & Late Night')}</option>
           </select>
 
           {isAnyFilterActive && (
@@ -252,7 +254,7 @@ export default function FoodTrailView({
               className="btn-trail-reset-filters"
               onClick={handleResetFilters}
             >
-              Reset Filters
+              {t('Reset Filters')}
             </button>
           )}
         </div>
@@ -262,14 +264,14 @@ export default function FoodTrailView({
       <section className="fg-popular-trails-section">
         <div className="fg-section-header">
           <div className="fg-section-title-wrap">
-            <p className="eyebrow">POPULAR CURATED ROUTES</p>
-            <h3>Signature Food Trails in {currentDestination?.name} {currentDestination?.flag}</h3>
+            <p className="eyebrow">{t('POPULAR CURATED ROUTES')}</p>
+            <h3>{t('Signature Food Trails in')} {t(currentDestination?.name)} {currentDestination?.flag}</h3>
             <p className="subtitle">
-              Select a trail to inspect each stop, review travel legs, or plot live on the interactive map.
+              {t('Select a trail to inspect each stop, review travel legs, or plot live on the interactive map.')}
             </p>
           </div>
           <div className="fg-results-count">
-            Showing <strong>{filteredTemplates.length}</strong> {filteredTemplates.length === 1 ? 'trail' : 'trails'}
+            {t('phrases.Showing', 'Showing')} <strong>{filteredTemplates.length}</strong> {filteredTemplates.length === 1 ? t('trail') : t('trails')}
           </div>
         </div>
 
@@ -306,7 +308,7 @@ export default function FoodTrailView({
                       }}
                     />
                     <div className="fg-trail-card-tag-pill">
-                      <span>✦ {trail.totalStops} Stops</span>
+                      <span>✦ {t('{count} Stops', { count: trail.totalStops })}</span>
                     </div>
 
                     <button
@@ -316,25 +318,25 @@ export default function FoodTrailView({
                         e.stopPropagation();
                         onSaveTrail(trail);
                       }}
-                      title={isSaved ? 'Trail Saved' : 'Save this trail'}
+                      title={isSaved ? t('Trail Saved') : t('Save this trail')}
                     >
                       <i className={`fa-${isSaved ? 'solid' : 'regular'} fa-bookmark`}></i>
                     </button>
                   </div>
 
                   <div className="fg-trail-card-content">
-                    <h4>{trail.name}</h4>
-                    <p className="fg-trail-tagline">{trail.tagline}</p>
+                    <h4>{t(trail.name)}</h4>
+                    <p className="fg-trail-tagline">{t(trail.tagline)}</p>
 
                     <div className="fg-trail-card-meta-chips">
                       <span className="fg-trail-meta-pill">
-                        <i className="fa-solid fa-clock"></i> {trail.estimatedHours}
+                        <i className="fa-solid fa-clock"></i> {t(trail.estimatedHours)}
                       </span>
                       <span className="fg-trail-meta-pill">
-                        <i className="fa-solid fa-person-walking"></i> {trail.approxDistance}
+                        <i className="fa-solid fa-person-walking"></i> {t(trail.approxDistance)}
                       </span>
                       <span className="fg-trail-meta-pill budget">
-                        <i className="fa-solid fa-indian-rupee-sign"></i> ₹{trail.totalBudget} / person
+                        <i className="fa-solid fa-indian-rupee-sign"></i> ₹{trail.totalBudget} / {t('person')}
                       </span>
                     </div>
 
@@ -342,7 +344,7 @@ export default function FoodTrailView({
                       <div className="fg-trail-highlights">
                         {trail.highlights.map((h, i) => (
                           <span key={i} className="fg-trail-hl-badge">
-                            ✓ {h}
+                            ✓ {t(h)}
                           </span>
                         ))}
                       </div>
@@ -358,7 +360,7 @@ export default function FoodTrailView({
                           setActiveStopIndex(0);
                         }}
                       >
-                        <span>{isSelected ? 'Viewing Stops Below' : 'View Trail Stops'}</span>
+                        <span>{isSelected ? t('Viewing Stops Below') : t('View Trail Stops')}</span>
                         <i className="fa-solid fa-arrow-down"></i>
                       </button>
 
@@ -369,10 +371,10 @@ export default function FoodTrailView({
                           e.stopPropagation();
                           onOpenInMap(trail.stops, currentDestination);
                         }}
-                        title="Plot all stops directly on Travio Map"
+                        title={t('Plot all stops directly on Travio Map')}
                       >
                         <i className="fa-solid fa-map-location-dot"></i>
-                        <span>Open in Map</span>
+                        <span>{t('Open in Map')}</span>
                       </button>
                     </div>
                   </div>
@@ -383,14 +385,14 @@ export default function FoodTrailView({
         ) : (
           <div className="fg-empty-state">
             <i className="fa-solid fa-route fg-empty-icon"></i>
-            <h3>No curated trails match your filters</h3>
-            <p>Try resetting filters or build a brand-new custom route for {currentDestination?.name}.</p>
+            <h3>{t('No curated trails match your filters')}</h3>
+            <p>{t('Try resetting filters or build a brand-new custom route for {name}.', { name: t(currentDestination?.name) })}</p>
             <button
               type="button"
               className="btn-launch-trail"
               onClick={handleResetFilters}
             >
-              Reset Filters
+              {t('Reset Filters')}
             </button>
           </div>
         )}
@@ -403,10 +405,10 @@ export default function FoodTrailView({
             <div className="fg-detail-title-block">
               <div className="fg-detail-badge">
                 <span className="trail-sparkle">✦</span>
-                <span>SELECTED ITINERARY</span>
+                <span>{t('SELECTED ITINERARY')}</span>
               </div>
-              <h3>{activeTrail.name}</h3>
-              <p>{activeTrail.tagline}</p>
+              <h3>{t(activeTrail.name)}</h3>
+              <p>{t(activeTrail.tagline)}</p>
             </div>
 
             <div className="fg-detail-header-actions">
@@ -414,30 +416,30 @@ export default function FoodTrailView({
                 type="button"
                 className="btn-launch-map-primary"
                 onClick={() => onOpenInMap(activeTrail.stops, currentDestination)}
-                title="Plot this entire trail on Travio's interactive map"
+                title={t("Plot this entire trail on Travio's interactive map")}
               >
                 <i className="fa-solid fa-map-location-dot"></i>
-                <span>Open in Map</span>
+                <span>{t('Open in Map')}</span>
               </button>
 
               <button
                 type="button"
                 className="btn-customize-trail-action"
                 onClick={() => (onOpenCustomPlanner ? onOpenCustomPlanner() : onOpenTrailWizard())}
-                title="Customize stops, add more dishes or change order"
+                title={t('Customize stops, add more dishes or change order')}
               >
                 <i className="fa-solid fa-sliders"></i>
-                <span>Customize in Planner</span>
+                <span>{t('Customize in Planner')}</span>
               </button>
 
               <button
                 type="button"
                 className={`btn-save-itinerary-action ${isTrailSaved(activeTrail.id) ? 'saved' : ''}`}
                 onClick={() => onSaveTrail(activeTrail)}
-                title="Save to your Food Journeys"
+                title={t('Save to your Food Journeys')}
               >
                 <i className={`fa-${isTrailSaved(activeTrail.id) ? 'solid' : 'regular'} fa-bookmark`}></i>
-                <span>{isTrailSaved(activeTrail.id) ? 'Saved' : 'Save Trail'}</span>
+                <span>{isTrailSaved(activeTrail.id) ? t('Saved') : t('Save Trail')}</span>
               </button>
             </div>
           </div>
@@ -445,20 +447,20 @@ export default function FoodTrailView({
           {/* Quick Metrics Bar */}
           <div className="fg-trail-quick-metrics">
             <div className="metric-box">
-              <span className="lbl">Total Stops</span>
-              <span className="val purple">{activeTrail.stops.length} Venues</span>
+              <span className="lbl">{t('Total Stops')}</span>
+              <span className="val purple">{activeTrail.stops.length} {t('Venues')}</span>
             </div>
             <div className="metric-box">
-              <span className="lbl">Estimated Budget</span>
-              <span className="val green">₹{activeTrail.totalBudget} / person</span>
+              <span className="lbl">{t('Estimated Budget')}</span>
+              <span className="val green">₹{activeTrail.totalBudget} / {t('person')}</span>
             </div>
             <div className="metric-box">
-              <span className="lbl">Total Distance</span>
-              <span className="val">{activeTrail.approxDistance}</span>
+              <span className="lbl">{t('Total Distance')}</span>
+              <span className="val">{t(activeTrail.approxDistance)}</span>
             </div>
             <div className="metric-box">
-              <span className="lbl">Suggested Duration</span>
-              <span className="val">{activeTrail.estimatedHours}</span>
+              <span className="lbl">{t('Suggested Duration')}</span>
+              <span className="val">{t(activeTrail.estimatedHours)}</span>
             </div>
           </div>
 
@@ -488,7 +490,7 @@ export default function FoodTrailView({
                     <div className="fg-stop-photo-box">
                       <img
                         src={stop.dishImage || FALLBACK_FOOD_IMG}
-                        alt={stop.dishName}
+                        alt={t(stop.dishName)}
                         onError={(e) => {
                           e.currentTarget.onerror = null;
                           e.currentTarget.src = FALLBACK_FOOD_IMG;
@@ -498,31 +500,31 @@ export default function FoodTrailView({
 
                     <div className="fg-stop-details-col">
                       <div className="fg-stop-primary-row">
-                        <h4>{stop.restaurantName}</h4>
-                        <span className="fg-stop-meal-tag">{stop.mealType || 'Specialty'}</span>
+                        <h4>{t(stop.restaurantName)}</h4>
+                        <span className="fg-stop-meal-tag">{t(stop.mealType || 'Specialty')}</span>
                       </div>
 
                       <div className="fg-stop-must-try">
                         <span className="sparkle-icon">✨</span>
-                        <strong>Must Try:</strong>
-                        <span className="dish-highlight-name">{stop.dishName}</span>
+                        <strong>{t('Must Try:')}</strong>
+                        <span className="dish-highlight-name">{t(stop.dishName)}</span>
                       </div>
 
                       <p className="fg-stop-address-line">
                         <i className="fa-solid fa-location-dot"></i>
-                        <span>{stop.address || stop.neighborhood}</span>
+                        <span>{t(stop.address || stop.neighborhood)}</span>
                       </p>
 
                       <div className="fg-stop-meta-line">
                         <span className="fg-stop-time-badge">
-                          <i className="fa-regular fa-clock"></i> Suggested: {stop.suggestedTime}
+                          <i className="fa-regular fa-clock"></i> {t('Suggested:')} {t(stop.suggestedTime)}
                         </span>
                         <span className="fg-stop-price-badge">
-                          <i className="fa-solid fa-tag"></i> {stop.priceEstimate}
+                          <i className="fa-solid fa-tag"></i> {t(stop.priceEstimate)}
                         </span>
                         {stop.notes && (
                           <span className="fg-stop-notes-badge">
-                            💡 {stop.notes}
+                            💡 {t(stop.notes)}
                           </span>
                         )}
                       </div>
@@ -537,10 +539,10 @@ export default function FoodTrailView({
                           e.stopPropagation();
                           onOpenInMap([stop], currentDestination);
                         }}
-                        title={`View ${stop.restaurantName} on map`}
+                        title={t('View {name} on map', { name: t(stop.restaurantName) })}
                       >
                         <i className="fa-solid fa-location-crosshairs"></i>
-                        <span>See on Map</span>
+                        <span>{t('See on Map')}</span>
                       </button>
                     </div>
                   </div>
@@ -556,11 +558,11 @@ export default function FoodTrailView({
         <div className="fg-create-banner-content">
           <div className="fg-create-badge">
             <span>✨</span>
-            <span>BUILD BESPOKE EXPERIENCES</span>
+            <span>{t('BUILD BESPOKE EXPERIENCES')}</span>
           </div>
-          <h3>Want to Design Your Own Food Trail?</h3>
+          <h3>{t('Want to Design Your Own Food Trail?')}</h3>
           <p>
-            Pick any combination of iconic dishes, choose your transportation mode, set your dining pace, and let Travio generate the optimal multi-stop walking route.
+            {t('Pick any combination of iconic dishes, choose your transportation mode, set your dining pace, and let Travio generate the optimal multi-stop walking route.')}
           </p>
           <button
             type="button"
@@ -568,7 +570,7 @@ export default function FoodTrailView({
             onClick={onOpenCustomPlanner || onOpenTrailWizard}
           >
             <i className="fa-solid fa-wand-magic-sparkles"></i>
-            <span>Launch Food Trail Planner</span>
+            <span>{t('Launch Food Trail Planner')}</span>
           </button>
         </div>
       </section>

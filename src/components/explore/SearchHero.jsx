@@ -96,15 +96,15 @@ export default function SearchHero({
 
         {/* Dynamic Sliding Slogan */}
         <p className="hero-main-subtitle hero-sliding-slogan" key={sloganIndex}>
-          {SLOGANS[sloganIndex]}
+          {t(SLOGANS[sloganIndex])}
         </p>
 
         {/* Current Slide Location Badge */}
         <div className="hero-slide-location-pill">
           <i className="fa-solid fa-location-dot"></i>
-          <span>{HERO_SLIDES[currentSlide].location}</span>
+          <span>{t(HERO_SLIDES[currentSlide].location)}</span>
           <span style={{ opacity: 0.6 }}>•</span>
-          <span style={{ fontStyle: 'italic', opacity: 0.9 }}>{HERO_SLIDES[currentSlide].tagline}</span>
+          <span style={{ fontStyle: 'italic', opacity: 0.9 }}>{t(HERO_SLIDES[currentSlide].tagline)}</span>
         </div>
       </div>
 
@@ -119,15 +119,15 @@ export default function SearchHero({
             placeholder={t('explore.searchPlaceholder', 'Search destinations, countries, attractions...')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            aria-label="Search destinations"
+            aria-label={t('Search destinations')}
           />
           {searchQuery && (
             <button 
               type="button"
               className="search-clear-btn" 
               onClick={() => setSearchQuery('')}
-              title="Clear search"
-              aria-label="Clear search"
+              title={t('Clear search')}
+              aria-label={t('Clear search')}
             >
               <i className="fa-solid fa-xmark"></i>
             </button>
@@ -139,7 +139,7 @@ export default function SearchHero({
           type="button"
           className={`hero-action-btn btn-filter ${activeFilterCount > 0 ? 'has-active' : ''}`}
           onClick={onOpenFilters}
-          title="Open Filter Modal"
+          title={t('Open Filter Modal')}
         >
           <i className="fa-solid fa-sliders"></i>
           <span>{t('explore.filters', 'Filters')}</span>
@@ -153,7 +153,7 @@ export default function SearchHero({
           type="button"
           className="hero-action-btn btn-surprise"
           onClick={onSurpriseMe}
-          title="Pick a random dream destination"
+          title={t('Pick a random dream destination')}
         >
           <span>{t('explore.surpriseMe', '✨ Surprise Me')}</span>
         </button>
@@ -171,7 +171,7 @@ export default function SearchHero({
               className={`quick-chip ${isActive ? 'active' : ''}`}
               onClick={() => onChipClick(chip)}
             >
-              {chip}
+              {t(chip)}
             </button>
           );
         })}
@@ -188,7 +188,7 @@ export default function SearchHero({
               setCurrentSlide(i);
               setSloganIndex(i % SLOGANS.length);
             }}
-            aria-label={`Slide to image ${i + 1}`}
+            aria-label={t('Slide to image {index}', { index: i + 1 })}
           />
         ))}
       </div>

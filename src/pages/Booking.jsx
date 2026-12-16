@@ -67,10 +67,10 @@ export default function Booking({ initialCategory = 'MOVE', initialTransport = '
         rating: newBooking.rating || undefined,
         totalCost: newBooking.amountPaid
       });
-      addToast('Reservation Confirmed! 🎉', `PNR ${newBooking.pnr} issued. E-ticket ready!`, 'success');
+      addToast(t('Reservation Confirmed! 🎉'), t('PNR {pnr} issued. E-ticket ready!', { pnr: newBooking.pnr }), 'success');
       return true;
     } catch (error) {
-      addToast('Booking could not be saved', error.message || 'Please try again.', 'error');
+      addToast(t('Booking could not be saved'), t(error.message || 'Please try again.'), 'error');
       return false;
     }
   };
@@ -92,16 +92,16 @@ export default function Booking({ initialCategory = 'MOVE', initialTransport = '
               <Link
                 to="/trip-planner"
                 className="btn-my-bookings-trigger"
-                title="Open Unified Trip Planner"
+                title={t('Open Unified Trip Planner')}
               >
                 <span className="material-symbols-rounded" style={{ fontSize: '18px' }}>luggage</span>
-                <span>Trip Plan{travelContext?.tripItemsCount > 0 ? ` (${travelContext.tripItemsCount})` : ''}</span>
+                <span>{t('Trip Plan')}{travelContext?.tripItemsCount > 0 ? ` (${travelContext.tripItemsCount})` : ''}</span>
               </Link>
 
               <Link
                 to="/bookings"
                 className="btn-my-bookings-trigger"
-                title="Open My Bookings"
+                title={t('Open My Bookings')}
               >
                 <i className="fa-solid fa-suitcase-rolling"></i>
                 <span>{t('nav.myBookings', 'My Bookings')}</span>

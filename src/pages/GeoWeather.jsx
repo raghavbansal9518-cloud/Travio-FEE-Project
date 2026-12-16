@@ -128,7 +128,7 @@ function MapModalController({ center, zoom, onLocationSelect, trailStops = [] })
 }
 
 const GeoWeather = () => {
-  const { t, language } = useLanguage();
+  const { t, language, locale } = useLanguage();
   const { showToast } = useTravel();
   const routerLocation = useLocation();
 
@@ -279,7 +279,7 @@ const GeoWeather = () => {
       setWeatherData(data);
     } catch (error) {
       console.error('Error fetching weather:', error);
-      setFetchError('Unable to fetch weather data. Please check your internet connection.');
+      setFetchError(t('Unable to fetch weather data. Please check your internet connection.'));
     } finally {
       setLoading(false);
     }
@@ -291,7 +291,7 @@ const GeoWeather = () => {
   };
 
   const renderLocationHeadline = () => {
-    const city = location.name.split(',')[0].trim();
+    const city = t(location.name.split(',')[0].trim());
     if (language === 'ja') return `${city}の現在気象`;
     if (language === 'es') return `en ${city}`;
     if (language === 'fr') return `à ${city}`;
@@ -351,11 +351,11 @@ const GeoWeather = () => {
         setIsSearchOpen(false);
         setSearchQuery('');
       } else {
-        showToast('Location not found. Please try a different city name.', 'info');
+        showToast(t('Location not found. Please try a different city name.'), 'info');
       }
     } catch (err) {
       console.error('Geocoding error', err);
-      showToast('Error searching location. Please check your internet connection.', 'error');
+      showToast(t('Error searching location. Please check your internet connection.'), 'error');
     }
   };
 
@@ -549,7 +549,7 @@ const GeoWeather = () => {
                 boxShadow: '0 4px 16px rgba(0,0,0,0.4)'
               }}>
                 <span style={{ color: '#C084FC', fontSize: '16px' }}>🗺️</span>
-                <span>{trailInfo.trailName}</span>
+                <span>{t(trailInfo.trailName)}</span>
                 <span style={{ background: '#7C3AED', padding: '2px 8px', borderRadius: '8px', fontSize: '11px', color: '#fff' }}>
                   {validTrailStops.length} {validTrailStops.length === 1 ? t('weather.stop', 'Stop') : t('weather.stops', 'Stops')}
                 </span>
@@ -578,7 +578,7 @@ const GeoWeather = () => {
                         {stop.dishImage && (
                           <img
                             src={stop.dishImage}
-                            alt={stop.dishName || 'Dish'}
+                            alt={t(stop.dishName || 'Dish')}
                             style={{ width: '100%', height: '85px', objectFit: 'cover', borderRadius: '8px', marginBottom: '6px' }}
                           />
                         )}
@@ -586,26 +586,26 @@ const GeoWeather = () => {
                           {t('weather.stop', 'Stop')} {stop.stopNumber || i + 1}
                         </div>
                         <div style={{ fontWeight: 700, fontSize: '14px', margin: '2px 0' }}>
-                          {stop.restaurantName || stop.dishName}
+                          {t(stop.restaurantName || stop.dishName)}
                         </div>
                         {stop.dishName && stop.restaurantName && stop.dishName !== stop.restaurantName && (
                           <div style={{ fontSize: '12px', color: '#4B5563', marginBottom: '4px' }}>
-                            ✨ {t('weather.mustOrder', 'Must Order')}: <strong>{stop.dishName}</strong>
+                            ✨ {t('weather.mustOrder', 'Must Order')}: <strong>{t(stop.dishName)}</strong>
                           </div>
                         )}
                         {stop.address && (
                           <div style={{ fontSize: '11px', color: '#6B7280', marginTop: '2px' }}>
-                            📍 {stop.address}
+                            📍 {t(stop.address)}
                           </div>
                         )}
                         {stop.priceEstimate && (
                           <div style={{ fontSize: '12px', color: '#059669', fontWeight: 700, marginTop: '4px' }}>
-                            {stop.priceEstimate}
+                            {t(stop.priceEstimate)}
                           </div>
                         )}
                         {stop.notes && (
                           <div style={{ fontSize: '11px', color: '#8B5CF6', marginTop: '2px', fontStyle: 'italic' }}>
-                            💡 {stop.notes}
+                            💡 {t(stop.notes)}
                           </div>
                         )}
                       </div>
@@ -710,7 +710,7 @@ const GeoWeather = () => {
                 <ChangeView center={[location.lat, location.lon]} zoom={validTrailStops.length > 0 ? 12 : 10} />
               </MapContainer>
             </div>
-            <div className="map-footer-label">{location.name.split(',')[0]}</div>
+            <div className="map-footer-label">{t(location.name.split(',')[0])}</div>
           </div>
         </div>
 
@@ -719,7 +719,7 @@ const GeoWeather = () => {
           <div className="gw-topbar">
             <div className="location-info">
               <span className="material-symbols-rounded">location_on</span>
-              <span>{location.name} ( {new Date().toLocaleDateString(getLocale(language), { weekday: 'long', month: 'long', day: 'numeric' })} )</span>
+              <span>{t(location.name)} ( {new Date().toLocaleDateString(locale || getLocale(language), { weekday: 'long', month: 'long', day: 'numeric' })} )</span>
             </div>
             <div className="topbar-actions">
               {isSearchOpen ? (
@@ -731,8 +731,8 @@ const GeoWeather = () => {
                     placeholder={t('weather.searchCityPlaceholder', 'Search city...')} 
                     autoFocus
                   />
-                  <button type="submit" className="icon-btn" title="Search"><span className="material-symbols-rounded">search</span></button>
-                  <button type="button" onClick={() => setIsSearchOpen(false)} className="icon-btn" title="Close"><span className="material-symbols-rounded">close</span></button>
+                  <button type="submit" className="icon-btn" title={t('Search')}><span className="material-symbols-rounded">search</span></button>
+                  <button type="button" onClick={() => setIsSearchOpen(false)} className="icon-btn" title={t('Close')}><span className="material-symbols-rounded">close</span></button>
                 </form>
               ) : (
                 <button className="icon-btn search-btn" onClick={() => setIsSearchOpen(true)} title={t('weather.searchCity', 'Search city')}>
@@ -785,7 +785,7 @@ const GeoWeather = () => {
                         <span className="r-temp">{city.temp}&deg;</span>
                       </div>
                       <div className="r-card-bottom">
-                        <div className="r-name">{city.name.split(',')[0]}</div>
+                        <div className="r-name">{t(city.name.split(',')[0])}</div>
                         <div className="r-desc">{translateCondition(city.desc)}</div>
                       </div>
                     </div>

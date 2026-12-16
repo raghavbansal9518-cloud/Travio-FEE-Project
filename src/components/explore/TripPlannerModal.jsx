@@ -88,13 +88,13 @@ export default function TripPlannerModal({ destination, isOpen, onClose }) {
 
   return (
     <div className="planner-modal-backdrop" onClick={onClose}>
-      <div className="planner-modal-dialog" role="dialog" aria-modal="true" aria-label={`Plan Trip to ${destination.name}`} onClick={(e) => e.stopPropagation()}>
+      <div className="planner-modal-dialog" role="dialog" aria-modal="true" aria-label={`${t('phrases.Plan Trip to', 'Plan Trip to')} ${t(destination.name)}`} onClick={(e) => e.stopPropagation()}>
         <div className="filter-modal-header">
           <div className="filter-modal-title">
             <i className="fa-solid fa-plane-departure" style={{ color: '#38bdf8' }}></i>
-            <span>{t('phrases.Plan Trip to', 'Plan Trip to')} {destination.name} {destination.flag}</span>
+            <span>{t('phrases.Plan Trip to', 'Plan Trip to')} {t(destination.name)} {destination.flag}</span>
           </div>
-          <button type="button" className="filter-modal-close" onClick={onClose} aria-label="Close modal">
+          <button type="button" className="filter-modal-close" onClick={onClose} aria-label={t('Close modal')}>
             <i className="fa-solid fa-xmark"></i>
           </button>
         </div>
@@ -120,11 +120,11 @@ export default function TripPlannerModal({ destination, isOpen, onClose }) {
                 value={durationDays}
                 onChange={(e) => setDurationDays(Number(e.target.value))}
               >
-                <option value={3}>3 Days / 2 Nights (Weekend Escape)</option>
-                <option value={5}>5 Days / 4 Nights (Standard Gateway)</option>
-                <option value={7}>7 Days / 6 Nights (Week Long Expedition)</option>
-                <option value={10}>10 Days / 9 Nights (In-Depth Adventure)</option>
-                <option value={14}>14 Days / 13 Nights (Grand Tour)</option>
+                <option value={3}>{t('3 Days / 2 Nights (Weekend Escape)')}</option>
+                <option value={5}>{t('5 Days / 4 Nights (Standard Gateway)')}</option>
+                <option value={7}>{t('7 Days / 6 Nights (Week Long Expedition)')}</option>
+                <option value={10}>{t('10 Days / 9 Nights (In-Depth Adventure)')}</option>
+                <option value={14}>{t('14 Days / 13 Nights (Grand Tour)')}</option>
               </select>
             </div>
 
@@ -135,11 +135,11 @@ export default function TripPlannerModal({ destination, isOpen, onClose }) {
                 value={travelers}
                 onChange={(e) => setTravelers(Number(e.target.value))}
               >
-                <option value={1}>1 Solo Explorer</option>
-                <option value={2}>2 Travelers (Couple/Friends)</option>
-                <option value={3}>3 Travelers</option>
-                <option value={4}>4 Travelers (Family Group)</option>
-                <option value={6}>6+ Group Expedition</option>
+                <option value={1}>{t('1 Solo Explorer')}</option>
+                <option value={2}>{t('2 Travelers (Couple/Friends)')}</option>
+                <option value={3}>{t('3 Travelers')}</option>
+                <option value={4}>{t('4 Travelers (Family Group)')}</option>
+                <option value={6}>{t('6+ Group Expedition')}</option>
               </select>
             </div>
 
@@ -150,9 +150,9 @@ export default function TripPlannerModal({ destination, isOpen, onClose }) {
                 value={travelStyle}
                 onChange={(e) => setTravelStyle(e.target.value)}
               >
-                <option value="budget">Backpacker / Boutique Eco Lodges (₹)</option>
-                <option value="comfort">Comfort 4-Star Resorts & Villas (₹₹)</option>
-                <option value="luxury">Ultra-Luxury 5-Star Sanctuary & Butler (₹₹₹)</option>
+                <option value="budget">{t('Backpacker / Boutique Eco Lodges (₹)')}</option>
+                <option value="comfort">{t('Comfort 4-Star Resorts & Villas (₹₹)')}</option>
+                <option value="luxury">{t('Ultra-Luxury 5-Star Sanctuary & Butler (₹₹₹)')}</option>
               </select>
             </div>
 
@@ -161,7 +161,7 @@ export default function TripPlannerModal({ destination, isOpen, onClose }) {
               <input 
                 type="text" 
                 className="planner-text-field" 
-                placeholder="e.g. Vegetarian meals, sea-view room, rental car..."
+                placeholder={t('e.g. Vegetarian meals, sea-view room, rental car...')}
                 value={specialNotes}
                 onChange={(e) => setSpecialNotes(e.target.value)}
               />
@@ -182,7 +182,7 @@ export default function TripPlannerModal({ destination, isOpen, onClose }) {
 
           <div className="filter-modal-footer" style={{ flexWrap: 'wrap', gap: '8px' }}>
             <button type="button" className="btn-glass" onClick={onClose}>
-              Cancel
+              {t('common.cancel', 'Cancel')}
             </button>
             <button
               type="button"
@@ -198,12 +198,12 @@ export default function TripPlannerModal({ destination, isOpen, onClose }) {
                   durationDays,
                   travelers
                 });
-                showToast(`Updated trip dates for ${destination.name}! Select hotels or activities to add.`, 'success');
+                showToast(t('Updated trip dates for {name}! Select hotels or activities to add.', { name: t(destination.name) }), 'success');
                 onClose();
                 navigate('/trip-planner');
               }}
             >
-              <span>Open Unified Itinerary</span>
+              <span>{t('Open Unified Itinerary')}</span>
             </button>
             <button type="submit" className="btn-primary" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
               <i className="fa-solid fa-lock"></i>

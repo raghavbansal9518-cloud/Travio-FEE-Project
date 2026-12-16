@@ -99,7 +99,7 @@ export default function BookingsPage({ embedded = false, onBookNewTrip }) {
     deleteBooking,
     showToast
   } = useTravel();
-  const { t } = useLanguage();
+  const { t, formatDate } = useLanguage();
   const bookings = useMemo(() => (Array.isArray(rawBookings) ? rawBookings : []), [rawBookings]);
 
   const [activeTab, setActiveTab] = useState('confirmed'); // 'all' | 'confirmed' | 'cancelled'
@@ -136,19 +136,19 @@ export default function BookingsPage({ embedded = false, onBookNewTrip }) {
     try {
       refreshBookings();
     } catch (error) {
-      showToast(`Could not refresh bookings: ${error.message || 'storage is unavailable'}`, 'error');
+      showToast(t('Could not refresh bookings: {message}', { message: error.message || t('storage is unavailable') }), 'error');
     }
     // Re-read persisted records when the user returns to this browser tab.
     const refreshOnFocus = () => {
       try {
         refreshBookings();
       } catch (error) {
-        showToast(`Could not refresh bookings: ${error.message || 'storage is unavailable'}`, 'error');
+        showToast(t('Could not refresh bookings: {message}', { message: error.message || t('storage is unavailable') }), 'error');
       }
     };
     window.addEventListener('focus', refreshOnFocus);
     return () => window.removeEventListener('focus', refreshOnFocus);
-  }, [refreshBookings, showToast]);
+  }, [refreshBookings, showToast, t]);
 
   // Apply status, category, and search filters to the latest shared booking list.
   const filteredBookings = useMemo(() => {
@@ -208,7 +208,7 @@ export default function BookingsPage({ embedded = false, onBookNewTrip }) {
     if (navigator.clipboard) {
       navigator.clipboard.writeText(refId);
       setCopiedRef(true);
-      showToast?.(`Reference #${refId} copied to clipboard! 📋`, 'info');
+      showToast?.(t('Reference #{id} copied to clipboard! 📋', { id: refId }), 'info');
       if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
       copyTimerRef.current = setTimeout(() => setCopiedRef(false), 2400);
     }
@@ -235,14 +235,14 @@ export default function BookingsPage({ embedded = false, onBookNewTrip }) {
             flexWrap: 'wrap'
           }}
         >
-          <span>Booking data could not be synchronized: {bookingStorageError}</span>
+          <span>{t('Booking data could not be synchronized: {error}', { error: bookingStorageError })}</span>
           <button
             type="button"
             onClick={() => {
               try {
                 refreshBookings?.();
               } catch (error) {
-                showToast(`Could not refresh bookings: ${error.message || 'storage is unavailable'}`, 'error');
+                showToast(t('Could not refresh bookings: {message}', { message: error.message || t('storage is unavailable') }), 'error');
               }
             }}
             style={{
@@ -254,7 +254,7 @@ export default function BookingsPage({ embedded = false, onBookNewTrip }) {
               cursor: 'pointer'
             }}
           >
-            Retry
+            {t('Retry')}
           </button>
         </div>
       )}
@@ -269,7 +269,9 @@ export default function BookingsPage({ embedded = false, onBookNewTrip }) {
             <div className="bookings-title-row">
               <h1 className="bookings-main-title">{t('booking.myBookings', 'My Booked Journeys')}</h1>
               <span className="bookings-active-counter">
-                {confirmedCount} Confirmed {confirmedCount === 1 ? 'Trip' : 'Trips'}
+                {confirmedCount === 1
+                  ? t('{count} Confirmed Trip', { count: confirmedCount })
+                  : t('{count} Confirmed Trips', { count: confirmedCount })}
               </span>
             </div>
             <p className="bookings-hero-desc">
@@ -346,7 +348,7 @@ export default function BookingsPage({ embedded = false, onBookNewTrip }) {
               <i className="fa-solid fa-shield-halved"></i>
             </div>
             <div>
-              <span className="kpi-label">Travio Guarantee</span>
+              <span className="kpi-label">{t('Travio Guarantee')}</span>
               <div style={{ fontSize: '1.05rem', fontWeight: 700, color: '#f43f5e', marginTop: '4px' }}>
                 {t('100% Verified Passes', '100% Verified Passes')}
               </div>
@@ -372,7 +374,7 @@ export default function BookingsPage({ embedded = false, onBookNewTrip }) {
                   {t('Base Fares')}: <strong>₹{baseFareTotal.toLocaleString('en-IN')}</strong>
                 </span>
                 <span className="financial-stat-pill sub">
-                  GST (18%): <strong style={{ color: '#10b981' }}>₹{gstTotal.toLocaleString('en-IN')}</strong>
+                  {t('GST (18%):')} <strong style={{ color: '#10b981' }}>₹{gstTotal.toLocaleString('en-IN')}</strong>
                 </span>
               </div>
             </div>
@@ -498,7 +500,7 @@ export default function BookingsPage({ embedded = false, onBookNewTrip }) {
               {t('phrases.No Trips Booked Yet', 'No Trips Booked Yet')}
             </h3>
             <p style={{ color: 'var(--text-muted, #94a3b8)', marginBottom: '2rem', fontSize: '1rem', lineHeight: '1.6' }}>
-              You haven't locked any itineraries yet. Compare live flights, high-speed rail, or boutique villas across India & the globe!
+              {t("You haven't locked any itineraries yet. Compare live flights, high-speed rail, or boutique villas across India & the globe!")}
             </p>
             <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', flexWrap: 'wrap' }}>
               {onBookNewTrip ? (
@@ -511,14 +513,14 @@ export default function BookingsPage({ embedded = false, onBookNewTrip }) {
                   <span className="material-symbols-rounded" style={{ fontSize: '18px' }}>
                     airplane_ticket
                   </span>
-                  <span>Book Flight, Train or Villa</span>
+                  <span>{t('Book Flight, Train or Villa')}</span>
                 </button>
               ) : (
                 <Link to="/booking" className="btn-book-new-trip">
                   <span className="material-symbols-rounded" style={{ fontSize: '18px' }}>
                     airplane_ticket
                   </span>
-                  <span>Book Flight, Train or Villa</span>
+                  <span>{t('Book Flight, Train or Villa')}</span>
                 </Link>
               )}
               <Link
@@ -538,7 +540,7 @@ export default function BookingsPage({ embedded = false, onBookNewTrip }) {
                 }}
               >
                 <i className="fa-solid fa-heart" style={{ color: '#f43f5e' }}></i>
-                <span>View Wishlist</span>
+                <span>{t('View Wishlist')}</span>
               </Link>
             </div>
           </div>
@@ -547,7 +549,7 @@ export default function BookingsPage({ embedded = false, onBookNewTrip }) {
             <span className="material-symbols-rounded" style={{ fontSize: '3rem', opacity: 0.5 }}>
               filter_alt_off
             </span>
-            <p style={{ fontSize: '1.1rem', marginTop: '1rem' }}>No trips match this filter or search query.</p>
+            <p style={{ fontSize: '1.1rem', marginTop: '1rem' }}>{t('No trips match this filter or search query.')}</p>
             <button
               type="button"
               onClick={() => {
@@ -567,7 +569,7 @@ export default function BookingsPage({ embedded = false, onBookNewTrip }) {
                 fontWeight: 600
               }}
             >
-              Reset Filters
+              {t('Reset Filters')}
             </button>
           </div>
         ) : (
@@ -601,18 +603,18 @@ export default function BookingsPage({ embedded = false, onBookNewTrip }) {
                       <span className="material-symbols-rounded" style={{ fontSize: '14px' }}>
                         {meta.icon}
                       </span>
-                      <span>{meta.label}</span>
+                      <span>{t(meta.label)}</span>
                     </div>
 
                     <div className="booking-flag-overlay">
-                      {b.destinationFlag || '🌍'} {b.destinationName || 'India'}
+                      {b.destinationFlag || '🌍'} {t(b.destinationName || 'India')}
                     </div>
                   </div>
 
                   {/* Information Body */}
                   <div className="booking-card-info-col">
                     <div className="booking-title-bar">
-                      <h3 className="booking-title-text">{b.title || b.destinationName}</h3>
+                      <h3 className="booking-title-text">{t(b.title || b.destinationName)}</h3>
                       <span
                         className={`booking-status-tag ${
                           isConfirmed
@@ -622,9 +624,9 @@ export default function BookingsPage({ embedded = false, onBookNewTrip }) {
                               : ''
                         }`}
                       >
-                        {b.status}
+                        {t(b.status)}
                       </span>
-                      <span className="booking-ref-code">REF: {b.pnr || b.bookingRef || b.id}</span>
+                      <span className="booking-ref-code">{t('REF:')} {b.pnr || b.bookingRef || b.id}</span>
                     </div>
 
                     {/* Route Line */}
@@ -634,13 +636,13 @@ export default function BookingsPage({ embedded = false, onBookNewTrip }) {
                           <span className="material-symbols-rounded" style={{ fontSize: '16px' }}>
                             location_on
                           </span>
-                          <span>{b.origin || b.destinationName}</span>
+                          <span>{t(b.origin || b.destinationName)}</span>
                         </>
                       ) : (
                         <>
-                          <span>{b.origin}</span>
+                          <span>{t(b.origin)}</span>
                           <span className="booking-route-arrow">&rarr;</span>
-                          <span>{b.destinationName}</span>
+                          <span>{t(b.destinationName)}</span>
                         </>
                       )}
                     </div>
@@ -651,9 +653,9 @@ export default function BookingsPage({ embedded = false, onBookNewTrip }) {
                       <div className="booking-attr-item">
                         <i className="fa-regular fa-calendar" style={{ color: '#38bdf8' }}></i>
                         <span>
-                          <strong>{b.departureDate}</strong>
-                          {b.returnDate && b.returnDate !== b.departureDate ? ` ➔ ${b.returnDate}` : ''}
-                          {b.durationDays > 1 ? ` (${b.durationDays} Days)` : ''}
+                          <strong>{formatDate(b.departureDate) || b.departureDate}</strong>
+                          {b.returnDate && b.returnDate !== b.departureDate ? ` ➔ ${formatDate(b.returnDate) || b.returnDate}` : ''}
+                          {b.durationDays > 1 ? ` (${b.durationDays} ${t('Days')})` : ''}
                         </span>
                       </div>
 
@@ -664,7 +666,7 @@ export default function BookingsPage({ embedded = false, onBookNewTrip }) {
                             schedule
                           </span>
                           <span>
-                            <strong>{b.time}</strong>
+                            <strong>{t(b.time)}</strong>
                           </span>
                         </div>
                       )}
@@ -675,7 +677,7 @@ export default function BookingsPage({ embedded = false, onBookNewTrip }) {
                           <span className="material-symbols-rounded" style={{ color: '#fbbf24' }}>
                             airline_seat_recline_extra
                           </span>
-                          <span>{b.seats}</span>
+                          <span>{t(b.seats)}</span>
                         </div>
                       )}
 
@@ -684,7 +686,7 @@ export default function BookingsPage({ embedded = false, onBookNewTrip }) {
                         <div className="booking-attr-item">
                           <i className="fa-solid fa-user-group" style={{ color: '#a855f7' }}></i>
                           <span>
-                            {b.travelers} {b.travelers === 1 ? 'Traveler' : 'Travelers'}
+                            {b.travelers} {b.travelers === 1 ? t('Traveler') : t('Travelers')}
                           </span>
                         </div>
                       )}
@@ -693,7 +695,7 @@ export default function BookingsPage({ embedded = false, onBookNewTrip }) {
                     {/* Notes & Amenities Callout */}
                     {b.specialNotes && (
                       <div className="booking-notes-callout">
-                        <span>{b.specialNotes}</span>
+                        <span>{t(b.specialNotes)}</span>
                       </div>
                     )}
                   </div>
@@ -701,10 +703,10 @@ export default function BookingsPage({ embedded = false, onBookNewTrip }) {
                   {/* Actions & Price Column */}
                   <div className="booking-card-action-col">
                     <div className="booking-pricing-box">
-                      <span className="pricing-label-tiny">Total Bill (Incl. GST)</span>
+                      <span className="pricing-label-tiny">{t('Total Bill (Incl. GST)')}</span>
                       <div className="pricing-grand-total">₹{getBookingTotal(b).toLocaleString('en-IN')}</div>
                       <span style={{ fontSize: '10.5px', color: '#94a3b8', marginTop: '2px', display: 'block' }}>
-                        Base: ₹{calculateGstBreakdown(getBookingTotal(b)).baseFare.toLocaleString('en-IN')} + GST 18%
+                        {t('Base:')} ₹{calculateGstBreakdown(getBookingTotal(b)).baseFare.toLocaleString('en-IN')} + {t('GST 18%')}
                       </span>
                     </div>
 
@@ -715,10 +717,10 @@ export default function BookingsPage({ embedded = false, onBookNewTrip }) {
                         className="btn-open-ticket"
                         onClick={() => setSelectedTicket(b)}
                         disabled={!isConfirmed}
-                        title="View & Print Official E-Ticket Pass"
+                        title={t('View & Print Official E-Ticket Pass')}
                       >
                         <i className="fa-solid fa-ticket"></i>
-                        <span>E-Ticket</span>
+                        <span>{t('E-Ticket')}</span>
                       </button>
 
                       {/* Journal Memory Link */}
@@ -731,10 +733,10 @@ export default function BookingsPage({ embedded = false, onBookNewTrip }) {
                           borderColor: 'rgba(192, 132, 252, 0.3)'
                         }}
                         onClick={() => navigate(`/journal?new=true&tripId=${encodeURIComponent(b.id)}&destination=${encodeURIComponent(b.destinationName || b.title)}`)}
-                        title="Write a travel story for this trip in your Journal"
+                        title={t('Write a travel story for this trip in your Journal')}
                       >
                         <span className="material-symbols-rounded" style={{ fontSize: '15px' }}>menu_book</span>
-                        <span>Journal</span>
+                        <span>{t('Journal')}</span>
                       </button>
 
                       {/* Destination Explore Link */}
@@ -743,9 +745,9 @@ export default function BookingsPage({ embedded = false, onBookNewTrip }) {
                           type="button"
                           className="btn-dest-explore"
                           onClick={() => navigate(`/destination/${b.destinationId}`)}
-                          title="Explore destination guide & highlights"
+                          title={t('Explore destination guide & highlights')}
                         >
-                          Guide
+                          {t('Guide')}
                         </button>
                       )}
 
@@ -755,18 +757,18 @@ export default function BookingsPage({ embedded = false, onBookNewTrip }) {
                           type="button"
                           className="btn-cancel-trip"
                           onClick={() => setCancellationTarget(b)}
-                          title="Cancel Trip Reservation & View Refund Policy"
+                          title={t('Cancel Trip Reservation & View Refund Policy')}
                         >
-                          Cancel
+                          {t('Cancel')}
                         </button>
                       ) : (
                         <button
                           type="button"
                           className="btn-remove-record"
                           onClick={() => deleteBooking(b.id)}
-                          title="Remove Archived Record"
+                          title={t('Remove Archived Record')}
                         >
-                          Delete
+                          {t('Delete')}
                         </button>
                       )}
                     </div>

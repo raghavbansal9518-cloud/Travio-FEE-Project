@@ -32,8 +32,8 @@ export default function LanguageSelector() {
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        aria-label="Change language"
-        title={`Change Language (Current: ${currentLangObj.name})`}
+        aria-label={t('Change language')}
+        title={t('Change Language (Current: {name})', { name: t(currentLangObj.name) })}
         style={{
           height: '40px',
           padding: '0 12px',

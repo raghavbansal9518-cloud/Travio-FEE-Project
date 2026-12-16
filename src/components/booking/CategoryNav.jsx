@@ -41,7 +41,7 @@ export default function CategoryNav({ activeCategory, onSelectCategory }) {
               type="button"
               className={`category-nav-tab ${isActive ? 'active' : ''}`}
               onClick={() => onSelectCategory(cat.id)}
-              aria-label={`Select ${cat.title} Category`}
+              aria-label={`${t('Select')} ${cat.title}`}
             >
               <div className="category-tab-glow-layer" />
               

@@ -202,11 +202,11 @@ export default function FlightBooking({ onSelectBookingItem }) {
           <div className="flight-field-block">
             <span className="field-subhead">{t('FROM')}</span>
             <div className="field-city-row">
-              <span className="field-city-name">{fromAirport.city}</span>
+              <span className="field-city-name">{t(fromAirport.city)}</span>
               <span className="field-code-badge">{fromAirport.code}</span>
             </div>
-            <span className="field-airport-desc" title={fromAirport.name}>
-              {fromAirport.name}
+            <span className="field-airport-desc" title={t(fromAirport.name)}>
+              {t(fromAirport.name)}
             </span>
             <select 
               className="hidden-native-select"
@@ -217,7 +217,7 @@ export default function FlightBooking({ onSelectBookingItem }) {
               }}
             >
               {AIRPORTS_LIST.map(a => (
-                <option key={`from-${a.code}`} value={a.code}>{a.city} ({a.code}) - {a.name}</option>
+                <option key={`from-${a.code}`} value={a.code}>{t(a.city)} ({a.code}) - {t(a.name)}</option>
               ))}
             </select>
           </div>
@@ -228,8 +228,8 @@ export default function FlightBooking({ onSelectBookingItem }) {
               type="button"
               className={`swap-btn ${isSwapping ? 'rotating' : ''}`}
               onClick={handleSwapAirports}
-              title="Swap Origin and Destination"
-              aria-label="Swap Origin and Destination"
+              title={t('Swap Origin and Destination')}
+              aria-label={t('Swap Origin and Destination')}
             >
               <span className="material-symbols-rounded">swap_horiz</span>
             </button>
@@ -239,11 +239,11 @@ export default function FlightBooking({ onSelectBookingItem }) {
           <div className="flight-field-block">
             <span className="field-subhead">{t('TO')}</span>
             <div className="field-city-row">
-              <span className="field-city-name">{toAirport.city}</span>
+              <span className="field-city-name">{t(toAirport.city)}</span>
               <span className="field-code-badge">{toAirport.code}</span>
             </div>
-            <span className="field-airport-desc" title={toAirport.name}>
-              {toAirport.name}
+            <span className="field-airport-desc" title={t(toAirport.name)}>
+              {t(toAirport.name)}
             </span>
             <select 
               className="hidden-native-select"
@@ -254,7 +254,7 @@ export default function FlightBooking({ onSelectBookingItem }) {
               }}
             >
               {AIRPORTS_LIST.map(a => (
-                <option key={`to-${a.code}`} value={a.code}>{a.city} ({a.code}) - {a.name}</option>
+                <option key={`to-${a.code}`} value={a.code}>{t(a.city)} ({a.code}) - {t(a.name)}</option>
               ))}
             </select>
           </div>
@@ -263,7 +263,7 @@ export default function FlightBooking({ onSelectBookingItem }) {
           <div className="flight-field-block date-field-block">
             <div className="field-header-split">
               <span className="field-subhead">{t('TRAVEL DATES')}</span>
-              <span className="mini-note">{tripType === 'round' ? 'Round Trip' : 'One Way'}</span>
+              <span className="mini-note">{tripType === 'round' ? t('Round Trip') : t('One Way')}</span>
             </div>
             <div className="dates-display-row">
               <div className="date-box">
@@ -313,7 +313,7 @@ export default function FlightBooking({ onSelectBookingItem }) {
                 <div className="traveler-counter-row">
                   <div>
                     <div className="traveler-type-title">{t('Adults')}</div>
-                    <div className="traveler-type-hint">12+ years</div>
+                    <div className="traveler-type-hint">{t('12+ years')}</div>
                   </div>
                   <div className="counter-controls">
                     <button
@@ -338,7 +338,7 @@ export default function FlightBooking({ onSelectBookingItem }) {
                 <div className="traveler-counter-row">
                   <div>
                     <div className="traveler-type-title">{t('Children')}</div>
-                    <div className="traveler-type-hint">2-11 years</div>
+                    <div className="traveler-type-hint">{t('2-11 years')}</div>
                   </div>
                   <div className="counter-controls">
                     <button
@@ -399,8 +399,8 @@ export default function FlightBooking({ onSelectBookingItem }) {
         <div className="flight-results-container">
           {isSameAirport ? (
             <div className="same-station-warning" style={{ padding: '1.5rem', textAlign: 'center', border: '1px dashed rgba(248, 113, 113, 0.4)', borderRadius: '16px', color: '#fca5a5' }}>
-              <strong>Origin and destination airports cannot be the same ({fromAirport.code}).</strong>
-              <p style={{ margin: '6px 0 0', fontSize: '13px', color: '#94a3b8' }}>Select a different destination airport to view available flights.</p>
+              <strong>{t('Origin and destination airports cannot be the same ({code}).', { code: fromAirport.code })}</strong>
+              <p style={{ margin: '6px 0 0', fontSize: '13px', color: '#94a3b8' }}>{t('Select a different destination airport to view available flights.')}</p>
             </div>
           ) : (
           <>
@@ -410,12 +410,12 @@ export default function FlightBooking({ onSelectBookingItem }) {
               <div className="banner-left-info">
                 <span className="material-symbols-rounded live-clock-icon">schedule</span>
                 <span>
-                  Showing flights departing from <strong>{getCurrentTime12()}</strong> onwards ({isLiveInventory ? 'AI-generated live schedule' : 'Sample demo schedule'})
+                  {t('Showing flights departing from')} <strong>{getCurrentTime12()}</strong> ({isLiveInventory ? t('AI-generated live schedule') : t('Sample demo schedule')})
                 </span>
               </div>
               <span className="live-status-pill">
                 <span className="live-pulse-dot"></span>
-                <span>{isLiveInventory ? t('LIVE AI SCHEDULE') : 'Sample Schedule'}</span>
+                <span>{isLiveInventory ? t('LIVE AI SCHEDULE') : t('Sample Schedule')}</span>
               </span>
             </div>
           )}
@@ -424,14 +424,14 @@ export default function FlightBooking({ onSelectBookingItem }) {
             <div className="results-badge-info">
               <span className="material-symbols-rounded">flight_takeoff</span>
               <span>
-                Available Flights from <strong>{fromAirport.city}</strong> to <strong>{toAirport.city}</strong> ({searchResults.length} Options)
+                {t('Available Flights from')} <strong>{t(fromAirport.city)}</strong> {t('to')} <strong>{t(toAirport.city)}</strong> ({searchResults.length} {t('Options')})
               </span>
               <span className="live-pulse-badge" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', background: isLiveInventory ? 'rgba(56, 189, 248, 0.15)' : 'rgba(148, 163, 184, 0.15)', border: `1px solid ${isLiveInventory ? '#38bdf8' : '#64748b'}`, padding: '2px 8px', borderRadius: '12px', fontSize: '11px', color: isLiveInventory ? '#38bdf8' : '#cbd5e1', fontWeight: 600, marginLeft: '8px' }}>
-                {isLiveInventory ? '● LIVE AI' : 'Sample Data'}
+                {isLiveInventory ? t('● LIVE AI') : t('Sample Data')}
               </span>
             </div>
             <span className="results-date-tag">
-              {tripType === 'round' ? `Depart: ${departDate} • Return: ${returnDate}` : `Date: ${departDate}`}
+              {tripType === 'round' ? `${t('Depart')}: ${departDate} • ${t('Return')}: ${returnDate}` : `${t('Date')}: ${departDate}`}
             </span>
           </div>
 
@@ -455,7 +455,7 @@ export default function FlightBooking({ onSelectBookingItem }) {
                             <span className="material-symbols-rounded" style={{ fontSize: '12px' }}>
                               {timeBadge.isUrgent ? 'timer' : 'bolt'}
                             </span>
-                            <span>{timeBadge.label}</span>
+                            <span>{t(timeBadge.label)}</span>
                           </span>
                         )}
                       </div>
@@ -470,14 +470,14 @@ export default function FlightBooking({ onSelectBookingItem }) {
                     </div>
 
                     <div className="flight-duration-diagram">
-                      <span className="duration-label">{flight.duration}</span>
+                      <span className="duration-label">{t(flight.duration)}</span>
                       <div className="flight-line">
                         <span className="line-dot start" />
                         <span className="line-track" />
                         <span className="material-symbols-rounded flight-glyph">flight</span>
                         <span className="line-dot end" />
                       </div>
-                      <span className="flight-stop-label">{flight.stops}</span>
+                      <span className="flight-stop-label">{t(flight.stops)}</span>
                     </div>
 
                     <div className="time-point">
@@ -490,7 +490,7 @@ export default function FlightBooking({ onSelectBookingItem }) {
                     <div className="price-tag-wrap">
                       <span className="currency-symbol">₹</span>
                       <span className="price-amount">{perTravelerFare.toLocaleString('en-IN')}</span>
-                      <span className="price-sub">{tripType === 'round' ? 'round-trip / traveler' : t('per adult')}</span>
+                      <span className="price-sub">{tripType === 'round' ? t('round-trip / traveler') : t('per adult')}</span>
                     </div>
                     <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
                       <button
@@ -509,7 +509,7 @@ export default function FlightBooking({ onSelectBookingItem }) {
                           image: flight.logo || 'https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=800&auto=format&fit=crop&q=80'
                         }, { name: flight.toCity })}
                       >
-                        <span>{isInTripPlan('TRANSPORT', `flight-${flight.id || flight.airlineCode}-${flight.fromCode}-${flight.toCode}`) ? '✓ In Trip' : '+ Add to Trip'}</span>
+                        <span>{isInTripPlan('TRANSPORT', `flight-${flight.id || flight.airlineCode}-${flight.fromCode}-${flight.toCode}`) ? t('✓ In Trip') : t('+ Add to Trip')}</span>
                       </button>
 
                       <button

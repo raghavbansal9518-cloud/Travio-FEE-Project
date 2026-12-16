@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useLanguage } from '../../context/LanguageContext';
 
 export default function FilterModal({ 
   isOpen, 
@@ -8,6 +9,7 @@ export default function FilterModal({
   onResetFilters,
   matchingCount 
 }) {
+  const { t } = useLanguage();
   const [localFilters, setLocalFilters] = useState(filters);
 
   useEffect(() => {
@@ -65,9 +67,9 @@ export default function FilterModal({
         <div className="filter-modal-header">
           <div className="filter-modal-title">
             <i className="fa-solid fa-sliders" style={{ color: 'var(--primary-color)' }}></i>
-            <span>Filter Destinations</span>
+            <span>{t('Filter Destinations')}</span>
           </div>
-          <button type="button" className="filter-modal-close" onClick={onClose} aria-label="Close modal">
+          <button type="button" className="filter-modal-close" onClick={onClose} aria-label={t('Close modal')}>
             <i className="fa-solid fa-xmark"></i>
           </button>
         </div>
@@ -76,13 +78,13 @@ export default function FilterModal({
           {/* COUNTRY */}
           <div className="filter-group-block">
             <div className="filter-group-title">
-              <span>Country</span>
+              <span>{t('Country')}</span>
               {localFilters.country && (
                 <span 
                   style={{ color: 'var(--primary-color)', cursor: 'pointer', fontSize: '11px', textTransform: 'none' }}
                   onClick={() => setLocalFilters({ ...localFilters, country: null })}
                 >
-                  Clear
+                  {t('Clear')}
                 </span>
               )}
             </div>
@@ -99,7 +101,7 @@ export default function FilterModal({
                       country: isSelected ? null : c
                     })}
                   >
-                    {c}
+                    {t(c)}
                   </button>
                 );
               })}
@@ -109,12 +111,12 @@ export default function FilterModal({
           {/* BUDGET */}
           <div className="filter-group-block">
             <div className="filter-group-title">
-              <span>Max Budget (₹10K – ₹1L+)</span>
+              <span>{t('Max Budget (₹10K – ₹1L+)')}</span>
             </div>
             <div className="budget-range-box">
               <div className="budget-slider-labels">
                 <span>₹10,000</span>
-                <span>Up to ₹{(localFilters.maxBudget || 100000).toLocaleString('en-IN')}{localFilters.maxBudget >= 100000 ? '+' : ''}</span>
+                <span>{t('Up to')} ₹{(localFilters.maxBudget || 100000).toLocaleString('en-IN')}{localFilters.maxBudget >= 100000 ? '+' : ''}</span>
               </div>
               <input
                 type="range"
@@ -131,7 +133,7 @@ export default function FilterModal({
           {/* WEATHER */}
           <div className="filter-group-block">
             <div className="filter-group-title">
-              <span>Weather</span>
+              <span>{t('Weather')}</span>
             </div>
             <div className="filter-chips-wrap">
               {weatherOptions.map((w) => {
@@ -143,7 +145,7 @@ export default function FilterModal({
                     className={`filter-select-chip ${isSelected ? 'active' : ''}`}
                     onClick={() => toggleArrayItem('weather', w.value)}
                   >
-                    {w.label}
+                    {t(w.label)}
                   </button>
                 );
               })}
@@ -153,19 +155,19 @@ export default function FilterModal({
           {/* TRAVEL TYPE */}
           <div className="filter-group-block">
             <div className="filter-group-title">
-              <span>Travel Type</span>
+              <span>{t('Travel Type')}</span>
             </div>
             <div className="filter-chips-wrap">
-              {travelTypes.map((t) => {
-                const isSelected = (localFilters.travelTypes || []).includes(t.value);
+              {travelTypes.map((typeOpt) => {
+                const isSelected = (localFilters.travelTypes || []).includes(typeOpt.value);
                 return (
                   <button
-                    key={t.value}
+                    key={typeOpt.value}
                     type="button"
                     className={`filter-select-chip ${isSelected ? 'active' : ''}`}
-                    onClick={() => toggleArrayItem('travelTypes', t.value)}
+                    onClick={() => toggleArrayItem('travelTypes', typeOpt.value)}
                   >
-                    {t.label}
+                    {t(typeOpt.label)}
                   </button>
                 );
               })}
@@ -175,7 +177,7 @@ export default function FilterModal({
           {/* DURATION */}
           <div className="filter-group-block">
             <div className="filter-group-title">
-              <span>Duration</span>
+              <span>{t('Duration')}</span>
             </div>
             <div className="filter-chips-wrap">
               {durations.map((d) => {
@@ -187,7 +189,7 @@ export default function FilterModal({
                     className={`filter-select-chip ${isSelected ? 'active' : ''}`}
                     onClick={() => toggleArrayItem('duration', d)}
                   >
-                    {d}
+                    {t(d)}
                   </button>
                 );
               })}
@@ -197,11 +199,11 @@ export default function FilterModal({
 
         <div className="filter-modal-footer">
           <button type="button" className="btn-glass" onClick={handleReset}>
-            <i className="fa-solid fa-rotate-left"></i> Reset
+            <i className="fa-solid fa-rotate-left"></i> {t('Reset')}
           </button>
           
           <button type="button" className="btn-primary" onClick={handleApply}>
-            <span>Apply Filters ({matchingCount} Matches)</span>
+            <span>{t('Apply Filters ({count} Matches)', { count: matchingCount })}</span>
             <i className="fa-solid fa-check"></i>
           </button>
         </div>

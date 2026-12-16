@@ -1,4 +1,6 @@
 
+import { useLanguage } from '../../context/LanguageContext';
+
 export default function SavedTrailsModal({
   isOpen,
   onClose,
@@ -7,6 +9,7 @@ export default function SavedTrailsModal({
   onDeleteTrail,
   onOpenInMap
 }) {
+  const { t, formatDate } = useLanguage();
   if (!isOpen) return null;
 
   return (
@@ -20,23 +23,23 @@ export default function SavedTrailsModal({
           type="button" 
           className="fg-modal-close" 
           onClick={onClose}
-          aria-label="Close saved trails"
+          aria-label={t('Close saved trails')}
         >
           ✕
         </button>
 
         <h3 style={{ fontSize: '20px', fontWeight: 800, color: 'var(--fg-text-pri)', margin: '0 0 6px' }}>
-          Saved Food Trails
+          {t('Saved Food Trails')}
         </h3>
         <p style={{ fontSize: '13px', color: 'var(--fg-text-muted)', margin: '0 0 20px' }}>
-          Reopen custom itineraries or launch them directly on Travio's interactive map.
+          {t("Reopen custom itineraries or launch them directly on Travio's interactive map.")}
         </p>
 
         {savedTrails.length === 0 ? (
           <div style={{ textAlign: 'center', padding: '36px 12px', border: '1px dashed var(--fg-border)', borderRadius: '16px' }}>
             <i className="fa-solid fa-bookmark" style={{ fontSize: '32px', color: 'var(--fg-purple)', marginBottom: '10px' }}></i>
             <p style={{ color: 'var(--fg-text-sec)', margin: 0, fontSize: '14px' }}>
-              No saved food journeys yet. Create a trail to save it!
+              {t('No saved food journeys yet. Create a trail to save it!')}
             </p>
           </div>
         ) : (
@@ -44,9 +47,9 @@ export default function SavedTrailsModal({
             {savedTrails.map((trail) => (
               <div key={trail.id} className="fg-saved-trail-item">
                 <div className="fg-saved-trail-meta">
-                  <h4>{trail.name}</h4>
+                  <h4>{t(trail.name)}</h4>
                   <p>
-                    {trail.stops ? trail.stops.length : 0} Stops • Est. ₹{trail.totalBudget || trail.summaryBudget || '1,200'} • Saved on {trail.date || 'Recent'}
+                    {t('{count} Stops', { count: trail.stops ? trail.stops.length : 0 })} • {t('Est.')} ₹{trail.totalBudget || trail.summaryBudget || '1,200'} • {t('Saved on')} {formatDate(trail.date) || trail.date || t('Recent')}
                   </p>
                 </div>
 
@@ -56,10 +59,10 @@ export default function SavedTrailsModal({
                       type="button"
                       className="fg-btn-see-map"
                       onClick={() => onOpenTrail(trail)}
-                      title="Open saved trail in builder"
+                      title={t('Open saved trail in builder')}
                     >
                       <i className="fa-solid fa-pen-to-square"></i>
-                      <span>Open</span>
+                      <span>{t('Open')}</span>
                     </button>
                   )}
 
@@ -70,17 +73,17 @@ export default function SavedTrailsModal({
                       onOpenInMap(trail.stops, { name: trail.destinationName, id: trail.destinationId });
                       onClose();
                     }}
-                    title="View trail on map"
+                    title={t('View trail on map')}
                   >
                     <i className="fa-solid fa-map-location-dot"></i>
-                    <span>Map</span>
+                    <span>{t('Map')}</span>
                   </button>
 
                   <button
                     type="button"
                     className="fg-stop-btn-delete"
                     onClick={() => onDeleteTrail(trail.id)}
-                    title="Delete saved trail"
+                    title={t('Delete saved trail')}
                   >
                     ✕
                   </button>

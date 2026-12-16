@@ -204,29 +204,29 @@ export default function FoodGuide() {
       exists ? prev.filter((d) => d.id !== dish.id) : [...prev, dish]
     ));
     if (exists) {
-      showToast(`Removed "${dish.name}" from food trail`, 'info');
+      showToast(t('Removed "{name}" from food trail', { name: t(dish.name) }), 'info');
     } else {
-      showToast(`Added "${dish.name}" to Food Trail! 🗺️`, 'success');
+      showToast(t('Added "{name}" to Food Trail! 🗺️', { name: t(dish.name) }), 'success');
     }
   };
 
   // Save trail
   const handleSaveTrail = (newTrail) => {
     setSavedTrails((prev) => [newTrail, ...prev]);
-    showToast(`Saved "${newTrail.name}" to your Food Journeys! ✨`, 'success');
+    showToast(t('Saved "{name}" to your Food Journeys! ✨', { name: t(newTrail.name) }), 'success');
     setIsTrailWizardOpen(false);
   };
 
   // Delete saved trail
   const handleDeleteSavedTrail = (trailId) => {
-    setSavedTrails((prev) => prev.filter((t) => t.id !== trailId));
-    showToast('Food trail removed', 'info');
+    setSavedTrails((prev) => prev.filter((tItem) => tItem.id !== trailId));
+    showToast(t('Food trail removed'), 'info');
   };
 
   // Navigate to existing map page with Trail Stops
   const handleOpenInMap = (stops, destination) => {
     if (!stops || stops.length === 0) {
-      showToast('Please add at least one stop to view on map', 'warning');
+      showToast(t('Please add at least one stop to view on map'), 'warning');
       return;
     }
 
@@ -303,7 +303,7 @@ export default function FoodGuide() {
         />
 
         {/* VIEW NAVIGATION TABS: DISHES vs FOOD TRAILS */}
-        <div className="fg-view-toggle-strip" role="tablist" aria-label="Food Guide Views">
+        <div className="fg-view-toggle-strip" role="tablist" aria-label={t('Food Guide Views')}>
           <div className="fg-view-tabs">
             <button
               type="button"
@@ -389,11 +389,11 @@ export default function FoodGuide() {
             />
 
             {/* 3. MUST TRY DISHES SECTION */}
-            <section aria-label={`Must Try Dishes in ${currentDestination.name}`}>
+            <section aria-label={t('Must Try Dishes in {name}', { name: t(currentDestination.name) })}>
               <div className="fg-section-header">
                 <div className="fg-section-title-wrap">
                   <p className="eyebrow">{t('phrases.CURATED GASTRONOMY', 'CURATED GASTRONOMY')}</p>
-                  <h2>{t('phrases.Must Try in', 'Must Try in')} {currentDestination.name} {currentDestination.flag}</h2>
+                  <h2>{t('phrases.Must Try in', 'Must Try in')} {t(currentDestination.name)} {currentDestination.flag}</h2>
                   <p className="subtitle">
                     {t('phrases.foodSubtitle', 'Iconic dishes and legendary local spots you simply cannot miss!')}
                   </p>
@@ -426,7 +426,7 @@ export default function FoodGuide() {
                   <i className="fa-solid fa-utensils fg-empty-icon"></i>
                   <h3>{t('phrases.No dishes match your selected filters', 'No dishes match your selected filters')}</h3>
                   <p>
-                    Try adjusting your budget, spice, or dietary preferences to explore more local culinary treats in {currentDestination.name}.
+                    {t('Try adjusting your budget, spice, or dietary preferences to explore more local culinary treats in {name}.', { name: t(currentDestination.name) })}
                   </p>
                   <button
                     type="button"
@@ -448,8 +448,8 @@ export default function FoodGuide() {
               <i className="fa-solid fa-wand-magic-sparkles"></i>
             </div>
             <div className="fg-feature-text">
-              <strong>Personalised Food Trail</strong>
-              <p>Custom multi-stop itineraries mapped in the optimal order.</p>
+              <strong>{t('Personalised Food Trail')}</strong>
+              <p>{t('Custom multi-stop itineraries mapped in the optimal order.')}</p>
             </div>
           </div>
 
@@ -458,8 +458,8 @@ export default function FoodGuide() {
               <i className="fa-solid fa-map-location-dot"></i>
             </div>
             <div className="fg-feature-text">
-              <strong>Interactive Map Integration</strong>
-              <p>Plot restaurants directly on Travio's live geographic map.</p>
+              <strong>{t('Interactive Map Integration')}</strong>
+              <p>{t("Plot restaurants directly on Travio's live geographic map.")}</p>
             </div>
           </div>
 
@@ -468,8 +468,8 @@ export default function FoodGuide() {
               <i className="fa-solid fa-certificate"></i>
             </div>
             <div className="fg-feature-text">
-              <strong>Authentic Local Recipes</strong>
-              <p>Centuries of regional heritage verified with exact coordinates.</p>
+              <strong>{t('Authentic Local Recipes')}</strong>
+              <p>{t('Centuries of regional heritage verified with exact coordinates.')}</p>
             </div>
           </div>
 
@@ -478,8 +478,8 @@ export default function FoodGuide() {
               <i className="fa-solid fa-bookmark"></i>
             </div>
             <div className="fg-feature-text">
-              <strong>Saved Food Journeys</strong>
-              <p>Save and revisit customized culinary trails across visits.</p>
+              <strong>{t('Saved Food Journeys')}</strong>
+              <p>{t('Save and revisit customized culinary trails across visits.')}</p>
             </div>
           </div>
         </div>
@@ -487,7 +487,7 @@ export default function FoodGuide() {
 
       {/* FLOATING ACTIVE FOOD TRAIL BAR */}
       {trailDishes.length > 0 && (
-        <aside className="fg-floating-trail-bar" role="region" aria-label="Active Food Trail">
+        <aside className="fg-floating-trail-bar" role="region" aria-label={t('Active Food Trail')}>
           <div className="fg-trail-bar-left">
             <div className="fg-trail-indicator">
               <span className="trail-pulse-dot"></span>
@@ -495,24 +495,26 @@ export default function FoodGuide() {
             </div>
             <div className="fg-trail-bar-info">
               <div className="fg-trail-bar-title">
-                <strong>{currentDestination.name} Food Trail</strong>
+                <strong>{t('{name} Food Trail', { name: t(currentDestination.name) })}</strong>
                 <span className="fg-trail-count-badge">
-                  {trailDishes.length} {trailDishes.length === 1 ? 'Dish' : 'Dishes'} Selected
+                  {trailDishes.length === 1
+                    ? t('{count} Dish Selected', { count: trailDishes.length })
+                    : t('{count} Dishes Selected', { count: trailDishes.length })}
                 </span>
                 <span className="fg-trail-budget-pill">
-                  Est. ₹{trailDishes.reduce((acc, d) => acc + (d.minPrice || 250), 0)}
+                  {t('Est.')} ₹{trailDishes.reduce((acc, d) => acc + (d.minPrice || 250), 0)}
                 </span>
               </div>
               <div className="fg-trail-chips-preview">
                 {trailDishes.map((dish, i) => (
                   <span key={dish.id} className="fg-trail-dish-chip">
                     <span className="chip-num">{i + 1}</span>
-                    <span className="chip-name">{dish.name}</span>
+                    <span className="chip-name">{t(dish.name)}</span>
                     <button
                       type="button"
                       className="chip-remove"
                       onClick={() => handleToggleDishInTrail(dish)}
-                      title={`Remove ${dish.name} from trail`}
+                      title={t('Remove {name} from trail', { name: t(dish.name) })}
                     >✕</button>
                   </span>
                 ))}
@@ -527,7 +529,7 @@ export default function FoodGuide() {
               onClick={handleOpenPlanAndReorder}
             >
               <i className="fa-solid fa-wand-magic-sparkles"></i>
-              <span>Plan &amp; Reorder Trail</span>
+              <span>{t('Plan & Reorder Trail')}</span>
             </button>
 
             <button
@@ -556,7 +558,7 @@ export default function FoodGuide() {
               }}
             >
               <i className="fa-solid fa-map-location-dot"></i>
-              <span>Launch in Map</span>
+              <span>{t('Launch in Map')}</span>
             </button>
 
             <button
@@ -564,11 +566,11 @@ export default function FoodGuide() {
               className="btn-trail-clear-action"
               onClick={() => {
                 setTrailDishes([]);
-                showToast('Cleared active food trail', 'info');
+                showToast(t('Cleared active food trail'), 'info');
               }}
-              title="Clear current trail selection"
+              title={t('Clear current trail selection')}
             >
-              Clear
+              {t('Clear')}
             </button>
           </div>
         </aside>

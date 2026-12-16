@@ -151,7 +151,7 @@ export default function TrainBooking({ onSelectBookingItem }) {
             onClick={() => setTrainMode('book')}
           >
             <span className="material-symbols-rounded">train</span>
-            <span>Book Train Tickets</span>
+            <span>{t('Book Train Tickets')}</span>
           </button>
           <button
             type="button"
@@ -167,7 +167,7 @@ export default function TrainBooking({ onSelectBookingItem }) {
             onClick={() => setTrainMode('live')}
           >
             <span className="material-symbols-rounded">my_location</span>
-            <span>Live Train Status</span>
+            <span>{t('Live Train Status')}</span>
           </button>
         </div>
       </div>
@@ -179,13 +179,13 @@ export default function TrainBooking({ onSelectBookingItem }) {
             <div className="train-fields-grid">
               {/* FROM Field */}
               <div className="flight-field-block">
-                <span className="field-subhead">FROM</span>
+                <span className="field-subhead">{t('FROM')}</span>
                 <div className="field-city-row">
-                  <span className="field-city-name">{fromStation.city}</span>
+                  <span className="field-city-name">{t(fromStation.city)}</span>
                   <span className="field-code-badge">{fromStation.code}</span>
                 </div>
-                <span className="field-airport-desc" title={fromStation.name}>
-                  {fromStation.name}
+                <span className="field-airport-desc" title={t(fromStation.name)}>
+                  {t(fromStation.name)}
                 </span>
                 <select 
                   className="hidden-native-select"
@@ -196,7 +196,7 @@ export default function TrainBooking({ onSelectBookingItem }) {
                   }}
                 >
                   {TRAIN_STATIONS.map(s => (
-                    <option key={`tr-from-${s.code}`} value={s.code}>{s.city} ({s.code}) - {s.name}</option>
+                    <option key={`tr-from-${s.code}`} value={s.code}>{t(s.city)} ({s.code}) - {t(s.name)}</option>
                   ))}
                 </select>
               </div>
@@ -207,8 +207,8 @@ export default function TrainBooking({ onSelectBookingItem }) {
                   type="button"
                   className={`swap-btn ${isSwapping ? 'rotating' : ''}`}
                   onClick={handleSwapStations}
-                  title="Swap Train Stations"
-                  aria-label="Swap Stations"
+                  title={t('Swap Train Stations')}
+                  aria-label={t('Swap Stations')}
                 >
                   <span className="material-symbols-rounded">swap_horiz</span>
                 </button>
@@ -216,13 +216,13 @@ export default function TrainBooking({ onSelectBookingItem }) {
 
               {/* TO Field */}
               <div className="flight-field-block">
-                <span className="field-subhead">TO</span>
+                <span className="field-subhead">{t('TO')}</span>
                 <div className="field-city-row">
-                  <span className="field-city-name">{toStation.city}</span>
+                  <span className="field-city-name">{t(toStation.city)}</span>
                   <span className="field-code-badge">{toStation.code}</span>
                 </div>
-                <span className="field-airport-desc" title={toStation.name}>
-                  {toStation.name}
+                <span className="field-airport-desc" title={t(toStation.name)}>
+                  {t(toStation.name)}
                 </span>
                 <select 
                   className="hidden-native-select"
@@ -233,7 +233,7 @@ export default function TrainBooking({ onSelectBookingItem }) {
                   }}
                 >
                   {TRAIN_STATIONS.map(s => (
-                    <option key={`tr-to-${s.code}`} value={s.code}>{s.city} ({s.code}) - {s.name}</option>
+                    <option key={`tr-to-${s.code}`} value={s.code}>{t(s.city)} ({s.code}) - {t(s.name)}</option>
                   ))}
                 </select>
               </div>
@@ -242,7 +242,7 @@ export default function TrainBooking({ onSelectBookingItem }) {
               <div className="flight-field-block date-field-block">
                 <span className="field-subhead">{t('TRAVEL DATE')}</span>
                 <div className="date-box single-date-box">
-                  <span className="date-label-tiny">DEPARTURE</span>
+                  <span className="date-label-tiny">{t('DEPARTURE')}</span>
                   <input
                     type="date"
                     className="glass-date-input"
@@ -263,12 +263,12 @@ export default function TrainBooking({ onSelectBookingItem }) {
                     onChange={(e) => setTrainClass(e.target.value)}
                   >
                     <option value="All Classes">{t('All Classes')}</option>
-                    <option value="EC">Executive Chair Car (EC)</option>
-                    <option value="CC">AC Chair Car (CC)</option>
-                    <option value="1A">AC 1st Class (1A)</option>
-                    <option value="2A">AC 2 Tier (2A)</option>
-                    <option value="3A">AC 3 Tier (3A)</option>
-                    <option value="SL">Sleeper (SL)</option>
+                    <option value="EC">{t('Executive Chair Car (EC)')}</option>
+                    <option value="CC">{t('AC Chair Car (CC)')}</option>
+                    <option value="1A">{t('AC 1st Class (1A)')}</option>
+                    <option value="2A">{t('AC 2 Tier (2A)')}</option>
+                    <option value="3A">{t('AC 3 Tier (3A)')}</option>
+                    <option value="SL">{t('Sleeper (SL)')}</option>
                   </select>
                 </div>
               </div>
@@ -279,8 +279,8 @@ export default function TrainBooking({ onSelectBookingItem }) {
               <div className="train-same-station-banner">
                 <span className="material-symbols-rounded">error_outline</span>
                 <span>
-                  Departure and Arrival stations are both set to <strong>{fromStation.city} ({fromStation.code})</strong>. 
-                  Please select a different destination station to view trains.
+                  {t('Departure and Arrival stations are both set to')} <strong>{t(fromStation.city)} ({fromStation.code})</strong>.{' '}
+                  {t('Please select a different destination station to view trains.')}
                 </span>
               </div>
             )}
@@ -289,7 +289,7 @@ export default function TrainBooking({ onSelectBookingItem }) {
             <div className="booking-action-next-row">
               <div className="form-perks-info">
                 <span className="material-symbols-rounded">verified</span>
-                <span>Direct IRCTC Gateway Sync • Live Seat Confirmation Guarantee</span>
+                <span>{t('Direct IRCTC Gateway Sync • Live Seat Confirmation Guarantee')}</span>
               </div>
 
               <div className="flight-submit-container">
@@ -315,15 +315,13 @@ export default function TrainBooking({ onSelectBookingItem }) {
                   <span className="material-symbols-rounded">wrong_location</span>
                 </div>
                 <div className="same-station-text">
-                  <span className="same-station-pill">INVALID ROUTE DETECTED</span>
-                  <h3 className="same-station-heading">Departure & Destination Cannot Be The Same</h3>
+                  <span className="same-station-pill">{t('INVALID ROUTE DETECTED')}</span>
+                  <h3 className="same-station-heading">{t('Departure & Destination Cannot Be The Same')}</h3>
                   <p className="same-station-desc">
-                    You have selected <strong>{fromStation.city} ({fromStation.code})</strong> for both departure and arrival.
-                    IRCTC Indian Railways train tickets cannot be booked for identical boarding and deboarding stations. 
-                    Please choose a different arrival station below to explore live train schedules, berth classes, and fares.
+                    {t('You have selected the same station for both departure and arrival. Please choose a different arrival station below to explore live train schedules, berth classes, and fares.')}
                   </p>
                   <div className="same-station-actions">
-                    <span className="suggested-lbl">Popular Destinations from {fromStation.city}:</span>
+                    <span className="suggested-lbl">{t('Popular Destinations from')} {t(fromStation.city)}:</span>
                     <div className="suggested-pills-row">
                       {TRAIN_STATIONS.filter(s => s.code !== fromStation.code).slice(0, 5).map(s => (
                         <button
@@ -333,7 +331,7 @@ export default function TrainBooking({ onSelectBookingItem }) {
                           onClick={() => setToStation(s)}
                         >
                           <span className="material-symbols-rounded">near_me</span>
-                          <span>{s.city} ({s.code})</span>
+                          <span>{t(s.city)} ({s.code})</span>
                         </button>
                       ))}
                     </div>
@@ -348,12 +346,12 @@ export default function TrainBooking({ onSelectBookingItem }) {
                 <div className="banner-left-info">
                   <span className="material-symbols-rounded live-clock-icon">schedule</span>
                   <span>
-                    Showing trains departing from <strong>{getCurrentTime12()}</strong> onwards ({isLiveInventory ? 'AI-generated schedule' : 'Sample demo schedule'})
+                    {t('Showing trains departing from')} <strong>{getCurrentTime12()}</strong> ({isLiveInventory ? t('AI-generated schedule') : t('Sample demo schedule')})
                   </span>
                 </div>
                 <span className="live-status-pill">
                   <span className="live-pulse-dot"></span>
-                  <span>{isLiveInventory ? '● LIVE AI SCHEDULE' : 'Sample Schedule'}</span>
+                  <span>{isLiveInventory ? t('● LIVE AI SCHEDULE') : t('Sample Schedule')}</span>
                 </span>
               </div>
             )}
@@ -362,13 +360,13 @@ export default function TrainBooking({ onSelectBookingItem }) {
               <div className="results-badge-info">
                 <span className="material-symbols-rounded">directions_railway</span>
                 <span>
-                  Trains between <strong>{fromStation.city}</strong> and <strong>{toStation.city}</strong> ({searchResults.length} Trains)
+                  {t('Trains between')} <strong>{t(fromStation.city)}</strong> {t('and')} <strong>{t(toStation.city)}</strong> ({searchResults.length} {t('Trains')})
                 </span>
                 <span className="live-pulse-badge" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', background: isLiveInventory ? 'rgba(56, 189, 248, 0.15)' : 'rgba(148, 163, 184, 0.15)', border: `1px solid ${isLiveInventory ? '#38bdf8' : '#64748b'}`, padding: '2px 8px', borderRadius: '12px', fontSize: '11px', color: isLiveInventory ? '#38bdf8' : '#cbd5e1', fontWeight: 600, marginLeft: '8px' }}>
-                  {isLiveInventory ? '● LIVE AI' : 'Sample Schedule'}
+                  {isLiveInventory ? t('● LIVE AI') : t('Sample Schedule')}
                 </span>
               </div>
-              <span className="results-date-tag">Date: {travelDate}</span>
+              <span className="results-date-tag">{t('Date')}: {travelDate}</span>
             </div>
 
             <div className="train-cards-list">
@@ -384,17 +382,17 @@ export default function TrainBooking({ onSelectBookingItem }) {
                         </div>
                         <div>
                           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                            <h4 className="train-name">{train.trainName}</h4>
+                            <h4 className="train-name">{t(train.trainName)}</h4>
                             {isToday(travelDate) && (
                               <span className={`flight-departure-badge ${timeBadge.isUrgent ? 'urgent' : ''}`}>
                                 <span className="material-symbols-rounded" style={{ fontSize: '12px' }}>
                                   {timeBadge.isUrgent ? 'timer' : 'bolt'}
                                 </span>
-                                <span>{timeBadge.label}</span>
+                                <span>{t(timeBadge.label)}</span>
                               </span>
                             )}
                           </div>
-                          <span className="train-meta">#{train.trainNumber} • {train.speed} • Runs {train.days}</span>
+                          <span className="train-meta">#{train.trainNumber} • {t(train.speed)} • {t('Runs')} {t(train.days)}</span>
                         </div>
                       </div>
                       <div className="train-rating-badge">
@@ -406,11 +404,11 @@ export default function TrainBooking({ onSelectBookingItem }) {
                   <div className="train-schedule-row">
                     <div className="time-point">
                       <span className="time-val">{train.departureTime}</span>
-                      <span className="airport-code-sub">{train.departureStation} ({train.departureCode})</span>
+                      <span className="airport-code-sub">{t(train.departureStation)} ({train.departureCode})</span>
                     </div>
 
                     <div className="train-track-graphic">
-                      <span className="track-duration">{train.duration}</span>
+                      <span className="track-duration">{t(train.duration)}</span>
                       <div className="neon-track-line">
                         <span className="track-dot start" />
                         <span className="track-rail" />
@@ -421,7 +419,7 @@ export default function TrainBooking({ onSelectBookingItem }) {
 
                     <div className="time-point">
                       <span className="time-val">{train.arrivalTime}</span>
-                      <span className="airport-code-sub">{train.arrivalStation} ({train.arrivalCode})</span>
+                      <span className="airport-code-sub">{t(train.arrivalStation)} ({train.arrivalCode})</span>
                     </div>
                   </div>
 
@@ -431,11 +429,11 @@ export default function TrainBooking({ onSelectBookingItem }) {
                       <div key={cls.type} className="train-class-card">
                         <div className="class-header">
                           <span className="class-code">{cls.type}</span>
-                          <span className="class-name">{cls.name}</span>
+                          <span className="class-name">{t(cls.name)}</span>
                         </div>
                         <div className="class-status-badge">
                           <span className="status-dot green" />
-                          <span>{cls.status}</span>
+                          <span>{t(cls.status)}</span>
                         </div>
                         <div className="class-footer" style={{ gap: '6px', flexWrap: 'wrap' }}>
                           <span className="class-price">₹{cls.price}</span>
@@ -455,7 +453,7 @@ export default function TrainBooking({ onSelectBookingItem }) {
                               image: 'https://images.unsplash.com/photo-1532105956626-9569c03602f6?w=800&auto=format&fit=crop&q=80'
                             }, { name: toStation.city })}
                           >
-                            + Trip
+                            {t('+ Trip')}
                           </button>
                           <button
                             type="button"
@@ -480,7 +478,7 @@ export default function TrainBooking({ onSelectBookingItem }) {
                               image: 'https://images.unsplash.com/photo-1532105956626-9569c03602f6?w=800&auto=format&fit=crop&q=80',
                             })}
                           >
-                            Book
+                            {t('Book')}
                           </button>
                         </div>
                       </div>
@@ -505,44 +503,44 @@ export default function TrainBooking({ onSelectBookingItem }) {
               <input
                 type="text"
                 maxLength="10"
-                placeholder="Enter 10-digit PNR Number"
+                placeholder={t('Enter 10-digit PNR Number')}
                 value={pnrInput}
                 onChange={(e) => setPnrInput(e.target.value)}
                 className="glass-pnr-input"
               />
             </div>
             <button type="submit" className="btn-glowing-cyan" disabled={isCheckingPnr}>
-              <span>{isCheckingPnr ? 'CHECKING PNR...' : 'GET PNR STATUS'}</span>
+              <span>{isCheckingPnr ? t('CHECKING PNR...') : t('GET PNR STATUS')}</span>
             </button>
           </form>
 
           {pnrResult && (
             <div className="pnr-result-card">
               <div className="pnr-result-header">
-                <span className="pnr-num">PNR: {pnrResult.pnr}</span>
-                <span className="pnr-status-confirmed">● {pnrResult.bookingStatus} ({pnrResult.isLive ? 'AI Lookup' : 'Sample Demo Data'})</span>
+                <span className="pnr-num">{t('PNR')}: {pnrResult.pnr}</span>
+                <span className="pnr-status-confirmed">● {t(pnrResult.bookingStatus)} ({pnrResult.isLive ? t('AI Lookup') : t('Sample Demo Data')})</span>
               </div>
               <div className="pnr-info-grid">
                 <div>
-                  <span className="pnr-label">Train</span>
-                  <strong className="pnr-val">{pnrResult.train}</strong>
+                  <span className="pnr-label">{t('Train')}</span>
+                  <strong className="pnr-val">{t(pnrResult.train)}</strong>
                 </div>
                 <div>
-                  <span className="pnr-label">Route</span>
-                  <strong className="pnr-val">{pnrResult.from} → {pnrResult.to}</strong>
+                  <span className="pnr-label">{t('Route')}</span>
+                  <strong className="pnr-val">{t(pnrResult.from)} → {t(pnrResult.to)}</strong>
                 </div>
                 <div>
-                  <span className="pnr-label">Date of Journey</span>
+                  <span className="pnr-label">{t('Date of Journey')}</span>
                   <strong className="pnr-val">{pnrResult.date}</strong>
                 </div>
                 <div>
-                  <span className="pnr-label">Seat Allocation</span>
-                  <strong className="pnr-val" style={{ color: '#38bdf8' }}>Coach {pnrResult.coach}, Berth {pnrResult.berth}</strong>
+                  <span className="pnr-label">{t('Seat Allocation')}</span>
+                  <strong className="pnr-val" style={{ color: '#38bdf8' }}>{t('Coach')} {pnrResult.coach}, {t('Berth')} {pnrResult.berth}</strong>
                 </div>
               </div>
               <div className="pnr-chart-note">
                 <span className="material-symbols-rounded">info</span>
-                <span>{pnrResult.chartStatus}</span>
+                <span>{t(pnrResult.chartStatus)}</span>
               </div>
             </div>
           )}
@@ -557,35 +555,35 @@ export default function TrainBooking({ onSelectBookingItem }) {
               <span className="material-symbols-rounded">radar</span>
               <input
                 type="text"
-                placeholder="Enter Train Number (e.g. 22436)"
+                placeholder={t('Enter Train Number (e.g. 22436)')}
                 value={trainNoInput}
                 onChange={(e) => setTrainNoInput(e.target.value)}
                 className="glass-pnr-input"
               />
             </div>
             <button type="submit" className="btn-glowing-cyan" disabled={isTrackingLive}>
-              <span>{isTrackingLive ? 'TRACKING LIVE...' : 'TRACK LIVE'}</span>
+              <span>{isTrackingLive ? t('TRACKING LIVE...') : t('TRACK LIVE')}</span>
             </button>
           </form>
 
           {liveResult && (
             <div className="pnr-result-card live-track-card">
               <div className="pnr-result-header">
-                <span className="pnr-num">{liveResult.train}</span>
-                <span className="pnr-status-confirmed" style={{ color: '#34d399' }}>● {liveResult.status} ({liveResult.isLive ? 'AI Status' : 'Sample Demo Data'})</span>
+                <span className="pnr-num">{t(liveResult.train)}</span>
+                <span className="pnr-status-confirmed" style={{ color: '#34d399' }}>● {t(liveResult.status)} ({liveResult.isLive ? t('AI Status') : t('Sample Demo Data')})</span>
               </div>
               <div className="live-route-indicator">
                 <div className="live-track-node passed">
                   <span className="node-dot" />
-                  <span>NDLS (Departed 06:00 AM)</span>
+                  <span>{t('NDLS (Departed 06:00 AM)')}</span>
                 </div>
                 <div className="live-track-node active">
                   <span className="node-dot ping" />
-                  <span>{liveResult.currentStation}</span>
+                  <span>{t(liveResult.currentStation)}</span>
                 </div>
                 <div className="live-track-node upcoming">
                   <span className="node-dot" />
-                  <span>{liveResult.nextStation}</span>
+                  <span>{t(liveResult.nextStation)}</span>
                 </div>
               </div>
             </div>

@@ -41,12 +41,12 @@ export default function DestinationCard({ destination, isGem = false, aiTag = nu
       }}
       role="button"
       tabIndex={0}
-      aria-label={`View details for ${destination.name}`}
+      aria-label={t('View details for {name}', { name: t(destination.name) })}
     >
       <div className="card-media-box">
         <img
           src={getOptimizedCardImage(destination.cardImage || destination.heroImage || fallbackImg, 520)}
-          alt={`${destination.name}, ${destination.country}`}
+          alt={`${t(destination.name)}, ${t(destination.country)}`}
           className="card-image"
           decoding="async"
           onError={handleImgError}
@@ -62,8 +62,8 @@ export default function DestinationCard({ destination, isGem = false, aiTag = nu
             type="button"
             className={`bookmark-toggle-btn ${isBookmarked ? 'saved' : ''}`}
             onClick={handleBookmarkToggle}
-            title={isBookmarked ? 'Saved to Wishlist' : 'Bookmark Destination'}
-            aria-label="Save to Wishlist"
+            title={isBookmarked ? t('Saved to Wishlist') : t('Bookmark Destination')}
+            aria-label={t('Save to Wishlist')}
           >
             <i className={isBookmarked ? 'fa-solid fa-heart' : 'fa-regular fa-heart'}></i>
           </button>
@@ -77,7 +77,7 @@ export default function DestinationCard({ destination, isGem = false, aiTag = nu
 
         {cardAiTag && (
           <div className="gem-tag-pill" style={{ background: 'linear-gradient(135deg, #06b6d4 0%, #3b82f6 100%)' }}>
-            <i className="fa-solid fa-wand-magic-sparkles"></i> {cardAiTag}
+            <i className="fa-solid fa-wand-magic-sparkles"></i> {t(cardAiTag)}
           </div>
         )}
 
@@ -90,22 +90,22 @@ export default function DestinationCard({ destination, isGem = false, aiTag = nu
 
       <div className="card-info-body">
         <div className="card-title-row">
-          <h3 className="card-dest-name">{destination.name}</h3>
+          <h3 className="card-dest-name">{t(destination.name)}</h3>
           <span className="card-country-flag">
             <span>{destination.flag}</span>
-            <span>{destination.country}</span>
+            <span>{t(destination.country)}</span>
           </span>
         </div>
 
         <p className="card-short-desc">
-          {destination.tagline && <strong>{destination.tagline}</strong>}
-          {destination.description && <span>{destination.description}</span>}
+          {destination.tagline && <strong>{t(destination.tagline)}</strong>}
+          {destination.description && <span>{t(destination.description)}</span>}
         </p>
 
         <div className="card-footer-row">
           <div className="budget-group">
             <span className="budget-lbl">{t('details.startingFrom', 'Starting From')}</span>
-            <span className="budget-val">{destination.budgetStarting}</span>
+            <span className="budget-val">{t(destination.budgetStarting)}</span>
           </div>
 
           <span className="card-explore-link">

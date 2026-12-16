@@ -241,10 +241,10 @@ export default function Explore() {
             <div className="filter-active-summary-bar">
               <div>
                 <span>{t('explore.found', 'Found')} <strong>{filteredDestinations.length || (dynamicDestination ? 1 : 0)}</strong> {t('explore.destinationsMatching', 'destinations matching your criteria')}</span>
-                {searchQuery && <span style={{ opacity: 0.8 }}> for "{searchQuery}"</span>}
-                {selectedCategory && <span style={{ opacity: 0.8 }}> in {selectedCategory.toUpperCase()}</span>}
-                {selectedCountry && <span style={{ opacity: 0.8 }}> in {selectedCountry}</span>}
-                {dynamicDestination && !filteredDestinations.length && <span style={{ color: '#38bdf8', marginLeft: '6px', fontSize: '12px' }}><i className="fa-solid fa-sparkles"></i> Worldwide Verified</span>}
+                {searchQuery && <span style={{ opacity: 0.8 }}> {t('for')} "{searchQuery}"</span>}
+                {selectedCategory && <span style={{ opacity: 0.8 }}> {t('in')} {t(selectedCategory)}</span>}
+                {selectedCountry && <span style={{ opacity: 0.8 }}> {t('in')} {t(selectedCountry)}</span>}
+                {dynamicDestination && !filteredDestinations.length && <span style={{ color: '#38bdf8', marginLeft: '6px', fontSize: '12px' }}><i className="fa-solid fa-sparkles"></i> {t('Worldwide Verified')}</span>}
               </div>
               <button 
                 type="button"
@@ -260,10 +260,10 @@ export default function Explore() {
               <div style={{ background: 'rgba(18, 26, 45, 0.6)', border: '1px solid rgba(255, 255, 255, 0.08)', borderRadius: '20px', padding: '48px 24px', textAlign: 'center', backdropFilter: 'blur(16px)' }}>
                 <i className="fa-solid fa-compass fa-spin" style={{ fontSize: '42px', color: '#a855f7', marginBottom: '16px' }}></i>
                 <h3 style={{ fontFamily: 'var(--font-heading, inherit)', fontSize: '20px', color: '#ffffff', marginBottom: '8px' }}>
-                  Searching Global Destinations...
+                  {t('Searching Global Destinations...')}
                 </h3>
                 <p style={{ color: '#8E93A1', fontSize: '14px', maxWidth: '420px', margin: '0 auto' }}>
-                  Connecting to Google Places and authentic photography for "{searchQuery}"
+                  {t('Connecting to Google Places and authentic photography for "{query}"', { query: searchQuery })}
                 </p>
               </div>
             ) : filteredDestinations.length > 0 ? (
@@ -277,7 +277,7 @@ export default function Explore() {
                 <DestinationCard 
                   key={dynamicDestination.id} 
                   destination={dynamicDestination} 
-                  aiTag={dynamicDestination.aiTag || 'Google Places Verified'} 
+                  aiTag={dynamicDestination.aiTag || t('Google Places Verified')}
                 />
               </div>
             ) : (
@@ -310,7 +310,7 @@ export default function Explore() {
                 <div className="filter-active-summary-bar" style={{ background: 'linear-gradient(135deg, rgba(106,76,255,0.2) 0%, rgba(56,189,248,0.15) 100%)' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <i className="fa-solid fa-layer-group" style={{ color: '#a855f7' }}></i>
-                    <span>Showing all <strong>{filteredDestinations.length}</strong> destinations in <strong>{selectedCategory.toUpperCase()}</strong></span>
+                    <span>{t('Showing all {count} destinations in {category}', { count: filteredDestinations.length, category: t(selectedCategory) })}</span>
                   </div>
                   <button 
                     type="button"

@@ -2,7 +2,7 @@ import { useState, useEffect, useRef, useMemo } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useTravel } from '../../context/TravelContext';
 import { searchLiveCabs } from '../../services/bookingService';
-import { getTodayDate, getFutureDate, getCurrentTime12, getNearestPickupTime, isToday, timeToMinutes, getCurrentTime24 } from '../../utils/dateUtils';
+import { getTodayDate, getFutureDate, getNearestPickupTime, isToday, timeToMinutes, getCurrentTime24 } from '../../utils/dateUtils';
 
 export const CAB_CITIES = [
   { city: 'Delhi NCR', state: 'Delhi NCR' },
@@ -175,7 +175,7 @@ export default function CabBooking({ onSelectBookingItem }) {
             onClick={() => setServiceType('one-way')}
           >
             <span className="material-symbols-rounded">arrow_forward</span>
-            <span>Outstation One-Way</span>
+            <span>{t('Outstation One-Way')}</span>
           </button>
           <button
             type="button"
@@ -183,7 +183,7 @@ export default function CabBooking({ onSelectBookingItem }) {
             onClick={() => setServiceType('round-trip')}
           >
             <span className="material-symbols-rounded">sync_alt</span>
-            <span>Outstation Round-Trip</span>
+            <span>{t('Outstation Round-Trip')}</span>
           </button>
           <button
             type="button"
@@ -191,7 +191,7 @@ export default function CabBooking({ onSelectBookingItem }) {
             onClick={() => setServiceType('airport')}
           >
             <span className="material-symbols-rounded">flight_takeoff</span>
-            <span>Airport Transfers</span>
+            <span>{t('Airport Transfers')}</span>
           </button>
           <button
             type="button"
@@ -199,7 +199,7 @@ export default function CabBooking({ onSelectBookingItem }) {
             onClick={() => setServiceType('hourly')}
           >
             <span className="material-symbols-rounded">schedule</span>
-            <span>Hourly Rentals</span>
+            <span>{t('Hourly Rentals')}</span>
           </button>
         </div>
 
@@ -208,12 +208,12 @@ export default function CabBooking({ onSelectBookingItem }) {
           <span className="material-symbols-rounded">verified_user</span>
           <span>
             {serviceType === 'hourly'
-              ? 'Local Multi-Stop Chauffeur'
+              ? t('Local Multi-Stop Chauffeur')
               : serviceType === 'airport'
-              ? 'Guaranteed Flight Delay Protection'
+              ? t('Guaranteed Flight Delay Protection')
               : serviceType === 'round-trip'
-              ? 'Save 20% on Round-Trip Highway Fares'
-              : 'Direct Doorstep Interstate Cab'}
+              ? t('Save 20% on Round-Trip Highway Fares')
+              : t('Direct Doorstep Interstate Cab')}
           </span>
         </div>
       </div>
@@ -225,14 +225,14 @@ export default function CabBooking({ onSelectBookingItem }) {
           {/* 1. PICKUP CITY / ADDRESS */}
           <div className="flight-field-block">
             <span className="field-subhead">
-              {serviceType === 'hourly' ? 'CITY OF RENTAL' : 'FROM (PICKUP)'}
+              {serviceType === 'hourly' ? t('CITY OF RENTAL') : t('FROM (PICKUP)')}
             </span>
             <div className="field-city-row">
-              <span className="field-city-name">{fromCity}</span>
-              <span className="field-code-badge">PICKUP</span>
+              <span className="field-city-name">{t(fromCity)}</span>
+              <span className="field-code-badge">{t('PICKUP')}</span>
             </div>
             <span className="field-airport-desc">
-              {CAB_CITIES.find(c => c.city === fromCity)?.state || 'Verified State Route'}
+              {t(CAB_CITIES.find(c => c.city === fromCity)?.state || 'Verified State Route')}
             </span>
             <select
               className="hidden-native-select"
@@ -241,7 +241,7 @@ export default function CabBooking({ onSelectBookingItem }) {
             >
               {CAB_CITIES.map(c => (
                 <option key={`cab-from-${c.city}`} value={c.city}>
-                  {c.city} — {c.state}
+                  {t(c.city)} — {t(c.state)}
                 </option>
               ))}
             </select>
@@ -250,34 +250,34 @@ export default function CabBooking({ onSelectBookingItem }) {
           {/* 2. MODE-SPECIFIC DESTINATION BLOCK */}
           {serviceType === 'hourly' ? (
             <div className="flight-field-block">
-              <span className="field-subhead">RENTAL DURATION & DISTANCE</span>
+              <span className="field-subhead">{t('RENTAL DURATION & DISTANCE')}</span>
               <div className="field-city-row">
                 <span className="field-city-name">
-                  {hourlyPackage === '4h-40km' ? '4 Hours' : hourlyPackage === '12h-120km' ? '12 Hours' : '8 Hours (Full Day)'}
+                  {hourlyPackage === '4h-40km' ? t('4 Hours') : hourlyPackage === '12h-120km' ? t('12 Hours') : t('8 Hours (Full Day)')}
                 </span>
-                <span className="field-code-badge">PACKAGE</span>
+                <span className="field-code-badge">{t('PACKAGE')}</span>
               </div>
               <span className="field-airport-desc">
-                {hourlyPackage === '4h-40km' ? '40 km included • City errands' : hourlyPackage === '12h-120km' ? '120 km included • Day excursion' : '80 km included • Business / Sightseeing'}
+                {hourlyPackage === '4h-40km' ? t('40 km included • City errands') : hourlyPackage === '12h-120km' ? t('120 km included • Day excursion') : t('80 km included • Business / Sightseeing')}
               </span>
               <select
                 className="hidden-native-select"
                 value={hourlyPackage}
                 onChange={(e) => setHourlyPackage(e.target.value)}
               >
-                <option value="4h-40km">4 Hours / 40 Kms Package (Half Day)</option>
-                <option value="8h-80km">8 Hours / 80 Kms Package (Recommended Full Day)</option>
-                <option value="12h-120km">12 Hours / 120 Kms Package (Extended Day Tour)</option>
+                <option value="4h-40km">{t('4 Hours / 40 Kms Package (Half Day)')}</option>
+                <option value="8h-80km">{t('8 Hours / 80 Kms Package (Recommended Full Day)')}</option>
+                <option value="12h-120km">{t('12 Hours / 120 Kms Package (Extended Day Tour)')}</option>
               </select>
             </div>
           ) : serviceType === 'airport' ? (
             <div className="flight-field-block">
-              <span className="field-subhead">AIRPORT & TERMINAL</span>
+              <span className="field-subhead">{t('AIRPORT & TERMINAL')}</span>
               <div className="field-city-row">
-                <span className="field-city-name" style={{ fontSize: '15px' }}>{selectedAirport}</span>
-                <span className="field-code-badge">AIRPORT</span>
+                <span className="field-city-name" style={{ fontSize: '15px' }}>{t(selectedAirport)}</span>
+                <span className="field-code-badge">{t('AIRPORT')}</span>
               </div>
-              <span className="field-airport-desc">Includes 45m delay waiting & toll</span>
+              <span className="field-airport-desc">{t('Includes 45m delay waiting & toll')}</span>
               <select
                 className="hidden-native-select"
                 value={selectedAirport}
@@ -285,20 +285,20 @@ export default function CabBooking({ onSelectBookingItem }) {
               >
                 {AIRPORTS_DATA.map(a => (
                   <option key={a.name} value={a.name}>
-                    {a.name} ({a.city})
+                    {t(a.name)} ({t(a.city)})
                   </option>
                 ))}
               </select>
             </div>
           ) : (
             <div className="flight-field-block">
-              <span className="field-subhead">TO (DESTINATION)</span>
+              <span className="field-subhead">{t('TO (DESTINATION)')}</span>
               <div className="field-city-row">
-                <span className="field-city-name">{toCity}</span>
-                <span className="field-code-badge">DROP</span>
+                <span className="field-city-name">{t(toCity)}</span>
+                <span className="field-code-badge">{t('DROP')}</span>
               </div>
               <span className="field-airport-desc">
-                {CAB_CITIES.find(c => c.city === toCity)?.state || 'Verified State Route'}
+                {t(CAB_CITIES.find(c => c.city === toCity)?.state || 'Verified State Route')}
               </span>
               <select
                 className="hidden-native-select"
@@ -307,7 +307,7 @@ export default function CabBooking({ onSelectBookingItem }) {
               >
                 {CAB_CITIES.map(c => (
                   <option key={`cab-to-${c.city}`} value={c.city}>
-                    {c.city} — {c.state}
+                    {t(c.city)} — {t(c.state)}
                   </option>
                 ))}
               </select>
@@ -316,10 +316,10 @@ export default function CabBooking({ onSelectBookingItem }) {
 
           {/* 3. DEPARTURE DATE & PICKUP TIME */}
           <div className="flight-field-block date-field-block">
-            <span className="field-subhead">DEPARTURE & PICKUP</span>
+            <span className="field-subhead">{t('DEPARTURE & PICKUP')}</span>
             <div className="dates-display-row">
               <div className="date-box">
-                <span className="date-label-tiny">DATE</span>
+                <span className="date-label-tiny">{t('DATE')}</span>
                 <input
                   type="date"
                   className="glass-date-input"
@@ -335,7 +335,7 @@ export default function CabBooking({ onSelectBookingItem }) {
                 />
               </div>
               <div className="date-box">
-                <span className="date-label-tiny">TIME</span>
+                <span className="date-label-tiny">{t('TIME')}</span>
                 <input
                   type="time"
                   className="glass-date-input"
@@ -357,10 +357,10 @@ export default function CabBooking({ onSelectBookingItem }) {
           {/* 4. RETURN DATE & DROP TIME (For Outstation Round-Trip) */}
           {serviceType === 'round-trip' && (
             <div className="flight-field-block date-field-block">
-              <span className="field-subhead">RETURN & DROP</span>
+              <span className="field-subhead">{t('RETURN & DROP')}</span>
               <div className="dates-display-row">
                 <div className="date-box">
-                  <span className="date-label-tiny">RETURN DATE</span>
+                  <span className="date-label-tiny">{t('RETURN DATE')}</span>
                   <input
                     type="date"
                     className="glass-date-input"
@@ -370,7 +370,7 @@ export default function CabBooking({ onSelectBookingItem }) {
                   />
                 </div>
                 <div className="date-box">
-                  <span className="date-label-tiny">DROP TIME</span>
+                  <span className="date-label-tiny">{t('DROP TIME')}</span>
                   <input
                     type="time"
                     className="glass-date-input"
@@ -392,7 +392,7 @@ export default function CabBooking({ onSelectBookingItem }) {
                 <span className="material-symbols-rounded stop-pin">add_location_alt</span>
                 <input
                   type="text"
-                  placeholder={`Via Stop #${index + 1} (e.g. Mathura, Neemrana)`}
+                  placeholder={t('Via Stop #{num} (e.g. Mathura, Neemrana)', { num: index + 1 })}
                   value={stop}
                   onChange={(e) => handleStopChange(index, e.target.value)}
                   className="glass-stop-input"
@@ -401,7 +401,7 @@ export default function CabBooking({ onSelectBookingItem }) {
                   type="button"
                   className="btn-remove-stop"
                   onClick={() => handleRemoveStop(index)}
-                  title="Remove Stop"
+                  title={t('Remove Stop')}
                 >
                   <span className="material-symbols-rounded">close</span>
                 </button>
@@ -415,7 +415,7 @@ export default function CabBooking({ onSelectBookingItem }) {
                 onClick={handleAddStop}
               >
                 <span className="material-symbols-rounded">add_circle</span>
-                <span>+ Add Sightseeing Stop</span>
+                <span>{t('+ Add Sightseeing Stop')}</span>
               </button>
             )}
           </div>
@@ -425,7 +425,7 @@ export default function CabBooking({ onSelectBookingItem }) {
         <div className="booking-action-next-row">
           <div className="form-perks-info">
             <span className="material-symbols-rounded">local_taxi</span>
-            <span>100% Sanitized Fleet • Verified Highway Chauffeurs • Real-Time Route Pricing</span>
+            <span>{t('100% Sanitized Fleet • Verified Highway Chauffeurs • Real-Time Route Pricing')}</span>
           </div>
 
           <div className="flight-submit-container">
@@ -437,7 +437,7 @@ export default function CabBooking({ onSelectBookingItem }) {
               <span className="material-symbols-rounded">
                 {isSearching ? 'sync' : 'local_taxi'}
               </span>
-              <span>{isSearching ? 'Calculating Cabs...' : t('SEARCH CABS')}</span>
+              <span>{isSearching ? t('Calculating Cabs...') : t('SEARCH CABS')}</span>
             </button>
           </div>
         </div>
@@ -447,8 +447,8 @@ export default function CabBooking({ onSelectBookingItem }) {
       <div className="flight-results-container">
         {isSameCityOutstation ? (
           <div className="same-station-warning" style={{ padding: '1.5rem', textAlign: 'center', border: '1px dashed rgba(248, 113, 113, 0.4)', borderRadius: '16px', color: '#fca5a5' }}>
-            <strong>Pickup and drop cities match ({fromCity}).</strong>
-            <p style={{ margin: '6px 0 0', fontSize: '13px', color: '#94a3b8' }}>Select a different destination city for outstation travel, or choose Hourly Rentals for local city trips.</p>
+            <strong>{t('Pickup and drop cities match ({city}).', { city: t(fromCity) })}</strong>
+            <p style={{ margin: '6px 0 0', fontSize: '13px', color: '#94a3b8' }}>{t('Select a different destination city for outstation travel, or choose Hourly Rentals for local city trips.')}</p>
           </div>
         ) : (
         <>
@@ -458,12 +458,12 @@ export default function CabBooking({ onSelectBookingItem }) {
             <div className="banner-left-info">
               <span className="material-symbols-rounded live-clock-icon">local_taxi</span>
               <span>
-                Instant Chauffeur Available Now • Direct doorstep pickup scheduled at <strong>{pickupTime}</strong> (within 15–20m from current time {getCurrentTime12()})
+                {t('Instant Chauffeur Available Now • Direct doorstep pickup scheduled at')} <strong>{pickupTime}</strong>
               </span>
             </div>
             <span className="live-status-pill">
               <span className="live-pulse-dot"></span>
-              <span>IMMEDIATE DISPATCH</span>
+              <span>{t('IMMEDIATE DISPATCH')}</span>
             </span>
           </div>
         )}
@@ -473,22 +473,22 @@ export default function CabBooking({ onSelectBookingItem }) {
             <span className="material-symbols-rounded">local_taxi</span>
             <span>
               {serviceType === 'hourly' ? (
-                <>Local Hourly Rental Packages in <strong>{fromCity}</strong> ({results.length} Options)</>
+                <>{t('Local Hourly Rental Packages in')} <strong>{t(fromCity)}</strong> ({results.length} {t('Options')})</>
               ) : serviceType === 'airport' ? (
-                <>Airport Chauffeur Transfer for <strong>{selectedAirport}</strong> ({results.length} Options)</>
+                <>{t('Airport Chauffeur Transfer for')} <strong>{t(selectedAirport)}</strong> ({results.length} {t('Options')})</>
               ) : serviceType === 'round-trip' ? (
-                <>Round-Trip Chauffeur Cabs for <strong>{fromCity}</strong> ⇄ <strong>{toCity}</strong></>
+                <>{t('Round-Trip Chauffeur Cabs for')} <strong>{t(fromCity)}</strong> ⇄ <strong>{t(toCity)}</strong></>
               ) : (
-                <>Available Chauffeur Cabs for <strong>{fromCity}</strong> → <strong>{toCity}</strong></>
+                <>{t('Available Chauffeur Cabs for')} <strong>{t(fromCity)}</strong> → <strong>{t(toCity)}</strong></>
               )}
             </span>
-            <span className="live-verified-pill" title="Live route distance and chauffeur fare calculation">
+            <span className="live-verified-pill" title={t('Live route distance and chauffeur fare calculation')}>
               <span className="live-pulse-dot"></span>
-              <span>Verified Route</span>
+              <span>{t('Verified Route')}</span>
             </span>
           </div>
           <span className="results-date-tag">
-            Pickup: {departDate} at {pickupTime}
+            {t('Pickup')}: {departDate} • {pickupTime}
           </span>
         </div>
 
@@ -497,8 +497,8 @@ export default function CabBooking({ onSelectBookingItem }) {
             <div key={cab.id} className="cab-item-card">
               <div className="cab-card-header">
                 <div>
-                  <h4 className="cab-category-name">{cab.category}</h4>
-                  <span className="cab-model-subtitle">{cab.model}</span>
+                  <h4 className="cab-category-name">{t(cab.category)}</h4>
+                  <span className="cab-model-subtitle">{t(cab.model)}</span>
                 </div>
                 <div className="cab-rating-chip">
                   <span className="material-symbols-rounded">star</span>
@@ -509,15 +509,15 @@ export default function CabBooking({ onSelectBookingItem }) {
               <div className="cab-specs-row">
                 <div className="cab-spec-item">
                   <span className="material-symbols-rounded">group</span>
-                  <span>{cab.capacity}</span>
+                  <span>{t(cab.capacity)}</span>
                 </div>
                 <div className="cab-spec-item">
                   <span className="material-symbols-rounded">local_gas_station</span>
-                  <span>{cab.fuel}</span>
+                  <span>{t(cab.fuel)}</span>
                 </div>
                 <div className="cab-spec-item">
                   <span className="material-symbols-rounded">ac_unit</span>
-                  <span>AC Guaranteed</span>
+                  <span>{t('AC Guaranteed')}</span>
                 </div>
               </div>
 
@@ -525,20 +525,20 @@ export default function CabBooking({ onSelectBookingItem }) {
                 {cab.features.map((f, i) => (
                   <div key={i} className="cab-feature-line">
                     <span className="material-symbols-rounded">check_circle</span>
-                    <span>{f}</span>
+                    <span>{t(f)}</span>
                   </div>
                 ))}
               </div>
 
               <div className="cab-pricing-footer">
                 <div className="cab-price-col">
-                  <div className="cab-rate-km">{cab.ratePerKm}</div>
+                  <div className="cab-rate-km">{t(cab.ratePerKm)}</div>
                   <div className="price-tag-wrap">
                     <span className="currency-symbol">₹</span>
                     <span className="price-amount">{cab.basePrice.toLocaleString('en-IN')}</span>
                   </div>
-                  <span className="price-sub" title={cab.estHours}>
-                    {cab.estHours}
+                  <span className="price-sub" title={t(cab.estHours)}>
+                    {t(cab.estHours)}
                   </span>
                 </div>
 
@@ -559,7 +559,7 @@ export default function CabBooking({ onSelectBookingItem }) {
                       image: 'https://images.unsplash.com/photo-1549399542-7e3f8b79c341?w=800&auto=format&fit=crop&q=80'
                     }, { name: destinationDisplay() })}
                   >
-                    + Add to Trip
+                    {t('+ Add to Trip')}
                   </button>
 
                   <button
@@ -587,7 +587,7 @@ export default function CabBooking({ onSelectBookingItem }) {
                       image: 'https://images.unsplash.com/photo-1549399542-7e3f8b79c341?w=800&auto=format&fit=crop&q=80',
                     })}
                   >
-                    <span>Book Cab</span>
+                    <span>{t('Book Cab')}</span>
                     <span className="material-symbols-rounded">chevron_right</span>
                   </button>
                 </div>

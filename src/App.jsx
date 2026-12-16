@@ -33,9 +33,10 @@ import ProtectedRoute from './components/common/ProtectedRoute';
 
 // Context Providers
 import { TravelProvider } from './context/TravelContext';
-import { LanguageProvider } from './context/LanguageContext';
+import { LanguageProvider, useLanguage } from './context/LanguageContext';
 
 function RouteLoadingFallback() {
+  const { t } = useLanguage();
   return (
     <div
       role="status"
@@ -56,7 +57,7 @@ function RouteLoadingFallback() {
       <span className="material-symbols-rounded" style={{ fontSize: '32px', color: '#8b5cf6' }}>
         flight_takeoff
       </span>
-      <span>Loading view...</span>
+      <span>{t('Loading view...')}</span>
     </div>
   );
 }

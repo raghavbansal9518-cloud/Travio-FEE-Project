@@ -52,7 +52,7 @@ export default function FoodCard({
               onToggleFavourite(dish);
             }}
             title={isFavourited ? t('phrases.Remove from favourites', 'Remove from favourites') : t('phrases.Save to favourites', 'Save to favourites')}
-            aria-label={`Favourite ${dish.name}`}
+            aria-label={t('Favourite {name}', { name: t(dish.name) })}
           >
             <i className={`fa-${isFavourited ? 'solid' : 'regular'} fa-heart`}></i>
           </button>
@@ -60,30 +60,30 @@ export default function FoodCard({
 
         {/* Bottom Destination Tag */}
         <div className="fg-card-location-tag">
-          📍 {dish.destinationName}
+          📍 {t(dish.destinationName)}
         </div>
       </div>
 
       <div className="fg-card-body">
         <div className="fg-card-cuisine-meta">
-          <span className="fg-card-cuisine">{dish.cuisine}</span>
-          <span className="fg-card-est-type">{dish.establishment}</span>
+          <span className="fg-card-cuisine">{t(dish.cuisine)}</span>
+          <span className="fg-card-est-type">{t(dish.establishment)}</span>
         </div>
 
-        <h3 className="fg-card-title" title={dish.name}>
-          {dish.name}
+        <h3 className="fg-card-title" title={t(dish.name)}>
+          {t(dish.name)}
         </h3>
 
         <p className="fg-card-desc">
-          {dish.description}
+          {t(dish.description)}
         </p>
 
         <div className="fg-card-price-taste">
           <span className="fg-price-tag">
             ₹{dish.minPrice}–₹{dish.maxPrice}
           </span>
-          <span className="fg-taste-tag" title={dish.tasteProfile}>
-            {dish.tasteProfile}
+          <span className="fg-taste-tag" title={t(dish.tasteProfile)}>
+            {t(dish.tasteProfile)}
           </span>
         </div>
 

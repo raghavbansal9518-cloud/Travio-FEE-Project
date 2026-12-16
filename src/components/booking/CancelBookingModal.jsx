@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useLanguage } from '../../context/LanguageContext';
 import { calculateCancellationRefund, getBookingTotal } from '../../utils/bookingUtils';
 
 export default function CancelBookingModal({
@@ -7,6 +8,7 @@ export default function CancelBookingModal({
   onConfirm,
   showToast
 }) {
+  const { t, formatDate } = useLanguage();
   const [isProcessing, setIsProcessing] = useState(false);
   const [reason, setReason] = useState('Change of travel schedule');
   const [refundArn] = useState(() => `TRV-ARN-${Math.floor(100000 + Math.random() * 900000)}`);
@@ -20,16 +22,20 @@ export default function CancelBookingModal({
     setIsProcessing(true);
     try {
       if (typeof onConfirm !== 'function') {
-        throw new Error('Booking cancellation is unavailable.');
+        throw new Error(t('Booking cancellation is unavailable.'));
       }
       await onConfirm(booking.id);
       onClose();
       showToast?.(
-        `Cancellation confirmed for #${booking.id}. Refund of ₹${netRefund.toLocaleString('en-IN')} initiated to original payment method (ARN: ${refundArn}).`,
+        t('Cancellation confirmed for #{id}. Refund of ₹{amount} initiated to original payment method (ARN: {arn}).', {
+          id: booking.id,
+          amount: netRefund.toLocaleString('en-IN'),
+          arn: refundArn
+        }),
         'success'
       );
     } catch (error) {
-      showToast?.(`Cancellation failed: ${error.message || 'Please try again.'}`, 'error');
+      showToast?.(t('Cancellation failed: {message}', { message: error.message || t('Please try again.') }), 'error');
     } finally {
       setIsProcessing(false);
     }
@@ -44,7 +50,7 @@ export default function CancelBookingModal({
         className="ticket-modal-container"
         role="dialog"
         aria-modal="true"
-        aria-label="Cancel Reservation"
+        aria-label={t('Cancel Reservation')}
         onClick={(e) => e.stopPropagation()}
         style={{
           maxWidth: '540px',
@@ -74,15 +80,15 @@ export default function CancelBookingModal({
               <span className="material-symbols-rounded">cancel</span>
             </div>
             <div>
-              <h3 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 800 }}>Cancel Reservation</h3>
+              <h3 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 800 }}>{t('Cancel Reservation')}</h3>
               <p style={{ margin: '2px 0 0', fontSize: '0.8rem', color: 'rgba(255, 255, 255, 0.6)' }}>
-                Cancellation Policy & Refund Breakdown
+                {t('Cancellation Policy & Refund Breakdown')}
               </p>
             </div>
           </div>
           <button
             type="button"
-            aria-label="Close cancellation dialog"
+            aria-label={t('Close cancellation dialog')}
             onClick={() => !isProcessing && onClose()}
             disabled={isProcessing}
             style={{
@@ -113,7 +119,7 @@ export default function CancelBookingModal({
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '8px' }}>
             <strong style={{ fontSize: '1.05rem', color: '#fff' }}>
-              {booking.title || booking.destinationName}
+              {t(booking.title || booking.destinationName)}
             </strong>
             <span
               style={{
@@ -125,12 +131,12 @@ export default function CancelBookingModal({
                 borderRadius: '6px'
               }}
             >
-              REF: {booking.id}
+              {t('REF:')} {booking.id}
             </span>
           </div>
           <div style={{ fontSize: '0.85rem', color: 'rgba(255, 255, 255, 0.7)', display: 'flex', gap: '16px', flexWrap: 'wrap' }}>
-            <span><i className="fa-regular fa-calendar" style={{ marginRight: '6px', color: '#38bdf8' }}></i> {booking.departureDate}</span>
-            {booking.seats && <span><i className="fa-solid fa-couch" style={{ marginRight: '6px', color: '#a78bfa' }}></i> {booking.seats}</span>}
+            <span><i className="fa-regular fa-calendar" style={{ marginRight: '6px', color: '#38bdf8' }}></i> {formatDate(booking.departureDate) || booking.departureDate}</span>
+            {booking.seats && <span><i className="fa-solid fa-couch" style={{ marginRight: '6px', color: '#a78bfa' }}></i> {t(booking.seats)}</span>}
           </div>
         </div>
 
@@ -144,22 +150,22 @@ export default function CancelBookingModal({
           }}
         >
           <div style={{ fontSize: '0.82rem', fontWeight: 700, color: 'rgba(255, 255, 255, 0.5)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '12px' }}>
-            Statutory Fare & Refund Computation
+            {t('Statutory Fare & Refund Computation')}
           </div>
 
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px', fontSize: '0.9rem' }}>
-            <span style={{ color: 'rgba(255, 255, 255, 0.7)' }}>Total Ticket Fare Paid</span>
+            <span style={{ color: 'rgba(255, 255, 255, 0.7)' }}>{t('Total Ticket Fare Paid')}</span>
             <span style={{ fontWeight: 600 }}>₹{grossFare.toLocaleString('en-IN')}</span>
           </div>
 
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px', fontSize: '0.9rem' }}>
-            <span style={{ color: '#f87171' }}>Cancellation Fee (15% Deduction)</span>
+            <span style={{ color: '#f87171' }}>{t('Cancellation Fee (15% Deduction)')}</span>
             <span style={{ fontWeight: 600, color: '#f87171' }}>- ₹{cancellationCharge.toLocaleString('en-IN')}</span>
           </div>
 
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '12px', fontSize: '0.9rem' }}>
-            <span style={{ color: 'rgba(255, 255, 255, 0.7)' }}>Convenience Fee & Taxes</span>
-            <span style={{ fontWeight: 600, color: '#34d399' }}>Waived (₹0)</span>
+            <span style={{ color: 'rgba(255, 255, 255, 0.7)' }}>{t('Convenience Fee & Taxes')}</span>
+            <span style={{ fontWeight: 600, color: '#34d399' }}>{t('Waived (₹0)')}</span>
           </div>
 
           <div
@@ -172,8 +178,8 @@ export default function CancelBookingModal({
             }}
           >
             <div>
-              <strong style={{ fontSize: '1rem', color: '#38bdf8' }}>Net Refund Amount</strong>
-              <div style={{ fontSize: '0.75rem', color: 'rgba(255, 255, 255, 0.5)' }}>85% of Gross Value Credited</div>
+              <strong style={{ fontSize: '1rem', color: '#38bdf8' }}>{t('Net Refund Amount')}</strong>
+              <div style={{ fontSize: '0.75rem', color: 'rgba(255, 255, 255, 0.5)' }}>{t('85% of Gross Value Credited')}</div>
             </div>
             <strong style={{ fontSize: '1.4rem', color: '#38bdf8', fontWeight: 800 }}>
               ₹{netRefund.toLocaleString('en-IN')}
@@ -183,7 +189,7 @@ export default function CancelBookingModal({
 
         <div style={{ marginBottom: '24px' }}>
           <label htmlFor="cancel-reason-select" style={{ display: 'block', fontSize: '0.8rem', color: 'rgba(255, 255, 255, 0.7)', marginBottom: '6px' }}>
-            Reason for Cancellation
+            {t('Reason for Cancellation')}
           </label>
           <select
             id="cancel-reason-select"
@@ -200,11 +206,11 @@ export default function CancelBookingModal({
               outline: 'none'
             }}
           >
-            <option value="Change of travel schedule" style={{ background: '#1e293b', color: '#fff' }}>Change of travel schedule</option>
-            <option value="Personal or medical emergency" style={{ background: '#1e293b', color: '#fff' }}>Personal or medical emergency</option>
-            <option value="Flight rescheduled or delayed by operator" style={{ background: '#1e293b', color: '#fff' }}>Operator reschedule or delay</option>
-            <option value="Booked alternate flight / transport" style={{ background: '#1e293b', color: '#fff' }}>Booked alternate transport</option>
-            <option value="Other reason" style={{ background: '#1e293b', color: '#fff' }}>Other reason</option>
+            <option value="Change of travel schedule" style={{ background: '#1e293b', color: '#fff' }}>{t('Change of travel schedule')}</option>
+            <option value="Personal or medical emergency" style={{ background: '#1e293b', color: '#fff' }}>{t('Personal or medical emergency')}</option>
+            <option value="Flight rescheduled or delayed by operator" style={{ background: '#1e293b', color: '#fff' }}>{t('Operator reschedule or delay')}</option>
+            <option value="Booked alternate flight / transport" style={{ background: '#1e293b', color: '#fff' }}>{t('Booked alternate transport')}</option>
+            <option value="Other reason" style={{ background: '#1e293b', color: '#fff' }}>{t('Other reason')}</option>
           </select>
         </div>
 
@@ -225,7 +231,7 @@ export default function CancelBookingModal({
               cursor: 'pointer'
             }}
           >
-            Keep Reservation
+            {t('Keep Reservation')}
           </button>
 
           <button
@@ -252,8 +258,8 @@ export default function CancelBookingModal({
             <span className="material-symbols-rounded" style={{ fontSize: '18px' }}>check_circle</span>
             <span>
               {isProcessing
-                ? 'Processing Cancellation...'
-                : `Confirm & Refund ₹${netRefund.toLocaleString('en-IN')}`}
+                ? t('Processing Cancellation...')
+                : t('Confirm & Refund ₹{amount}', { amount: netRefund.toLocaleString('en-IN') })}
             </span>
           </button>
         </div>

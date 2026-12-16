@@ -97,16 +97,16 @@ export default function BookingCheckoutModal({ item, onClose, onBookingComplete,
   const validatePassengerStep = () => {
     const errors = {};
     if (!formData.fullName.trim() || formData.fullName.trim().length < 3) {
-      errors.fullName = 'Full name must be at least 3 characters';
+      errors.fullName = t('Full name must be at least 3 characters');
     }
     if (!formData.email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) {
-      errors.email = 'Valid email is required';
+      errors.email = t('Valid email is required');
     }
     if (!formData.phone.trim() || !/^\d{10}$/.test(formData.phone.replace(/\D/g, ''))) {
-      errors.phone = 'Valid 10-digit phone number is required';
+      errors.phone = t('Valid 10-digit phone number is required');
     }
     if (!formData.age || parseInt(formData.age, 10) < 1) {
-      errors.age = 'Valid age is required';
+      errors.age = t('Valid age is required');
     }
 
     setFormErrors(errors);
@@ -220,7 +220,7 @@ export default function BookingCheckoutModal({ item, onClose, onBookingComplete,
             <span>{t('TRAVIO FAST-TRACK CHECKOUT & RESERVATION')}</span>
           </div>
 
-          <button type="button" className="modal-close-btn" onClick={onClose} aria-label="Close modal">
+          <button type="button" className="modal-close-btn" onClick={onClose} aria-label={t('Close modal')}>
             <span className="material-symbols-rounded">close</span>
           </button>
         </div>
@@ -244,7 +244,7 @@ export default function BookingCheckoutModal({ item, onClose, onBookingComplete,
                     {isPast ? <i className="fa-solid fa-check"></i> : step.num}
                   </div>
                   <div className="step-label-group">
-                    <span className="step-num-text">Step 0{step.num}</span>
+                    <span className="step-num-text">{t('Step')} 0{step.num}</span>
                     <strong className="step-title-text">{step.label}</strong>
                   </div>
                   {idx < 3 && <div className="step-connector-line" />}
@@ -265,10 +265,10 @@ export default function BookingCheckoutModal({ item, onClose, onBookingComplete,
 
             <div className="checkout-nav-footer">
               <button type="button" className="btn-glass" onClick={onClose}>
-                Cancel
+                {t('common.cancel', 'Cancel')}
               </button>
               <button type="button" className="btn-primary" onClick={handleNextStep}>
-                <span>Next: Passenger Details</span>
+                <span>{t('Next: Passenger Details')}</span>
                 <i className="fa-solid fa-arrow-right"></i>
               </button>
             </div>
@@ -332,8 +332,8 @@ export default function BookingCheckoutModal({ item, onClose, onBookingComplete,
                 <div className="success-badge-circle">
                   <i className="fa-solid fa-circle-check"></i>
                 </div>
-                <h3>Reservation Confirmed! Safe Travels!</h3>
-                <p>Your payment of <strong>₹{confirmedTicket.amountPaid?.toLocaleString()}</strong> was authorized. E-ticket has been issued with confirmed seats.</p>
+                <h3>{t('Reservation Confirmed! Safe Travels!')}</h3>
+                <p>{t('Your payment of ₹{amount} was authorized. E-ticket has been issued with confirmed seats.', { amount: confirmedTicket.amountPaid?.toLocaleString() })}</p>
               </div>
             )}
 
@@ -355,30 +355,30 @@ export default function BookingCheckoutModal({ item, onClose, onBookingComplete,
                         : 'attractions'}
                     </span>
                     <span>
-                      {confirmedTicket.type === 'FLIGHT' ? 'TRAVIO AIRWAYS • BOARDING PASS' 
-                        : confirmedTicket.type === 'TRAIN' ? 'IRCTC / TRAVIO • E-RESERVATION SLIP' 
-                        : confirmedTicket.type === 'HOTEL' ? 'TRAVIO LUXURY RETREATS • STAY VOUCHER' 
-                        : confirmedTicket.type === 'BUS' ? 'TRAVIO EXPRESS COACH • BOARDING PASS' 
-                        : confirmedTicket.type === 'CAB' ? 'TRAVIO CHAUFFEUR • TRIP RECEIPT' 
+                      {t(confirmedTicket.type === 'FLIGHT' ? 'TRAVIO AIRWAYS • BOARDING PASS'
+                        : confirmedTicket.type === 'TRAIN' ? 'IRCTC / TRAVIO • E-RESERVATION SLIP'
+                        : confirmedTicket.type === 'HOTEL' ? 'TRAVIO LUXURY RETREATS • STAY VOUCHER'
+                        : confirmedTicket.type === 'BUS' ? 'TRAVIO EXPRESS COACH • BOARDING PASS'
+                        : confirmedTicket.type === 'CAB' ? 'TRAVIO CHAUFFEUR • TRIP RECEIPT'
                         : confirmedTicket.type === 'PACKAGE' ? 'TRAVIO EXPEDITIONS • OFFICIAL TRIP PASS'
-                        : 'TRAVIO VIP EXPERIENCES • ACTIVITY PASS'}
+                        : 'TRAVIO VIP EXPERIENCES • ACTIVITY PASS')}
                     </span>
                   </span>
-                  <span className="th-type-pill">{confirmedTicket.type}</span>
+                  <span className="th-type-pill">{t(confirmedTicket.type)}</span>
                 </div>
                 <div className="th-right">
-                  <span className="pnr-label">OFFICIAL PNR / BOOKING REF</span>
+                  <span className="pnr-label">{t('OFFICIAL PNR / BOOKING REF')}</span>
                   <strong className="pnr-code">{confirmedTicket.pnr}</strong>
                 </div>
               </div>
 
               <div className="ticket-body">
-                <h3 className="tb-title">{confirmedTicket.title}</h3>
+                <h3 className="tb-title">{t(confirmedTicket.title)}</h3>
 
                 <div className="tb-route-display">
                   <div className="route-endpoint">
-                    <span className="ep-lbl">ORIGIN / FROM</span>
-                    <strong className="ep-val">{confirmedTicket.from}</strong>
+                    <span className="ep-lbl">{t('ORIGIN / FROM')}</span>
+                    <strong className="ep-val">{t(confirmedTicket.from)}</strong>
                   </div>
 
                   <div className="route-arrow-flow">
@@ -396,52 +396,52 @@ export default function BookingCheckoutModal({ item, onClose, onBookingComplete,
                   </div>
 
                   <div className="route-endpoint right">
-                    <span className="ep-lbl">DESTINATION / TO</span>
-                    <strong className="ep-val">{confirmedTicket.to}</strong>
+                    <span className="ep-lbl">{t('DESTINATION / TO')}</span>
+                    <strong className="ep-val">{t(confirmedTicket.to)}</strong>
                   </div>
                 </div>
 
                 <div className="tb-specs-grid">
                   <div className="spec-block">
-                    <span className="sp-lbl">PASSENGER NAME</span>
-                    <strong className="sp-val">{confirmedTicket.passenger?.fullName || 'Lead Traveler'}</strong>
+                    <span className="sp-lbl">{t('PASSENGER NAME')}</span>
+                    <strong className="sp-val">{confirmedTicket.passenger?.fullName || t('Lead Traveler')}</strong>
                   </div>
                   <div className="spec-block">
                     <span className="sp-lbl">
-                      {confirmedTicket.type === 'HOTEL' ? 'ROOM & ALLOCATION' : confirmedTicket.type === 'CAB' ? 'SEATING & FLEET' : 'SEAT / BERTH'}
+                      {t(confirmedTicket.type === 'HOTEL' ? 'ROOM & ALLOCATION' : confirmedTicket.type === 'CAB' ? 'SEATING & FLEET' : 'SEAT / BERTH')}
                     </span>
-                    <strong className="sp-val">{confirmedTicket.seatSummary || confirmedTicket.seats}</strong>
+                    <strong className="sp-val">{t(confirmedTicket.seatSummary || confirmedTicket.seats)}</strong>
                   </div>
                   <div className="spec-block">
-                    <span className="sp-lbl">TRAVEL DATE</span>
+                    <span className="sp-lbl">{t('TRAVEL DATE')}</span>
                     <strong className="sp-val">{confirmedTicket.date}</strong>
                   </div>
                   <div className="spec-block">
-                    <span className="sp-lbl">SCHEDULED TIME</span>
-                    <strong className="sp-val">{confirmedTicket.time}</strong>
+                    <span className="sp-lbl">{t('SCHEDULED TIME')}</span>
+                    <strong className="sp-val">{t(confirmedTicket.time)}</strong>
                   </div>
                   <div className="spec-block">
                     <span className="sp-lbl">
-                      {confirmedTicket.type === 'FLIGHT' ? 'GATE / TERMINAL' 
-                        : confirmedTicket.type === 'TRAIN' ? 'PLATFORM' 
-                        : confirmedTicket.type === 'HOTEL' ? 'CHECK-IN TIME' 
-                        : confirmedTicket.type === 'BUS' ? 'BOARDING POINT' 
-                        : confirmedTicket.type === 'CAB' ? 'VEHICLE MODEL' 
-                        : 'VOUCHER ACCESS'}
+                      {t(confirmedTicket.type === 'FLIGHT' ? 'GATE / TERMINAL'
+                        : confirmedTicket.type === 'TRAIN' ? 'PLATFORM'
+                        : confirmedTicket.type === 'HOTEL' ? 'CHECK-IN TIME'
+                        : confirmedTicket.type === 'BUS' ? 'BOARDING POINT'
+                        : confirmedTicket.type === 'CAB' ? 'VEHICLE MODEL'
+                        : 'VOUCHER ACCESS')}
                     </span>
                     <strong className="sp-val">
-                      {confirmedTicket.type === 'FLIGHT' ? 'T3 • Gate 14B' 
-                        : confirmedTicket.type === 'TRAIN' ? 'Platform #1' 
-                        : confirmedTicket.type === 'HOTEL' ? '02:00 PM Check-in' 
-                        : confirmedTicket.type === 'BUS' ? (confirmedTicket.from || 'Terminal Bay #4') 
-                        : confirmedTicket.type === 'CAB' ? (confirmedTicket.carrier || 'Prime Sedan') 
+                      {t(confirmedTicket.type === 'FLIGHT' ? 'T3 • Gate 14B'
+                        : confirmedTicket.type === 'TRAIN' ? 'Platform #1'
+                        : confirmedTicket.type === 'HOTEL' ? '02:00 PM Check-in'
+                        : confirmedTicket.type === 'BUS' ? (confirmedTicket.from || 'Terminal Bay #4')
+                        : confirmedTicket.type === 'CAB' ? (confirmedTicket.carrier || 'Prime Sedan')
                         : confirmedTicket.type === 'PACKAGE' ? '09:00 AM • Main Resort Lobby'
-                        : 'Instant Mobile Pass'}
+                        : 'Instant Mobile Pass')}
                     </strong>
                   </div>
                   <div className="spec-block">
-                    <span className="sp-lbl">PAYMENT STATUS</span>
-                    <strong className="sp-val text-success">PAID (₹{confirmedTicket.amountPaid?.toLocaleString()})</strong>
+                    <span className="sp-lbl">{t('PAYMENT STATUS')}</span>
+                    <strong className="sp-val text-success">{t('PAID')} (₹{confirmedTicket.amountPaid?.toLocaleString()})</strong>
                   </div>
                 </div>
 
@@ -457,7 +457,7 @@ export default function BookingCheckoutModal({ item, onClose, onBookingComplete,
                       value={`TRAVIO-${confirmedTicket.pnr}-${confirmedTicket.type}`}
                       size={56}
                     />
-                    <span>LOCAL QR PASS</span>
+                    <span>{t('LOCAL QR PASS')}</span>
                   </div>
                 </div>
               </div>
@@ -472,7 +472,7 @@ export default function BookingCheckoutModal({ item, onClose, onBookingComplete,
 
               <button type="button" className="btn-primary" onClick={handleDownloadTicket}>
                 <i className="fa-solid fa-file-arrow-down"></i>
-                <span>{downloadSuccess ? '✓ Voucher Downloaded!' : 'Download PDF Voucher'}</span>
+                <span>{downloadSuccess ? t('✓ Voucher Downloaded!') : t('Download PDF Voucher')}</span>
               </button>
 
               <button

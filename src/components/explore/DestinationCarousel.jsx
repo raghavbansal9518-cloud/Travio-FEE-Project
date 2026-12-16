@@ -1,5 +1,6 @@
 import { useRef, useState, useEffect } from 'react';
 import DestinationCard from './DestinationCard';
+import { useLanguage } from '../../context/LanguageContext';
 
 export default function DestinationCarousel({
   destinations,
@@ -13,13 +14,15 @@ export default function DestinationCarousel({
   nextLabel = 'Next destinations',
   useAiMatchTag = false
 }) {
+  const { t } = useLanguage();
   const carouselRef = useRef(null);
   const [isHovered, setIsHovered] = useState(false);
 
   const scroll = (direction) => {
-    if (!carouselRef.current) return;
+    const container = carouselRef.current;
+    if (!container || typeof container.scrollBy !== 'function') return;
     const scrollAmount = direction === 'left' ? -360 : 360;
-    carouselRef.current.scrollBy({ left: scrollAmount, behavior: 'smooth' });
+    container.scrollBy({ left: scrollAmount, behavior: 'smooth' });
   };
 
   // Auto-advance carousel every 3.5 seconds while pointer is outside the section
@@ -31,8 +34,10 @@ export default function DestinationCarousel({
       if (!container) return;
       const { scrollLeft, scrollWidth, clientWidth } = container;
       if (scrollLeft + clientWidth >= scrollWidth - 20) {
-        container.scrollTo({ left: 0, behavior: 'smooth' });
-      } else {
+        if (typeof container.scrollTo === 'function') {
+          container.scrollTo({ left: 0, behavior: 'smooth' });
+        }
+      } else if (typeof container.scrollBy === 'function') {
         container.scrollBy({ left: 360, behavior: 'smooth' });
       }
     }, 3500);
@@ -60,8 +65,8 @@ export default function DestinationCarousel({
             type="button"
             className="carousel-arrow-btn"
             onClick={() => scroll('left')}
-            aria-label={prevLabel}
-            title="Scroll Left"
+            aria-label={t(prevLabel)}
+            title={t('Scroll Left')}
           >
             <i className="fa-solid fa-chevron-left"></i>
           </button>
@@ -69,8 +74,8 @@ export default function DestinationCarousel({
             type="button"
             className="carousel-arrow-btn"
             onClick={() => scroll('right')}
-            aria-label={nextLabel}
-            title="Scroll Right"
+            aria-label={t(nextLabel)}
+            title={t('Scroll Right')}
           >
             <i className="fa-solid fa-chevron-right"></i>
           </button>
@@ -82,7 +87,7 @@ export default function DestinationCarousel({
           <DestinationCard
             key={dest.id}
             destination={dest}
-            aiTag={useAiMatchTag ? dest.aiMatchTag || '98% Match' : undefined}
+            aiTag={useAiMatchTag ? dest.aiMatchTag || t('98% Match') : undefined}
           />
         ))}
       </div>
