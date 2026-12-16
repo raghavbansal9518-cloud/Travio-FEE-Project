@@ -499,23 +499,52 @@ a:hover {
 .premium-btn {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  background: linear-gradient(135deg, rgba(106, 76, 255, 0.1), rgba(106, 76, 255, 0.2));
-  padding: 0.75rem 1rem;
-  border-radius: var(--border-radius-sm);
-  color: var(--primary-color);
-  font-weight: 600;
-  transition: transform 0.2s ease;
+  justify-content: center;
+  gap: 0.65rem;
+  background: linear-gradient(135deg, rgba(124, 58, 237, 0.22), rgba(245, 158, 11, 0.16));
+  padding: 0.72rem 1rem;
+  border-radius: 14px;
+  color: #fde68a;
+  font-weight: 700;
+  font-size: 0.88rem;
+  border: 1px solid rgba(251, 191, 36, 0.28);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease;
 }
 
 .home-theme .premium-btn {
-  background: linear-gradient(135deg, rgba(106, 76, 255, 0.2), rgba(106, 76, 255, 0.4));
-  border: 1px solid rgba(106, 76, 255, 0.3);
+  background: linear-gradient(135deg, rgba(124, 58, 237, 0.28) 0%, rgba(168, 85, 247, 0.22) 55%, rgba(245, 158, 11, 0.22) 100%);
+  border: 1px solid rgba(251, 191, 36, 0.34);
+  color: #fef3c7;
+  box-shadow: 0 4px 16px rgba(106, 76, 255, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
-.premium-btn:hover {
+.home-theme .premium-btn .material-symbols-rounded {
+  color: #fbbf24;
+  font-size: 21px;
+  flex-shrink: 0;
+}
+
+.home-theme .sidebar:not(:hover):not(.mobile-expanded) .premium-btn {
+  width: 46px;
+  height: 46px;
+  margin: 0 auto;
+  padding: 0;
+  gap: 0;
+  justify-content: center;
+}
+
+.home-theme .sidebar:not(:hover):not(.mobile-expanded) .premium-btn .nav-text {
+  width: 0;
+  overflow: hidden;
+  display: none;
+}
+
+.premium-btn:hover,
+.premium-btn.active {
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(106, 76, 255, 0.2);
+  color: #ffffff;
+  border-color: rgba(251, 191, 36, 0.6);
+  box-shadow: 0 8px 22px rgba(124, 58, 237, 0.32);
 }
 
 .support-card {
@@ -852,6 +881,17 @@ a:hover {
 .travio-menu-item:hover {
   background: rgba(255, 255, 255, 0.07);
   color: #ffffff;
+}
+
+.travio-menu-badge-pill {
+  margin-left: auto;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  background: rgba(251, 191, 36, 0.18);
+  color: #fbbf24;
+  border: 1px solid rgba(251, 191, 36, 0.35);
 }
 
 .travio-menu-item.danger {

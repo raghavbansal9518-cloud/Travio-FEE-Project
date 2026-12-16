@@ -107,12 +107,6 @@ const Sidebar = () => {
             </NavLink>
           </li>
           <li>
-            <NavLink to="/badges" onClick={closeMobileMenu}>
-              <span className="material-symbols-rounded">workspace_premium</span>
-              <span className="nav-text">{t('nav.badges', 'Badges')}</span>
-            </NavLink>
-          </li>
-          <li>
             <NavLink to="/settings" onClick={closeMobileMenu}>
               <span className="material-symbols-rounded">settings</span>
               <span className="nav-text">{t('nav.settings', 'Settings')}</span>

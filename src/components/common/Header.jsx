@@ -15,6 +15,7 @@ export default function Header({ variant = '' }) {
   const travel = useTravel();
   const wishlistCount = Array.isArray(travel?.wishlist) ? travel.wishlist.length : 0;
   const tripItemsCount = Number(travel?.tripItemsCount) || 0;
+  const unlockedBadgesCount = Number(travel?.unlockedBadgesCount) || 0;
 
   const [showNotifications, setShowNotifications] = useState(false);
   const [showProfileMenu, setShowProfileMenu] = useState(false);
@@ -208,6 +209,21 @@ export default function Header({ variant = '' }) {
                 >
                   <span className="material-symbols-rounded" style={{ fontSize: '19px', color: '#818cf8' }}>person</span>
                   <span>{t('settings.profileTab', 'Profile')}</span>
+                </button>
+
+                <button
+                  type="button"
+                  className="travio-menu-item"
+                  onClick={() => {
+                    setShowProfileMenu(false);
+                    navigate('/badges');
+                  }}
+                >
+                  <span className="material-symbols-rounded" style={{ fontSize: '19px', color: '#fbbf24' }}>workspace_premium</span>
+                  <span>{t('nav.badges', 'Badges')}</span>
+                  {unlockedBadgesCount > 0 && (
+                    <span className="travio-menu-badge-pill">{unlockedBadgesCount}</span>
+                  )}
                 </button>
 
                 <button

@@ -13,6 +13,7 @@ import AuthPage from '../src/pages/AuthPage';
 import LanguageSelector from '../src/components/common/LanguageSelector';
 import Header from '../src/components/common/Header';
 import Sidebar from '../src/components/common/Sidebar';
+import { loginDemoAccount } from '../src/services/userProfileService';
 
 function PassengerFormWrapper() {
   const [formData, setFormData] = useState({
@@ -162,6 +163,7 @@ describe('Interactive UI Forms & Modals', () => {
   });
 
   it('toggles mobile navigation drawer between Header menu button and Sidebar and marks Redux notifications read', () => {
+    loginDemoAccount();
     const { container } = render(
       <Provider store={store}>
         <LanguageProvider>
@@ -177,6 +179,15 @@ describe('Interactive UI Forms & Modals', () => {
 
     const sidebar = container.querySelector('aside.sidebar');
     expect(sidebar).not.toHaveClass('mobile-expanded');
+    expect(sidebar.querySelector('a[href="/badges"]')).toBeNull();
+    expect(sidebar.querySelector('a[href="/membership"].premium-btn')).not.toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: /User Profile and Menu/i }));
+    const profileMenu = container.querySelector('.travio-profile-menu');
+    expect(profileMenu).not.toBeNull();
+    expect(profileMenu).toHaveTextContent(/Profile/i);
+    expect(profileMenu).toHaveTextContent(/Badges/i);
+    expect(profileMenu).toHaveTextContent(/Logout/i);
 
     fireEvent.click(screen.getByRole('button', { name: /Open navigation menu/i }));
     expect(sidebar).toHaveClass('mobile-expanded');
