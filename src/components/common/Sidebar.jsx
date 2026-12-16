@@ -31,14 +31,14 @@ const Sidebar = () => {
   }, [isMobileExpanded]);
 
   const handleBrandClick = () => {
-    if (typeof window !== 'undefined' && window.innerWidth <= 1024) {
+    if (typeof window !== 'undefined' && window.innerWidth < 1100) {
       setIsMobileExpanded(false);
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const closeMobileMenu = () => {
-    if (typeof window !== 'undefined' && window.innerWidth <= 1024) {
+    if (typeof window !== 'undefined' && window.innerWidth < 1100) {
       setIsMobileExpanded(false);
     }
   };
