@@ -38,6 +38,7 @@ export default function FlightBooking({ onSelectBookingItem }) {
   // Travelers state
   const [showTravelersDropdown, setShowTravelersDropdown] = useState(false);
   const [travelers, setTravelers] = useState({ adults: 1, children: 0 });
+  const travelersRef = useRef(null);
 
   // Swap Animation & Search Request Tracking
   const [isSwapping, setIsSwapping] = useState(false);
@@ -68,6 +69,26 @@ export default function FlightBooking({ onSelectBookingItem }) {
       latestSearchIdRef.current += 1;
     };
   }, []);
+
+  useEffect(() => {
+    if (!showTravelersDropdown) return undefined;
+    const handleOutsideClick = (event) => {
+      if (travelersRef.current && !travelersRef.current.contains(event.target)) {
+        setShowTravelersDropdown(false);
+      }
+    };
+    const handleEscape = (event) => {
+      if (event.key === 'Escape') {
+        setShowTravelersDropdown(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutsideClick);
+    document.addEventListener('keydown', handleEscape);
+    return () => {
+      document.removeEventListener('mousedown', handleOutsideClick);
+      document.removeEventListener('keydown', handleEscape);
+    };
+  }, [showTravelersDropdown]);
 
   const handleSwapAirports = () => {
     setIsSwapping(true);
@@ -292,12 +313,22 @@ export default function FlightBooking({ onSelectBookingItem }) {
           </div>
 
           {/* TRAVELERS Field */}
-          <div className="flight-field-block travelers-field-block">
+          <div
+            ref={travelersRef}
+            className="flight-field-block travelers-field-block"
+            onClick={(e) => {
+              if (e.target.closest('.glass-travelers-popover') || e.target.closest('.traveler-selector-btn')) {
+                return;
+              }
+              setShowTravelersDropdown(prev => !prev);
+            }}
+          >
             <span className="field-subhead">{t('TRAVELERS')}</span>
             <button
               type="button"
               className="traveler-selector-btn"
-              onClick={() => setShowTravelersDropdown(!showTravelersDropdown)}
+              aria-expanded={showTravelersDropdown}
+              onClick={() => setShowTravelersDropdown(prev => !prev)}
             >
               <div className="traveler-val-wrap">
                 <span className="traveler-count-big">{totalTravelers}</span>
@@ -309,7 +340,7 @@ export default function FlightBooking({ onSelectBookingItem }) {
             </button>
 
             {showTravelersDropdown && (
-              <div className="glass-travelers-popover">
+              <div className="glass-travelers-popover" onClick={(e) => e.stopPropagation()}>
                 <div className="traveler-counter-row">
                   <div>
                     <div className="traveler-type-title">{t('Adults')}</div>
