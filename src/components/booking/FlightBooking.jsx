@@ -327,6 +327,7 @@ export default function FlightBooking({ onSelectBookingItem }) {
             <button
               type="button"
               className="traveler-selector-btn"
+              aria-label={t('Select travelers')}
               aria-expanded={showTravelersDropdown}
               onClick={() => setShowTravelersDropdown(prev => !prev)}
             >
@@ -340,7 +341,12 @@ export default function FlightBooking({ onSelectBookingItem }) {
             </button>
 
             {showTravelersDropdown && (
-              <div className="glass-travelers-popover" onClick={(e) => e.stopPropagation()}>
+              <div
+                className="glass-travelers-popover"
+                role="dialog"
+                aria-label={t('TRAVELERS')}
+                onClick={(e) => e.stopPropagation()}
+              >
                 <div className="traveler-counter-row">
                   <div>
                     <div className="traveler-type-title">{t('Adults')}</div>
@@ -350,8 +356,9 @@ export default function FlightBooking({ onSelectBookingItem }) {
                     <button
                       type="button"
                       className="counter-btn"
+                      aria-label={t('Decrease adults')}
                       disabled={travelers.adults <= 1}
-                      onClick={() => setTravelers(prev => ({ ...prev, adults: prev.adults - 1 }))}
+                      onClick={() => setTravelers(prev => ({ ...prev, adults: Math.max(1, prev.adults - 1) }))}
                     >
                       -
                     </button>
@@ -359,6 +366,7 @@ export default function FlightBooking({ onSelectBookingItem }) {
                     <button
                       type="button"
                       className="counter-btn"
+                      aria-label={t('Increase adults')}
                       onClick={() => setTravelers(prev => ({ ...prev, adults: prev.adults + 1 }))}
                     >
                       +
@@ -375,8 +383,9 @@ export default function FlightBooking({ onSelectBookingItem }) {
                     <button
                       type="button"
                       className="counter-btn"
+                      aria-label={t('Decrease children')}
                       disabled={travelers.children <= 0}
-                      onClick={() => setTravelers(prev => ({ ...prev, children: prev.children - 1 }))}
+                      onClick={() => setTravelers(prev => ({ ...prev, children: Math.max(0, prev.children - 1) }))}
                     >
                       -
                     </button>
@@ -384,6 +393,7 @@ export default function FlightBooking({ onSelectBookingItem }) {
                     <button
                       type="button"
                       className="counter-btn"
+                      aria-label={t('Increase children')}
                       onClick={() => setTravelers(prev => ({ ...prev, children: prev.children + 1 }))}
                     >
                       +
