@@ -52,7 +52,12 @@ const UNIT_WORDS = {
     night: 'noche', nights: 'noches', week: 'semana', weeks: 'semanas',
     hour: 'hora', hours: 'horas', min: 'min', mins: 'mins',
     person: 'persona', traveler: 'viajero', travelers: 'viajeros',
-    minRead: 'min de lectura', stopLabel: 'Parada', of: 'de'
+    minRead: 'min de lectura', stopLabel: 'Parada', of: 'de',
+    reviews: 'reseñas', passengers: 'Pasajeros', bags: 'Maletas',
+    rooms: 'habitación(es)', adults: 'adulto(s)', includedServices: 'servicio(s) incluido(s)',
+    checkIn: 'Entrada', checkOut: 'Salida', plusDay: 'día', plusDays: 'días',
+    boardingIn: 'Embarque en', finalCall: 'Última llamada',
+    available: 'DISPONIBLE', rac: 'RAC', wl: 'LISTA DE ESPERA', rlwl: 'LISTA REMOTA'
   },
   fr: {
     place: 'lieu', places: 'lieux', dish: 'plat', dishes: 'plats',
@@ -60,7 +65,12 @@ const UNIT_WORDS = {
     night: 'nuit', nights: 'nuits', week: 'semaine', weeks: 'semaines',
     hour: 'heure', hours: 'heures', min: 'min', mins: 'min',
     person: 'personne', traveler: 'voyageur', travelers: 'voyageurs',
-    minRead: 'min de lecture', stopLabel: 'Étape', of: 'sur'
+    minRead: 'min de lecture', stopLabel: 'Étape', of: 'sur',
+    reviews: 'avis', passengers: 'Passagers', bags: 'Bagages',
+    rooms: 'chambre(s)', adults: 'adulte(s)', includedServices: 'service(s) inclus',
+    checkIn: 'Arrivée', checkOut: 'Départ', plusDay: 'jour', plusDays: 'jours',
+    boardingIn: 'Embarquement dans', finalCall: 'Dernier appel',
+    available: 'DISPONIBLE', rac: 'RAC', wl: 'LISTE D’ATTENTE', rlwl: 'LISTE DISTANTE'
   },
   de: {
     place: 'Ort', places: 'Orte', dish: 'Gericht', dishes: 'Gerichte',
@@ -68,7 +78,12 @@ const UNIT_WORDS = {
     night: 'Nacht', nights: 'Nächte', week: 'Woche', weeks: 'Wochen',
     hour: 'Stunde', hours: 'Stunden', min: 'Min.', mins: 'Min.',
     person: 'Person', traveler: 'Reisender', travelers: 'Reisende',
-    minRead: 'Min. Lesezeit', stopLabel: 'Stopp', of: 'von'
+    minRead: 'Min. Lesezeit', stopLabel: 'Stopp', of: 'von',
+    reviews: 'Bewertungen', passengers: 'Passagiere', bags: 'Gepäckstücke',
+    rooms: 'Zimmer', adults: 'Erwachsene', includedServices: 'enthaltene Leistung(en)',
+    checkIn: 'Anreise', checkOut: 'Abreise', plusDay: 'Tag', plusDays: 'Tage',
+    boardingIn: 'Boarding in', finalCall: 'Letzter Aufruf',
+    available: 'VERFÜGBAR', rac: 'RAC', wl: 'WARTELISTE', rlwl: 'FERNWARTELISTE'
   },
   it: {
     place: 'luogo', places: 'luoghi', dish: 'piatto', dishes: 'piatti',
@@ -76,7 +91,12 @@ const UNIT_WORDS = {
     night: 'notte', nights: 'notti', week: 'settimana', weeks: 'settimane',
     hour: 'ora', hours: 'ore', min: 'min', mins: 'min',
     person: 'persona', traveler: 'viaggiatore', travelers: 'viaggiatori',
-    minRead: 'min di lettura', stopLabel: 'Tappa', of: 'di'
+    minRead: 'min di lettura', stopLabel: 'Tappa', of: 'di',
+    reviews: 'recensioni', passengers: 'Passeggeri', bags: 'Bagagli',
+    rooms: 'camera/e', adults: 'adulto/i', includedServices: 'servizio/i incluso/i',
+    checkIn: 'Arrivo', checkOut: 'Partenza', plusDay: 'giorno', plusDays: 'giorni',
+    boardingIn: 'Imbarco tra', finalCall: 'Ultima chiamata',
+    available: 'DISPONIBILE', rac: 'RAC', wl: 'LISTA D’ATTESA', rlwl: 'LISTA REMOTA'
   },
   ja: {
     place: 'か所', places: 'か所', dish: '品', dishes: '品',
@@ -84,7 +104,12 @@ const UNIT_WORDS = {
     night: '泊', nights: '泊', week: '週間', weeks: '週間',
     hour: '時間', hours: '時間', min: '分', mins: '分',
     person: '名', traveler: '名', travelers: '名',
-    minRead: '分で読めます', stopLabel: 'スポット', of: '/'
+    minRead: '分で読めます', stopLabel: 'スポット', of: '/',
+    reviews: '件のレビュー', passengers: '名', bags: '荷物',
+    rooms: '室', adults: '大人', includedServices: '含まれるサービス',
+    checkIn: 'チェックイン', checkOut: 'チェックアウト', plusDay: '日', plusDays: '日',
+    boardingIn: '搭乗まで', finalCall: '最終搭乗案内',
+    available: '空席あり', rac: 'RAC', wl: 'キャンセル待ち', rlwl: '遠隔待機'
   }
 };
 
@@ -165,6 +190,75 @@ export function translatePattern(rawText, language, lookupPhrase) {
     return modeWord
       ? `${km} km (${mins} ${u.min} ${modeWord})`
       : `${km} km (${mins} ${u.min})`;
+  }
+
+  // 5b. Booking statuses, allocation summaries, reviews, cabs, and check-in times
+  const boardingFinalMatch = text.match(/^Boarding in\s+(.+?)\s*•\s*Final Call$/i);
+  if (boardingFinalMatch) {
+    const tVal = translatePattern(boardingFinalMatch[1], language, lookupPhrase) || boardingFinalMatch[1];
+    return `${u.boardingIn} ${tVal} • ${u.finalCall}`;
+  }
+  const boardingMatch = text.match(/^Boarding in\s+(.+)$/i);
+  if (boardingMatch) {
+    const tVal = translatePattern(boardingMatch[1], language, lookupPhrase) || boardingMatch[1];
+    return `${u.boardingIn} ${tVal}`;
+  }
+  const railStatusMatch = text.match(/^(AVAILABLE|RAC|WL|RLWL)-(\d+)$/i);
+  if (railStatusMatch) {
+    const [, kind, count] = railStatusMatch;
+    const prefix = u[kind.toLowerCase()] || kind;
+    return `${prefix}-${count}`;
+  }
+  const reviewsMatch = text.match(/^([\d.,]+K?\+?)\s+reviews$/i);
+  if (reviewsMatch) {
+    return language === 'ja' ? `${reviewsMatch[1]}${u.reviews}` : `${reviewsMatch[1]} ${u.reviews}`;
+  }
+  const cabCapMatch = text.match(/^(\d+)\s+Passengers\s*•\s*(\d+)\s+Bags?$/i);
+  if (cabCapMatch) {
+    const [, pCount, bCount] = cabCapMatch;
+    return language === 'ja'
+      ? `${pCount}${u.passengers} • ${u.bags}${bCount}個`
+      : `${pCount} ${u.passengers} • ${bCount} ${u.bags}`;
+  }
+  const roomGuestMatch = text.match(/^(\d+)\s+Room\(s\),\s*(\d+)\s+Adult(?:s|\(s\))?$/i);
+  if (roomGuestMatch) {
+    const [, rCount, aCount] = roomGuestMatch;
+    return language === 'ja'
+      ? `${rCount}${u.rooms}・${u.adults}${aCount}名`
+      : `${rCount} ${u.rooms}, ${aCount} ${u.adults}`;
+  }
+  const pkgAllocMatch = text.match(/^(\d+)\s+Traveler\(s\)\s*•\s*(\d+)\s+Included Service\(s\)$/i);
+  if (pkgAllocMatch) {
+    const [, tCount, sCount] = pkgAllocMatch;
+    const travelerWord = Number(tCount) === 1 ? u.traveler : u.travelers;
+    return language === 'ja'
+      ? `旅行者${tCount}${travelerWord} • ${u.includedServices}${sCount}件`
+      : `${tCount} ${travelerWord} • ${sCount} ${u.includedServices}`;
+  }
+  const checkInOutMatch = text.match(/^Check-in:\s*(.+?)\s*•\s*Check-out:\s*(.+)$/i);
+  if (checkInOutMatch) {
+    return `${u.checkIn}: ${checkInOutMatch[1]} • ${u.checkOut}: ${checkInOutMatch[2]}`;
+  }
+  const plusDayMatch = text.match(/^\(\+(\d+)\s+days?\)$/i);
+  if (plusDayMatch) {
+    const n = Number(plusDayMatch[1]);
+    return language === 'ja' ? `(+${n}${u.plusDay})` : `(+${n} ${n === 1 ? u.plusDay : u.plusDays})`;
+  }
+  const suffixParenMatch = text.match(/^(.+?)\s*\(([^()]+)\)$/);
+  if (suffixParenMatch) {
+    const [, leftRaw, innerRaw] = suffixParenMatch;
+    const leftTrans = lookupPhrase?.(leftRaw.trim()) || translatePattern(leftRaw.trim(), language, lookupPhrase);
+    const innerTrans = lookupPhrase?.(innerRaw.trim()) || translatePattern(innerRaw.trim(), language, lookupPhrase);
+    if (leftTrans !== leftRaw.trim() || innerTrans !== innerRaw.trim()) {
+      return `${leftTrans || leftRaw.trim()} (${innerTrans || innerRaw.trim()})`;
+    }
+  }
+  if (text.includes(' • ')) {
+    const segments = text.split(' • ').map((s) => s.trim());
+    const translatedSegments = segments.map((seg) => lookupPhrase?.(seg) || translatePattern(seg, language, lookupPhrase) || seg);
+    if (translatedSegments.some((seg, idx) => seg !== segments[idx])) {
+      return translatedSegments.join(' • ');
+    }
   }
 
   // 6. "₹14,500 / night" or "₹2,500 / person"
@@ -789,6 +883,126 @@ export function translatePattern(rawText, language, lookupPhrase) {
         de: (dest) => `Historischer Marktplatz, ${dest}`,
         it: (dest) => `Piazza del Mercato Storico, ${dest}`,
         ja: (dest) => `${dest} 歴史的マーケット広場`
+      }
+    },
+    {
+      re: /^(.+)\s+Marine Bay$/,
+      t: {
+        es: (dest) => `Bahía Marina de ${dest}`,
+        fr: (dest) => `Baie Marine de ${dest}`,
+        de: (dest) => `Meeresbucht von ${dest}`,
+        it: (dest) => `Baia Marina di ${dest}`,
+        ja: (dest) => `${dest}・マリンベイ`
+      }
+    },
+    {
+      re: /^(.+)\s+Marina$/,
+      t: {
+        es: (dest) => `Marina de ${dest}`,
+        fr: (dest) => `Marina de ${dest}`,
+        de: (dest) => `Yachthafen ${dest}`,
+        it: (dest) => `Porto Turistico di ${dest}`,
+        ja: (dest) => `${dest}・マリーナ`
+      }
+    },
+    {
+      re: /^(.+)\s+High Peak$/,
+      t: {
+        es: (dest) => `Pico Alto de ${dest}`,
+        fr: (dest) => `Haut Sommet de ${dest}`,
+        de: (dest) => `Hochgipfel ${dest}`,
+        it: (dest) => `Alta Vetta di ${dest}`,
+        ja: (dest) => `${dest}・ハイピーク`
+      }
+    },
+    {
+      re: /^(.+)\s+High Ridge$/,
+      t: {
+        es: (dest) => `Cresta Alta de ${dest}`,
+        fr: (dest) => `Haute Crête de ${dest}`,
+        de: (dest) => `Hochgrat ${dest}`,
+        it: (dest) => `Alta Cresta di ${dest}`,
+        ja: (dest) => `${dest}・ハイリッジ`
+      }
+    },
+    {
+      re: /^(.+)\s+Ridge$/,
+      t: {
+        es: (dest) => `Cresta de ${dest}`,
+        fr: (dest) => `Crête de ${dest}`,
+        de: (dest) => `Bergkamm ${dest}`,
+        it: (dest) => `Cresta di ${dest}`,
+        ja: (dest) => `${dest}・リッジ`
+      }
+    },
+    {
+      re: /^(.+)\s+Downtown$/,
+      t: {
+        es: (dest) => `Centro de ${dest}`,
+        fr: (dest) => `Centre-ville de ${dest}`,
+        de: (dest) => `Stadtzentrum ${dest}`,
+        it: (dest) => `Centro di ${dest}`,
+        ja: (dest) => `${dest}中心街`
+      }
+    },
+    {
+      re: /^(.+)\s+Food Quarter$/,
+      t: {
+        es: (dest) => `Barrio Gastronómico de ${dest}`,
+        fr: (dest) => `Quartier Gastronomique de ${dest}`,
+        de: (dest) => `Genussviertel ${dest}`,
+        it: (dest) => `Quartiere Gastronomico di ${dest}`,
+        ja: (dest) => `${dest}・グルメ街`
+      }
+    },
+    {
+      re: /^(.+)\s+Monument Complex$/,
+      t: {
+        es: (dest) => `Complejo Monumental de ${dest}`,
+        fr: (dest) => `Complexe Monumental de ${dest}`,
+        de: (dest) => `Monumentkomplex ${dest}`,
+        it: (dest) => `Complesso Monumentale di ${dest}`,
+        ja: (dest) => `${dest}歴史記念群`
+      }
+    },
+    {
+      re: /^(.+)\s+Royal Bastion$/,
+      t: {
+        es: (dest) => `Bastión Real de ${dest}`,
+        fr: (dest) => `Bastion Royal de ${dest}`,
+        de: (dest) => `Königliche Bastion ${dest}`,
+        it: (dest) => `Bastione Reale di ${dest}`,
+        ja: (dest) => `${dest}王立要塞`
+      }
+    },
+    {
+      re: /^(.+)\s+National Sanctuary$/,
+      t: {
+        es: (dest) => `Santuario Nacional de ${dest}`,
+        fr: (dest) => `Sanctuaire National de ${dest}`,
+        de: (dest) => `Nationales Schutzgebiet ${dest}`,
+        it: (dest) => `Santuario Nazionale di ${dest}`,
+        ja: (dest) => `${dest}国立保護区`
+      }
+    },
+    {
+      re: /^(.+)\s+River Gorge$/,
+      t: {
+        es: (dest) => `Desfiladero del Río de ${dest}`,
+        fr: (dest) => `Gorges de la Rivière de ${dest}`,
+        de: (dest) => `Flussschlucht ${dest}`,
+        it: (dest) => `Gola del Fiume di ${dest}`,
+        ja: (dest) => `${dest}渓谷`
+      }
+    },
+    {
+      re: /^(.+)\s+River Canyon$/,
+      t: {
+        es: (dest) => `Cañón del Río de ${dest}`,
+        fr: (dest) => `Canyon de la Rivière de ${dest}`,
+        de: (dest) => `Flusscanyon ${dest}`,
+        it: (dest) => `Canyon del Fiume di ${dest}`,
+        ja: (dest) => `${dest}・リバーキャニオン`
       }
     }
   ];

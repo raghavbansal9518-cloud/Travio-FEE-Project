@@ -89,6 +89,23 @@ describe('i18n Completeness & Runtime Translation', () => {
       expect(translatePattern('Goa Traditional Fish Curry & Steamed Rice', code, lookup)).not.toBe(
         'Goa Traditional Fish Curry & Steamed Rice'
       );
+      expect(translatePattern('Boarding in 45m • Final Call', code, lookup)).not.toBe('Boarding in 45m • Final Call');
+      expect(translatePattern('AVAILABLE-18', code, lookup)).not.toBe('AVAILABLE-18');
+      expect(translatePattern('1 Room(s), 2 Adults', code, lookup)).not.toBe('1 Room(s), 2 Adults');
+      expect(translatePattern('2 Traveler(s) • 3 Included Service(s)', code, lookup)).not.toBe(
+        '2 Traveler(s) • 3 Included Service(s)'
+      );
+      expect(translatePattern('Check-in: 02:00 PM • Check-out: 11:00 AM', code, lookup)).not.toBe(
+        'Check-in: 02:00 PM • Check-out: 11:00 AM'
+      );
+      expect(translatePattern('12K+ reviews', code, lookup)).not.toBe('12K+ reviews');
+      expect(translatePattern('4 Passengers • 2 Bags', code, lookup)).not.toBe('4 Passengers • 2 Bags');
+      expect(translatePattern('Japan (Tokyo)', code, lookup)).not.toBe('Japan (Tokyo)');
+      expect(translatePattern('Goa Marine Bay', code, lookup)).not.toBe('Goa Marine Bay');
+      expect(dict.phrases['Explore Destinations']).toBeTruthy();
+      expect(dict.phrases['Profile & Passport']).toBeTruthy();
+      expect(dict.phrases['Membership & Miles']).toBeTruthy();
+      expect(dict.phrases['Airport Lounges']).toBeTruthy();
     }
   });
 

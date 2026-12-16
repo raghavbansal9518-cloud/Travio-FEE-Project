@@ -22,18 +22,18 @@ export default function FilterModal({
 
   const countries = ['India', 'Japan', 'France', 'Switzerland', 'UAE', 'Indonesia', 'Italy', 'Greece'];
   const weatherOptions = [
-    { label: '☀️ Sunny', value: 'sunny' },
-    { label: '❄️ Cold', value: 'cold' },
-    { label: '🌧️ Rainy', value: 'rainy' },
-    { label: '🌤️ Mild', value: 'mild' }
+    { emoji: '☀️', label: 'Sunny', value: 'sunny' },
+    { emoji: '❄️', label: 'Cold', value: 'cold' },
+    { emoji: '🌧️', label: 'Rainy', value: 'rainy' },
+    { emoji: '🌤️', label: 'Mild', value: 'mild' }
   ];
   const travelTypes = [
-    { label: '🏖️ Beach', value: 'Beach' },
-    { label: '🏔️ Mountain', value: 'Mountain' },
-    { label: '🎢 Adventure', value: 'Adventure' },
-    { label: '💕 Romantic', value: 'Romantic' },
-    { label: '👨‍👩‍👧 Family', value: 'Family' },
-    { label: '🏛️ Cultural', value: 'Cultural' }
+    { emoji: '🏖️', label: 'Beach', value: 'Beach' },
+    { emoji: '🏔️', label: 'Mountain', value: 'Mountain' },
+    { emoji: '🎢', label: 'Adventure', value: 'Adventure' },
+    { emoji: '💕', label: 'Romantic', value: 'Romantic' },
+    { emoji: '👨‍👩‍👧', label: 'Family', value: 'Family' },
+    { emoji: '🏛️', label: 'Cultural', value: 'Cultural' }
   ];
   const durations = ['Weekend', '3–5 Days', '1 Week', '2+ Weeks'];
 
@@ -145,7 +145,7 @@ export default function FilterModal({
                     className={`filter-select-chip ${isSelected ? 'active' : ''}`}
                     onClick={() => toggleArrayItem('weather', w.value)}
                   >
-                    {t(w.label)}
+                    {w.emoji} {t(w.label)}
                   </button>
                 );
               })}
@@ -167,7 +167,7 @@ export default function FilterModal({
                     className={`filter-select-chip ${isSelected ? 'active' : ''}`}
                     onClick={() => toggleArrayItem('travelTypes', typeOpt.value)}
                   >
-                    {t(typeOpt.label)}
+                    {typeOpt.emoji} {t(typeOpt.label)}
                   </button>
                 );
               })}

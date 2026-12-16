@@ -550,7 +550,7 @@ export default function DestinationDetails() {
                       onError={handleImgFallback}
                     />
                     <div className="act-emoji-badge">{act.icon || '🏄'}</div>
-                    <div className="act-price-pill">{t('From')} {t(act.price)}</div>
+                    <div className="act-price-pill">{t('details.from', 'From')} {t(act.price)}</div>
                   </div>
                   <div className="act-body">
                     <h3 className="act-title">{t(act.title)}</h3>
