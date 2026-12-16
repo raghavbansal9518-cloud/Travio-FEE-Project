@@ -107,6 +107,8 @@
 .carousel-logo__icon {
   width: 36px;
   height: 36px;
+  overflow: hidden;
+  flex-shrink: 0;
   background: linear-gradient(135deg, var(--color-primary), var(--color-primary-light));
   border-radius: 10px;
   display: flex;
@@ -608,6 +610,8 @@
 .mobile-landing__logo-icon {
   width: 40px;
   height: 40px;
+  overflow: hidden;
+  flex-shrink: 0;
   background: linear-gradient(135deg, var(--color-primary), var(--color-primary-light));
   border-radius: 12px;
   display: flex;
