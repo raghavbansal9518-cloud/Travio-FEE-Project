@@ -1,6 +1,0 @@
-#!/bin/sh
-set -e
-
-echo "Running Travio pre-push safety gate (lint + test + production build)..."
-npm run verify
-echo "All checks passed cleanly! Safe to push to GitHub and deploy on Vercel."

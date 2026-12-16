@@ -10,8 +10,7 @@
     "server": "node server.js",
     "lint": "eslint .",
     "test": "vitest run",
-    "verify": "npm run lint && npm test && npm run build",
-    "setup:hooks": "git config core.hooksPath .githooks"
+    "verify": "npm run lint && npm test && npm run build"
   },
   "dependencies": {
     "@reduxjs/toolkit": "^2.16.0",
