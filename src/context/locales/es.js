@@ -1944,7 +1944,7 @@ const es = {
     "Nights": "Noches",
     "Decrease nights": "Reducir noches",
     "Increase nights": "Aumentar noches",
-    "Decrease rooms": "Reducir habitaciones",
+    "Decrease rooms": "Disminuir habitaciones",
     "Increase rooms": "Aumentar habitaciones",
     "Decrease quantity": "Reducir cantidad",
     "Increase quantity": "Aumentar cantidad",
@@ -4745,7 +4745,14 @@ const es = {
     "Budget: Low to High": "Presupuesto: Menor a Mayor",
     "Budget: High to Low": "Presupuesto: Mayor a Menor",
     "Sort destinations": "Ordenar destinos",
-    "Show More": "Mostrar Más"
+    "Show More": "Mostrar Más",
+    "Select travelers": "Seleccionar viajeros",
+    "Select guests and rooms": "Seleccionar huéspedes y habitaciones",
+    "Decrease adults": "Disminuir adultos",
+    "Increase adults": "Aumentar adultos",
+    "Decrease children": "Disminuir niños",
+    "Increase children": "Aumentar niños",
+    "Real-Time Synchronized": "Sincronizado en tiempo real"
   }
 };
 

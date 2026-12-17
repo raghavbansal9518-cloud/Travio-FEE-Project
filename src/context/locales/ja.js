@@ -4745,7 +4745,14 @@ const ja = {
     "Budget: Low to High": "予算：安い順",
     "Budget: High to Low": "予算：高い順",
     "Sort destinations": "目的地を並べ替え",
-    "Show More": "もっと見る"
+    "Show More": "もっと見る",
+    "Select travelers": "旅行者を選択",
+    "Select guests and rooms": "宿泊人数と部屋数を選択",
+    "Decrease adults": "大人を減らす",
+    "Increase adults": "大人を増やす",
+    "Decrease children": "子どもを減らす",
+    "Increase children": "子どもを増やす",
+    "Real-Time Synchronized": "リアルタイム同期済み"
   }
 };
 

@@ -4745,7 +4745,14 @@ const de = {
     "Budget: Low to High": "Budget: Aufsteigend",
     "Budget: High to Low": "Budget: Absteigend",
     "Sort destinations": "Reiseziele sortieren",
-    "Show More": "Mehr anzeigen"
+    "Show More": "Mehr anzeigen",
+    "Select travelers": "Reisende auswählen",
+    "Select guests and rooms": "Gäste und Zimmer auswählen",
+    "Decrease adults": "Erwachsene verringern",
+    "Increase adults": "Erwachsene erhöhen",
+    "Decrease children": "Kinder verringern",
+    "Increase children": "Kinder erhöhen",
+    "Real-Time Synchronized": "In Echtzeit synchronisiert"
   }
 };
 

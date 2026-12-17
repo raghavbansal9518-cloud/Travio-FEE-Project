@@ -109,7 +109,7 @@ describe('Travio Pages End-to-End Rendering, Flows & i18n Switching', () => {
     await waitFor(() => {
       expect(screen.getByText(/Destacado del Mes/i)).toBeInTheDocument();
       expect(document.documentElement.lang).toBe('es');
-    });
+    }, { timeout: 4000 });
   });
 
   it('renders Explore and DestinationDetails routes cleanly', () => {

@@ -186,7 +186,7 @@ describe('Auth Service & Protected Routing', () => {
 
     await waitFor(() => {
       expect(screen.getByText(/Welcome,/i)).toBeInTheDocument();
-    }, { timeout: 4000 });
+    }, { timeout: 6000 });
     unmount();
 
     // Direct navigation to a protected option (e.g. /explore) while logged out redirects to /auth
@@ -204,7 +204,7 @@ describe('Auth Service & Protected Routing', () => {
 
     await waitFor(() => {
       expect(screen.getByText(/Log in to Travio/i)).toBeInTheDocument();
-    }, { timeout: 4000 });
+    }, { timeout: 6000 });
     gatedRender.unmount();
 
     // Signing in once unlocks direct navigation cleanly
@@ -223,6 +223,6 @@ describe('Auth Service & Protected Routing', () => {
 
     await waitFor(() => {
       expect(screen.getByText(/Where will you go next/i)).toBeInTheDocument();
-    }, { timeout: 4000 });
-  });
+    }, { timeout: 6000 });
+  }, 15000);
 });

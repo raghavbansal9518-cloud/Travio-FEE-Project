@@ -1944,8 +1944,8 @@ const fr = {
     "Nights": "Nuits",
     "Decrease nights": "Diminuer le nombre de nuits",
     "Increase nights": "Augmenter le nombre de nuits",
-    "Decrease rooms": "Diminuer le nombre de chambres",
-    "Increase rooms": "Augmenter le nombre de chambres",
+    "Decrease rooms": "Diminuer les chambres",
+    "Increase rooms": "Augmenter les chambres",
     "Decrease quantity": "Diminuer la quantité",
     "Increase quantity": "Augmenter la quantité",
     "Combined Trip Checkout Summary": "Récapitulatif du paiement du voyage combiné",
@@ -4745,7 +4745,14 @@ const fr = {
     "Budget: Low to High": "Budget : Croissant",
     "Budget: High to Low": "Budget : Décroissant",
     "Sort destinations": "Trier les destinations",
-    "Show More": "Afficher Plus"
+    "Show More": "Afficher Plus",
+    "Select travelers": "Sélectionner les voyageurs",
+    "Select guests and rooms": "Sélectionner les voyageurs et chambres",
+    "Decrease adults": "Diminuer les adultes",
+    "Increase adults": "Augmenter les adultes",
+    "Decrease children": "Diminuer les enfants",
+    "Increase children": "Augmenter les enfants",
+    "Real-Time Synchronized": "Synchronisé en temps réel"
   }
 };
 
