@@ -49,7 +49,7 @@ function resolveLoaderKey(path) {
   if (clean.startsWith('/journal/')) return 'journalStory';
   if (clean.startsWith('/journal')) return 'journal';
   if (clean.startsWith('/badges')) return 'badges';
-  if (clean.startsWith('/settings') || clean.startsWith('/membership')) return 'settings';
+  if (clean.startsWith('/settings')) return 'settings';
   if (clean.startsWith('/profile')) return 'profile';
   return null;
 }

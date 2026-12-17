@@ -60,15 +60,11 @@ function ProfileBadgesShowcase() {
   );
 }
 
-export default function SettingsPage({ defaultTab = 'profile' }) {
+export default function SettingsPage() {
   const { showToast } = useTravel();
   const { currentLanguage, changeLanguage, languages, t } = useLanguage();
-  const [activeTab, setActiveTab] = useState(defaultTab);
+  const [activeTab, setActiveTab] = useState('profile');
   const [currentTime, setCurrentTime] = useState(getCurrentTime12());
-
-  useEffect(() => {
-    setActiveTab(defaultTab);
-  }, [defaultTab]);
 
   // Load current user profile dynamically with full controlled field defaults
   const [profile, setProfile] = useState(() => normalizeSettingsProfile(getCurrentUser()));
@@ -163,24 +159,9 @@ export default function SettingsPage({ defaultTab = 'profile' }) {
                 <h1 style={{ fontSize: 'clamp(1.5rem, 4vw, 2.4rem)', fontWeight: '800', margin: 0, color: 'var(--text-dark)', letterSpacing: '-0.02em', wordBreak: 'break-word' }}>
                   {profile.name}
                 </h1>
-                <span style={{
-                  background: 'linear-gradient(135deg, rgba(245, 158, 11, 0.2) 0%, rgba(217, 119, 6, 0.3) 100%)',
-                  color: '#fbbf24',
-                  border: '1px solid rgba(245, 158, 11, 0.4)',
-                  padding: '4px 12px',
-                  borderRadius: '999px',
-                  fontSize: '12px',
-                  fontWeight: 800,
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '5px'
-                }}>
-                  <span className="material-symbols-rounded" style={{ fontSize: '15px' }}>workspace_premium</span>
-                  {t('TRAVIO ELITE BLACK')}
-                </span>
               </div>
               <p style={{ color: 'var(--text-muted)', margin: '6px 0 0 0', fontSize: '0.95rem' }}>
-                {t('Member #TRV-88219 • 18,450 Travio Miles available • Real-Time Synchronized')}
+                {profile.email ? `${profile.email} • ` : ''}{t('Real-Time Synchronized')}
               </p>
             </div>
           </div>
@@ -216,7 +197,6 @@ export default function SettingsPage({ defaultTab = 'profile' }) {
           <div style={{ display: 'flex', gap: '10px', marginBottom: '2rem', borderBottom: '1px solid var(--border-color)', paddingBottom: '1rem', flexWrap: 'wrap' }}>
             {[
               { id: 'profile', label: 'Profile & Passport', icon: 'person' },
-              { id: 'membership', label: 'Membership & Miles', icon: 'workspace_premium' },
               { id: 'preferences', label: 'Travel Preferences', icon: 'tune' },
               { id: 'sync', label: 'Live Sync & Alerts', icon: 'sync' }
             ].map(tab => (
@@ -404,57 +384,7 @@ export default function SettingsPage({ defaultTab = 'profile' }) {
             </div>
           )}
 
-          {/* TAB 2: Membership & Miles */}
-          {activeTab === 'membership' && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
-              <div style={{
-                background: 'linear-gradient(135deg, rgba(245, 158, 11, 0.15) 0%, rgba(124, 58, 237, 0.15) 100%)',
-                border: '1px solid rgba(245, 158, 11, 0.3)',
-                borderRadius: '24px',
-                padding: '2.5rem',
-                position: 'relative',
-                overflow: 'hidden'
-              }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '1.5rem', position: 'relative', zIndex: 1 }}>
-                  <div>
-                    <span style={{ fontSize: '12px', fontWeight: 800, color: '#fbbf24', textTransform: 'uppercase', letterSpacing: '1px' }}>
-                      {t('VIP Loyalty Program')}
-                    </span>
-                    <h2 style={{ fontSize: '2rem', fontWeight: 900, margin: '6px 0', color: '#ffffff' }}>
-                      {t('TRAVIO BLACK CONCIERGE')}
-                    </h2>
-                    <p style={{ color: '#cbd5e1', margin: 0, fontSize: '0.95rem' }}>
-                      {t('Unrestricted priority lounge access, 0% platform surcharge & live transport re-routing guarantee.')}
-                    </p>
-                  </div>
-                  <div style={{ textAlign: 'right' }}>
-                    <span style={{ fontSize: '12px', color: '#cbd5e1', textTransform: 'uppercase' }}>{t('Available Balance')}</span>
-                    <div style={{ fontSize: '2.4rem', fontWeight: 900, color: '#fbbf24' }}>
-                      18,450 <span style={{ fontSize: '1.2rem', fontWeight: 600 }}>{t('Miles')}</span>
-                    </div>
-                    <span style={{ fontSize: '12px', color: '#10b981', fontWeight: 700 }}>{t('≈ ₹18,450 redeemable value')}</span>
-                  </div>
-                </div>
-
-                <div style={{ marginTop: '2rem', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1.2rem' }}>
-                  {[
-                    { icon: 'flight_class', title: 'Airport Lounges', desc: 'Unlimited access across 120+ hubs including DEL & BOM' },
-                    { icon: 'bolt', title: 'Zero Surcharge', desc: 'No convenience fee on flights, IRCTC trains or cabs' },
-                    { icon: 'support_agent', title: '24/7 Butler', desc: 'Dedicated concierge for emergency changes' },
-                    { icon: 'luggage', title: '+15kg Luggage', desc: 'Complimentary baggage upgrade on partner airlines' }
-                  ].map((perk, i) => (
-                    <div key={i} style={{ background: 'rgba(0, 0, 0, 0.3)', border: '1px solid rgba(255, 255, 255, 0.08)', borderRadius: '16px', padding: '1.2rem' }}>
-                      <span className="material-symbols-rounded" style={{ color: '#fbbf24', fontSize: '24px', marginBottom: '8px', display: 'block' }}>{perk.icon}</span>
-                      <h4 style={{ margin: '0 0 4px 0', color: '#ffffff', fontSize: '14px', fontWeight: 700 }}>{t(perk.title)}</h4>
-                      <p style={{ margin: 0, color: '#94a3b8', fontSize: '12px' }}>{t(perk.desc)}</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* TAB 3: Travel Preferences */}
+          {/* TAB 2: Travel Preferences */}
           {activeTab === 'preferences' && (
             <div style={{
               background: 'var(--card-bg)',

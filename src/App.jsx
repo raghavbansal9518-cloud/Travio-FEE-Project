@@ -115,7 +115,6 @@ export function AppRoutes() {
             <Route path="/journal/:entryId" element={<JournalStoryPage />} />
             <Route path="/profile" element={<ProfilePage />} />
             <Route path="/settings" element={<SettingsPage />} />
-            <Route path="/membership" element={<SettingsPage defaultTab="membership" />} />
           </Route>
         </Route>
 

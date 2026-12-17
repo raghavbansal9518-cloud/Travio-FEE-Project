@@ -192,7 +192,8 @@ describe('Interactive UI Forms & Modals', () => {
     expect(sidebar.querySelector('a[href="/settings"]')).toBeNull();
     expect(sidebar.querySelector('a[href="/booking"]')).not.toBeNull();
     expect(sidebar.querySelector('a[href="/trip-planner"]')).not.toBeNull();
-    expect(sidebar.querySelector('a[href="/membership"].premium-btn')).not.toBeNull();
+    expect(sidebar.querySelector('a[href="/membership"]')).toBeNull();
+    expect(sidebar.querySelector('.premium-btn')).toBeNull();
     expect(header.querySelector('a[href="/trip-planner"]')).toBeNull();
 
     fireEvent.click(screen.getByRole('button', { name: /User Profile and Menu/i }));

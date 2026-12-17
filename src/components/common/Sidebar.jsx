@@ -127,13 +127,6 @@ const Sidebar = () => {
         </ul>
 
         <div className="sidebar-bottom">
-          <div className="premium-section">
-            <NavLink to="/membership" className="premium-btn" onClick={closeMobileMenu} onMouseEnter={() => prefetchRoute('/membership')} onFocus={() => prefetchRoute('/membership')}>
-              <span className="material-symbols-rounded">workspace_premium</span>
-              <span className="nav-text">{t('nav.getPremium', 'Get Premium')}</span>
-            </NavLink>
-          </div>
-
           <div className="support-card">
             <h4>{t('nav.needHelp', 'Need Help?')}</h4>
             <p>{t('nav.support', '24/7 Travel Support')}</p>
